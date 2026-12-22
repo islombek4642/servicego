@@ -82,7 +82,7 @@ export default function ExploreScreen() {
             <Ionicons
               name={cat.icon as keyof typeof Ionicons.glyphMap}
               size={15}
-              color={active ? '#FFFFFF' : cat.color}
+              color={active ? '#FFFFFF' : THEME.textSecondary}
             />
             <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
               {t(`categories.${cat.key}`)}
@@ -395,8 +395,8 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.bg,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    borderRadius: 9999,
+    paddingHorizontal: 16,
     minHeight: 46,
   },
   searchBoxDesktop: {
@@ -440,9 +440,9 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.surface,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
+    borderRadius: 9999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     minHeight: 38,
   },
   catChipActive: {

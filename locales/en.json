@@ -6,6 +6,7 @@
   "tabs": {
     "explore": "Services",
     "requests": "Orders",
+    "reports": "Reports",
     "provider": "Become a Pro",
     "profile": "Profile"
   },
@@ -141,6 +142,29 @@
     "signOut": "Sign out",
     "authNotice": "When Supabase env vars are configured, authentication uses your live project. Demo mode keeps all flows unlocked locally.",
     "platformStatus": "Platform status"
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Platform metrics, booking velocity, and specialist activity",
+    "exportCsv": "Export CSV",
+    "newAction": "+ New",
+    "filterAll": "All",
+    "filterCompleted": "Completed",
+    "filterActive": "Active",
+    "range12w": "12 weeks",
+    "rangeMonth": "This month",
+    "kpiVolume": "Estimated Volume",
+    "kpiVolumeSub": "+18.4% vs previous period",
+    "kpiBookings": "Total Bookings",
+    "kpiBookingsSub": "Across selected range",
+    "kpiPros": "Active Specialists",
+    "kpiProsSub": "Verified local pros",
+    "kpiCompletion": "Completion Rate",
+    "kpiCompletionSub": "Avg response: 15 min",
+    "trendTitle": "Booking Velocity",
+    "trendSub": "Weekly activity curve",
+    "categoryTitle": "By Category",
+    "categorySub": "Peak category highlighted in black"
   }
 }
 

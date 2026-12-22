@@ -36,10 +36,10 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
         onPress={onPress}
         style={({ pressed }) => [styles.cardBody, pressed && styles.cardPressed]}
       >
-        <View style={styles.topRow}>
-          <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
+          <View style={styles.topRow}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initials}</Text>
+            </View>
 
           <View style={styles.mainInfo}>
             <View style={styles.nameRow}>
@@ -56,9 +56,9 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
             </Text>
 
             <View style={styles.ratingRow}>
-              <Ionicons name="star" size={14} color={THEME.warning} />
-              <Text style={styles.ratingValue}>{provider.ratingAvg.toFixed(1)}</Text>
-              <Text style={styles.reviewsCount}>
+              <Ionicons name="star" size={13} color={THEME.text} />
+              <Text style={[styles.ratingValue, styles.tabular]}>{provider.ratingAvg.toFixed(1)}</Text>
+              <Text style={[styles.reviewsCount, styles.tabular]}>
                 ({provider.reviewsCount} {t('common.reviews')})
               </Text>
             </View>
@@ -95,7 +95,7 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
       <View style={styles.footerRow}>
         <View>
           <Text style={styles.priceLabel}>{t('common.from')}</Text>
-          <Text style={styles.priceValue}>
+          <Text style={[styles.priceValue, styles.tabular]}>
             {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}{' '}
             <Text style={styles.priceUnit}>{t('common.perHour')}</Text>
           </Text>
@@ -115,19 +115,14 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: 20,
+    padding: 18,
     borderWidth: 1,
     borderColor: THEME.border,
     gap: 12,
-    shadowColor: THEME.shadowColor,
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
   },
   cardPressed: {
-    opacity: 0.9,
+    opacity: 0.85,
   },
   cardBody: {
     gap: 12,
@@ -138,9 +133,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
+    width: 46,
+    height: 46,
+    borderRadius: 9999,
+    backgroundColor: '#111111',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -234,12 +230,15 @@ const styles = StyleSheet.create({
     color: THEME.textMuted,
   },
   bookBtn: {
-    backgroundColor: THEME.primary,
-    paddingHorizontal: 16,
+    backgroundColor: '#111111',
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 10,
-    minHeight: 40,
+    borderRadius: 9999,
+    minHeight: 38,
     justifyContent: 'center',
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
   bookBtnPressed: {
     opacity: 0.9,

@@ -6,6 +6,7 @@
   "tabs": {
     "explore": "Услуги",
     "requests": "Заказы",
+    "reports": "Отчёты",
     "provider": "Стать мастером",
     "profile": "Профиль"
   },
@@ -141,6 +142,29 @@
     "signOut": "Выйти",
     "authNotice": "При подключении Supabase вход работает с реальной базой. В демо-режиме все функции доступны сразу.",
     "platformStatus": "Статус системы"
+  },
+  "reports": {
+    "title": "Отчёты",
+    "subtitle": "Ключевые метрики платформы, динамика заказов и активность мастеров",
+    "exportCsv": "Экспорт CSV",
+    "newAction": "+ Новый",
+    "filterAll": "Все",
+    "filterCompleted": "Завершённые",
+    "filterActive": "Активные",
+    "range12w": "12 недель",
+    "rangeMonth": "Этот месяц",
+    "kpiVolume": "Общий оборот",
+    "kpiVolumeSub": "+18.4% к прошлому периоду",
+    "kpiBookings": "Всего заказов",
+    "kpiBookingsSub": "За выбранный период",
+    "kpiPros": "Активные мастера",
+    "kpiProsSub": "Проверенные специалисты",
+    "kpiCompletion": "Выполняемость",
+    "kpiCompletionSub": "Средний отклик: 15 мин",
+    "trendTitle": "Динамика заказов",
+    "trendSub": "Еженедельная активность",
+    "categoryTitle": "По категориям",
+    "categorySub": "Лидирующее направление выделено чёрным"
   }
 }
 

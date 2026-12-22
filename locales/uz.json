@@ -6,6 +6,7 @@
   "tabs": {
     "explore": "Xizmatlar",
     "requests": "Buyurtmalar",
+    "reports": "Hisobotlar",
     "provider": "Usta bo‘lish",
     "profile": "Profil"
   },
@@ -141,6 +142,29 @@
     "signOut": "Chiqish",
     "authNotice": "Supabase ulanganida haqiqiy hisob bilan kirish ishlaydi. Hozircha demo rejimda barcha funksiyalar ochiq.",
     "platformStatus": "Tizim holati"
+  },
+  "reports": {
+    "title": "Hisobotlar",
+    "subtitle": "Platforma ko‘rsatkichlari, buyurtmalar dinamikasi va ustalar faolligi",
+    "exportCsv": "CSV yuklash",
+    "newAction": "+ Yangi",
+    "filterAll": "Barchasi",
+    "filterCompleted": "Yakunlangan",
+    "filterActive": "Faol",
+    "range12w": "12 hafta",
+    "rangeMonth": "Shu oy",
+    "kpiVolume": "Umumiy aylanma",
+    "kpiVolumeSub": "+18.4% o‘tgan davrga nisbatan",
+    "kpiBookings": "Jami buyurtmalar",
+    "kpiBookingsSub": "Hozirgi davr bo‘yicha",
+    "kpiPros": "Faol ustalar",
+    "kpiProsSub": "Tasdiqlangan mutaxassislar",
+    "kpiCompletion": "Yakunlash darajasi",
+    "kpiCompletionSub": "O‘rtacha javob: 15 daq",
+    "trendTitle": "Buyurtmalar dinamikasi",
+    "trendSub": "Haftalik faollik grafigi",
+    "categoryTitle": "Yo‘nalishlar bo‘yicha",
+    "categorySub": "Eng talabgir xizmat turi qora rangda"
   }
 }
 

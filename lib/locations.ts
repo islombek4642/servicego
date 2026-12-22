@@ -38,3 +38,4 @@ export function getDistrictLabel(districtId: string, lang: LanguageCode): string
   }
   return districtId;
 }
+

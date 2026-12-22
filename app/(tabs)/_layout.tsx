@@ -53,6 +53,15 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
+          name="reports"
+          options={{
+            title: t('tabs.reports'),
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="bar-chart-outline" size={size} color={String(color)} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="provider"
           options={{
             title: t('tabs.provider'),

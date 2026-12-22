@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     backgroundColor: THEME.surfaceMuted,
-    borderRadius: 10,
+    borderRadius: 9999,
     padding: 3,
     borderWidth: 1,
     borderColor: THEME.border,
@@ -45,26 +45,20 @@ const styles = StyleSheet.create({
   pill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 7,
+    borderRadius: 9999,
     minHeight: 28,
     justifyContent: 'center',
     alignItems: 'center',
   },
   pillActive: {
-    backgroundColor: THEME.surface,
-    shadowColor: THEME.shadowColor,
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
+    backgroundColor: '#111111',
   },
   label: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '600',
     color: THEME.textMuted,
   },
   labelActive: {
-    color: THEME.text,
+    color: '#FFFFFF',
   },
 });
-
