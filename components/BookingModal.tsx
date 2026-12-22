@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { DISTRICTS } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
@@ -26,6 +27,7 @@ interface BookingModalProps {
 
 export function BookingModal({ visible, provider, onClose, onSuccess }: BookingModalProps) {
   const { t } = useI18n();
+  const { isDesktop } = useResponsive();
   const { createRequest } = useAppData();
 
   const [title, setTitle] = useState('');
@@ -75,9 +77,9 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.backdrop}
+        style={[styles.backdrop, isDesktop && styles.backdropDesktop]}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, isDesktop && styles.sheetDesktop]}>
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>{t('booking.modalTitle')}</Text>
@@ -198,6 +200,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
+  backdropDesktop: {
+    justifyContent: 'center',
+    padding: 24,
+  },
   sheet: {
     width: '100%',
     maxWidth: 640,
@@ -206,6 +212,15 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
+  },
+  sheetDesktop: {
+    maxWidth: 560,
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: THEME.shadowColor,
+    shadowOpacity: 0.16,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
   },
   header: {
     flexDirection: 'row',
