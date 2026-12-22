@@ -68,20 +68,38 @@ function SlidingSeg<T extends string>({
         { backgroundColor: colors.segBg, borderColor: colors.line },
       ]}
     >
-      {layouts[activeIdx] && (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.segThumb,
-            {
-              backgroundColor: colors.segThumb,
-              borderColor: colors.line,
-              left: thumbX,
-              width: thumbW,
-            },
-          ]}
-        />
-      )}
+      {layouts[activeIdx] &&
+        (Platform.OS === 'web' ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.segThumb,
+              {
+                backgroundColor: colors.segThumb,
+                borderColor: colors.line,
+                width: layouts[activeIdx].width,
+                left: 3,
+                transform: [{ translateX: layouts[activeIdx].x - 3 }],
+                transitionProperty: 'transform, width, background-color',
+                transitionDuration: '240ms',
+                transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              },
+            ]}
+          />
+        ) : (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.segThumb,
+              {
+                backgroundColor: colors.segThumb,
+                borderColor: colors.line,
+                left: thumbX,
+                width: thumbW,
+              },
+            ]}
+          />
+        ))}
       {options.map((opt, idx) => {
         const active = idx === activeIdx;
         return (

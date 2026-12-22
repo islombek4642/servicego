@@ -12,24 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
-import type { RequestStatus, ServiceRequest } from '@/lib/types';
-
-const STATUS_COLORS: Record<RequestStatus, { bg: string; fg: string }> = {
-  pending: { bg: THEME.warningSoft, fg: THEME.warning },
-  accepted: { bg: THEME.primarySoft, fg: THEME.primary },
-  in_progress: { bg: '#EEF2FF', fg: '#4F46E5' },
-  completed: { bg: THEME.successSoft, fg: THEME.success },
-  cancelled: { bg: THEME.dangerSoft, fg: THEME.danger },
-};
+import { useThemeMode } from '@/lib/theme';
+import type { ServiceRequest } from '@/lib/types';
 
 export default function RequestsScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
+  const { colors } = useThemeMode();
   const { requests, myProviderId, session, updateRequestStatus, addReview } = useAppData();
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
@@ -68,72 +61,128 @@ export default function RequestsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24 }]}
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer style={styles.inner}>
           <View style={styles.header}>
-            <Text style={styles.title}>{t('requests.title')}</Text>
+            <Text style={[styles.title, { color: colors.ink }]}>{t('requests.title')}</Text>
             {!isDesktop && <LanguageSwitcher />}
           </View>
 
-          <View style={styles.segment}>
+          <View
+            style={[
+              styles.segment,
+              { backgroundColor: colors.segBg, borderColor: colors.line },
+            ]}
+          >
             <Pressable
               onPress={() => setTab('client')}
-              style={[styles.segBtn, tab === 'client' && styles.segBtnActive]}
+              style={[
+                styles.segBtn,
+                tab === 'client' && { backgroundColor: colors.accent },
+              ]}
             >
-              <Text style={[styles.segText, tab === 'client' && styles.segTextActive]}>
+              <Text
+                style={[
+                  styles.segText,
+                  { color: tab === 'client' ? colors.accentInk : colors.muted },
+                ]}
+              >
                 {t('requests.myBookings')} ({clientRequests.length})
               </Text>
             </Pressable>
             <Pressable
               onPress={() => setTab('provider')}
-              style={[styles.segBtn, tab === 'provider' && styles.segBtnActive]}
+              style={[
+                styles.segBtn,
+                tab === 'provider' && { backgroundColor: colors.accent },
+              ]}
             >
-              <Text style={[styles.segText, tab === 'provider' && styles.segTextActive]}>
+              <Text
+                style={[
+                  styles.segText,
+                  { color: tab === 'provider' ? colors.accentInk : colors.muted },
+                ]}
+              >
                 {t('requests.incomingJobs')} ({providerRequests.length})
               </Text>
             </Pressable>
           </View>
 
           {list.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Ionicons name="receipt-outline" size={32} color={THEME.textMuted} />
-              <Text style={styles.emptyText}>
+            <View
+              style={[
+                styles.emptyCard,
+                { backgroundColor: colors.card, borderColor: colors.line },
+              ]}
+            >
+              <Ionicons name="receipt-outline" size={32} color={colors.muted} />
+              <Text style={[styles.emptyText, { color: colors.muted }]}>
                 {tab === 'client' ? t('requests.emptyClient') : t('requests.emptyProvider')}
               </Text>
             </View>
           ) : (
-            <View style={styles.list}>
+            <View style={isDesktop ? styles.grid : styles.list}>
               {list.map((req) => {
-                const badge = STATUS_COLORS[req.status];
+                const isDone = req.status === 'completed';
+                const isCancelled = req.status === 'cancelled';
                 return (
-                  <View key={req.id} style={styles.card}>
+                  <View
+                    key={req.id}
+                    style={[
+                      styles.card,
+                      isDesktop && { width: '49%' },
+                      { backgroundColor: colors.card, borderColor: colors.line },
+                    ]}
+                  >
                     <View style={styles.cardTop}>
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.reqTitle}>{req.title}</Text>
-                        <Text style={styles.reqMeta}>
+                        <Text style={[styles.reqTitle, { color: colors.ink }]}>{req.title}</Text>
+                        <Text style={[styles.reqMeta, { color: colors.muted }]}>
                           {req.providerName} · {t(`categories.${req.category}`)}
                         </Text>
                       </View>
-                      <View style={[styles.badge, { backgroundColor: badge.bg }]}>
-                        <Text style={[styles.badgeText, { color: badge.fg }]}>
+                      <View
+                        style={[
+                          styles.badge,
+                          {
+                            backgroundColor: isDone
+                              ? colors.upSoft
+                              : isCancelled
+                                ? colors.downSoft
+                                : colors.well,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.badgeText,
+                            {
+                              color: isDone
+                                ? colors.up
+                                : isCancelled
+                                  ? colors.down
+                                  : colors.ink,
+                            },
+                          ]}
+                        >
                           {t(`requests.status.${req.status}`)}
                         </Text>
                       </View>
                     </View>
 
                     {Boolean(req.description) && (
-                      <Text style={styles.desc}>{req.description}</Text>
+                      <Text style={[styles.desc, { color: colors.muted }]}>{req.description}</Text>
                     )}
 
-                    <View style={styles.infoGrid}>
-                      <Text style={styles.infoLine}>
+                    <View style={[styles.infoGrid, { backgroundColor: colors.card2 }]}>
+                      <Text style={[styles.infoLine, { color: colors.muted }]}>
                         {getDistrictLabel(req.district, lang)}, {req.address}
                       </Text>
-                      <Text style={styles.infoLine}>
+                      <Text style={[styles.infoLine, { color: colors.muted }]}>
                         {req.clientPhone} · {req.preferredDate}
                       </Text>
                     </View>
@@ -142,25 +191,29 @@ export default function RequestsScreen() {
                       {tab === 'provider' && req.status === 'pending' && (
                         <Pressable
                           onPress={() => updateRequestStatus(req.id, 'accepted')}
-                          style={styles.primaryBtn}
+                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                         >
-                          <Text style={styles.primaryBtnText}>{t('requests.actions.accept')}</Text>
+                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                            {t('requests.actions.accept')}
+                          </Text>
                         </Pressable>
                       )}
                       {tab === 'provider' && req.status === 'accepted' && (
                         <Pressable
                           onPress={() => updateRequestStatus(req.id, 'in_progress')}
-                          style={styles.primaryBtn}
+                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                         >
-                          <Text style={styles.primaryBtnText}>{t('requests.actions.start')}</Text>
+                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                            {t('requests.actions.start')}
+                          </Text>
                         </Pressable>
                       )}
                       {(req.status === 'accepted' || req.status === 'in_progress') && (
                         <Pressable
                           onPress={() => updateRequestStatus(req.id, 'completed')}
-                          style={styles.successBtn}
+                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                         >
-                          <Text style={styles.primaryBtnText}>
+                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
                             {t('requests.actions.complete')}
                           </Text>
                         </Pressable>
@@ -168,17 +221,19 @@ export default function RequestsScreen() {
                       {(req.status === 'pending' || req.status === 'accepted') && (
                         <Pressable
                           onPress={() => updateRequestStatus(req.id, 'cancelled')}
-                          style={styles.ghostBtn}
+                          style={[styles.ghostBtn, { backgroundColor: colors.well }]}
                         >
-                          <Text style={styles.ghostBtnText}>{t('requests.actions.cancel')}</Text>
+                          <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
+                            {t('requests.actions.cancel')}
+                          </Text>
                         </Pressable>
                       )}
                       {tab === 'client' && req.status === 'completed' && !req.hasReview && (
                         <Pressable
                           onPress={() => setReviewTarget(req)}
-                          style={styles.primaryBtn}
+                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                         >
-                          <Text style={styles.primaryBtnText}>
+                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
                             {t('requests.actions.leaveReview')}
                           </Text>
                         </Pressable>
@@ -199,15 +254,22 @@ export default function RequestsScreen() {
         onRequestClose={() => setReviewTarget(null)}
       >
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>{t('requests.reviewModalTitle')}</Text>
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: colors.ink }]}>
+              {t('requests.reviewModalTitle')}
+            </Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <Pressable key={star} onPress={() => setRating(star)}>
                   <Ionicons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={28}
-                    color={THEME.warning}
+                    color={colors.ink}
                   />
                 </Pressable>
               ))}
@@ -216,16 +278,29 @@ export default function RequestsScreen() {
               value={comment}
               onChangeText={setComment}
               placeholder={t('requests.reviewCommentPlaceholder')}
-              placeholderTextColor={THEME.textMuted}
+              placeholderTextColor={colors.muted}
               multiline
-              style={styles.reviewInput}
+              style={[
+                styles.reviewInput,
+                { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+              ]}
             />
             <View style={styles.modalActions}>
-              <Pressable onPress={() => setReviewTarget(null)} style={styles.ghostBtn}>
-                <Text style={styles.ghostBtnText}>{t('common.cancel')}</Text>
+              <Pressable
+                onPress={() => setReviewTarget(null)}
+                style={[styles.ghostBtn, { backgroundColor: colors.well }]}
+              >
+                <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
+                  {t('common.cancel')}
+                </Text>
               </Pressable>
-              <Pressable onPress={submitReview} style={styles.primaryBtn}>
-                <Text style={styles.primaryBtnText}>{t('common.submit')}</Text>
+              <Pressable
+                onPress={submitReview}
+                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                  {t('common.submit')}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -236,90 +311,53 @@ export default function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: THEME.bg },
+  safe: { flex: 1 },
   scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 },
-  inner: { gap: 14 },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: { fontSize: 22, fontWeight: '800', color: THEME.text },
+  inner: { gap: 16 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
   segment: {
     flexDirection: 'row',
-    backgroundColor: THEME.surfaceMuted,
-    borderRadius: 12,
+    borderRadius: 9999,
     padding: 4,
     borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  segBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 9,
-    alignItems: 'center',
-  },
-  segBtnActive: {
-    backgroundColor: THEME.surface,
-  },
-  segText: { fontSize: 13, fontWeight: '600', color: THEME.textMuted },
-  segTextActive: { color: THEME.text },
-  emptyCard: {
-    backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 32,
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1,
-    borderColor: THEME.border,
-  },
-  emptyText: { fontSize: 14, color: THEME.textMuted, textAlign: 'center', lineHeight: 20 },
-  list: { gap: 12 },
-  card: {
-    backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    gap: 10,
-  },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  reqTitle: { fontSize: 16, fontWeight: '700', color: THEME.text },
-  reqMeta: { fontSize: 13, color: THEME.textSecondary, marginTop: 2 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  badgeText: { fontSize: 11.5, fontWeight: '700' },
-  desc: { fontSize: 13.5, color: THEME.textSecondary, lineHeight: 19 },
-  infoGrid: {
-    backgroundColor: THEME.bg,
-    borderRadius: 10,
-    padding: 10,
+    alignSelf: 'flex-start',
     gap: 4,
   },
-  infoLine: { fontSize: 12.5, color: THEME.textSecondary },
+  segBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 9999, alignItems: 'center' },
+  segText: { fontSize: 13, fontWeight: '600' },
+  emptyCard: {
+    borderRadius: 24,
+    padding: 36,
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+  },
+  emptyText: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  list: { gap: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  card: {
+    borderRadius: 24,
+    padding: 18,
+    borderWidth: 1,
+    gap: 12,
+  },
+  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  reqTitle: { fontSize: 16, fontWeight: '700' },
+  reqMeta: { fontSize: 13, marginTop: 2 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9999 },
+  badgeText: { fontSize: 11.5, fontWeight: '700' },
+  desc: { fontSize: 13.5, lineHeight: 19 },
+  infoGrid: { borderRadius: 12, padding: 12, gap: 4 },
+  infoLine: { fontSize: 12.5 },
   actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
-  primaryBtn: {
-    backgroundColor: THEME.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
-  },
-  successBtn: {
-    backgroundColor: THEME.success,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
-  },
-  primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
-  ghostBtn: {
-    backgroundColor: THEME.surfaceMuted,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
-  },
-  ghostBtnText: { color: THEME.textSecondary, fontSize: 13, fontWeight: '600' },
+  primaryBtn: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 9999 },
+  primaryBtnText: { fontSize: 13, fontWeight: '600' },
+  ghostBtn: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 9999 },
+  ghostBtnText: { fontSize: 13, fontWeight: '600' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -327,24 +365,20 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: THEME.surface,
-    borderRadius: 18,
+    borderRadius: 24,
+    borderWidth: 1,
     padding: 20,
     gap: 14,
   },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: THEME.text },
+  modalTitle: { fontSize: 18, fontWeight: '700' },
   starsRow: { flexDirection: 'row', gap: 10 },
   reviewInput: {
-    backgroundColor: THEME.bg,
     borderWidth: 1,
-    borderColor: THEME.border,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
     fontSize: 14,
-    color: THEME.text,
   },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
 });
-

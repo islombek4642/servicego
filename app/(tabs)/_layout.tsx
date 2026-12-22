@@ -2,7 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { WebTopNav } from '@/components/WebTopNav';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useThemeMode } from '@/lib/theme';
@@ -14,7 +13,6 @@ export default function TabLayout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {isDesktop && <WebTopNav />}
       <Tabs
         screenOptions={{
           headerShown: false,

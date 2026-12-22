@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { storage } from '@/lib/storage';
 
 export type ThemeMode = 'light' | 'dark';
@@ -119,6 +120,13 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
 
   const colors = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
 
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.body.style.backgroundColor = colors.bg;
+      document.body.style.color = colors.ink;
+    }
+  }, [colors.bg, colors.ink]);
+
   return (
     <ThemeContext.Provider value={{ mode, colors, toggleTheme }}>
       {children}
@@ -131,3 +139,4 @@ export function useThemeMode() {
   if (!ctx) throw new Error('useThemeMode must be used inside ThemeModeProvider');
   return ctx;
 }
+

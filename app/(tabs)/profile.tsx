@@ -3,10 +3,10 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useAppData } from '@/lib/store';
+import { useThemeMode } from '@/lib/theme';
 import type { LanguageCode } from '@/lib/types';
 
 const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
@@ -18,6 +18,7 @@ const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
 export default function ProfileScreen() {
   const { lang, setLang, t } = useI18n();
   const { isDesktop } = useResponsive();
+  const { colors } = useThemeMode();
   const { session, isSupabaseLive, signIn, signUp, signOut } = useAppData();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -36,17 +37,16 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24 }]}
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          <Text style={styles.title}>{t('profile.title')}</Text>
+          <Text style={[styles.title, { color: colors.ink }]}>{t('profile.title')}</Text>
 
-          {/* Language Card */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('profile.language')}</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.language')}</Text>
             <View style={styles.langList}>
               {LANG_OPTIONS.map((item) => {
                 const active = lang === item.code;
@@ -54,45 +54,57 @@ export default function ProfileScreen() {
                   <Pressable
                     key={item.code}
                     onPress={() => setLang(item.code)}
-                    style={[styles.langBtn, active && styles.langBtnActive]}
+                    style={[
+                      styles.langBtn,
+                      {
+                        backgroundColor: active ? colors.accent : colors.raised,
+                        borderColor: active ? colors.accent : colors.line,
+                      },
+                    ]}
                   >
-                    <Text style={[styles.langText, active && styles.langTextActive]}>
+                    <Text
+                      style={[
+                        styles.langText,
+                        { color: active ? colors.accentInk : colors.ink },
+                      ]}
+                    >
                       {item.label}
                     </Text>
-                    {active && <Ionicons name="checkmark-circle" size={18} color={THEME.primary} />}
+                    {active && <Ionicons name="checkmark-circle" size={18} color={colors.accentInk} />}
                   </Pressable>
                 );
               })}
             </View>
           </View>
 
-          {/* Platform Status */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('profile.platformStatus')}</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.platformStatus')}</Text>
             <View style={styles.statusRow}>
               <View
                 style={[
                   styles.dot,
-                  { backgroundColor: isSupabaseLive ? THEME.success : THEME.warning },
+                  { backgroundColor: isSupabaseLive ? colors.up : colors.warn },
                 ]}
               />
-              <Text style={styles.statusText}>
+              <Text style={[styles.statusText, { color: colors.ink }]}>
                 {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
               </Text>
             </View>
-            <Text style={styles.notice}>{t('profile.authNotice')}</Text>
+            <Text style={[styles.notice, { color: colors.muted }]}>{t('profile.authNotice')}</Text>
           </View>
 
-          {/* Account Card */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('profile.account')}</Text>
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
             {!session.isDemo ? (
               <View style={styles.signedWrap}>
-                <Text style={styles.signedLabel}>{t('profile.signedInAs')}</Text>
-                <Text style={styles.signedName}>{session.fullName}</Text>
-                <Text style={styles.signedEmail}>{session.email}</Text>
-                <Pressable onPress={signOut} style={styles.signOutBtn}>
-                  <Text style={styles.signOutText}>{t('profile.signOut')}</Text>
+                <Text style={[styles.signedLabel, { color: colors.muted }]}>{t('profile.signedInAs')}</Text>
+                <Text style={[styles.signedName, { color: colors.ink }]}>{session.fullName}</Text>
+                <Text style={[styles.signedEmail, { color: colors.muted }]}>{session.email}</Text>
+                <Pressable
+                  onPress={signOut}
+                  style={[styles.signOutBtn, { backgroundColor: colors.downSoft }]}
+                >
+                  <Text style={[styles.signOutText, { color: colors.down }]}>{t('profile.signOut')}</Text>
                 </Pressable>
               </View>
             ) : (
@@ -100,17 +112,39 @@ export default function ProfileScreen() {
                 <View style={styles.modeTabs}>
                   <Pressable
                     onPress={() => setMode('signin')}
-                    style={[styles.modeTab, mode === 'signin' && styles.modeTabActive]}
+                    style={[
+                      styles.modeTab,
+                      {
+                        backgroundColor: mode === 'signin' ? colors.accent : colors.raised,
+                        borderColor: mode === 'signin' ? colors.accent : colors.line,
+                      },
+                    ]}
                   >
-                    <Text style={[styles.modeText, mode === 'signin' && styles.modeTextActive]}>
+                    <Text
+                      style={[
+                        styles.modeText,
+                        { color: mode === 'signin' ? colors.accentInk : colors.muted },
+                      ]}
+                    >
                       {t('profile.signIn')}
                     </Text>
                   </Pressable>
                   <Pressable
                     onPress={() => setMode('signup')}
-                    style={[styles.modeTab, mode === 'signup' && styles.modeTabActive]}
+                    style={[
+                      styles.modeTab,
+                      {
+                        backgroundColor: mode === 'signup' ? colors.accent : colors.raised,
+                        borderColor: mode === 'signup' ? colors.accent : colors.line,
+                      },
+                    ]}
                   >
-                    <Text style={[styles.modeText, mode === 'signup' && styles.modeTextActive]}>
+                    <Text
+                      style={[
+                        styles.modeText,
+                        { color: mode === 'signup' ? colors.accentInk : colors.muted },
+                      ]}
+                    >
                       {t('profile.signUp')}
                     </Text>
                   </Pressable>
@@ -121,32 +155,46 @@ export default function ProfileScreen() {
                     value={fullName}
                     onChangeText={setFullName}
                     placeholder={t('profile.fullName')}
-                    placeholderTextColor={THEME.textMuted}
-                    style={styles.input}
+                    placeholderTextColor={colors.muted}
+                    style={[
+                      styles.input,
+                      { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                    ]}
                   />
                 )}
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
                   placeholder={t('profile.email')}
-                  placeholderTextColor={THEME.textMuted}
+                  placeholderTextColor={colors.muted}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                  ]}
                 />
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   placeholder={t('profile.password')}
-                  placeholderTextColor={THEME.textMuted}
+                  placeholderTextColor={colors.muted}
                   secureTextEntry
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                  ]}
                 />
 
-                {Boolean(authError) && <Text style={styles.errorText}>{authError}</Text>}
+                {Boolean(authError) && (
+                  <Text style={[styles.errorText, { color: colors.down }]}>{authError}</Text>
+                )}
 
-                <Pressable onPress={handleAuth} style={styles.primaryBtn}>
-                  <Text style={styles.primaryBtnText}>
+                <Pressable
+                  onPress={handleAuth}
+                  style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+                >
+                  <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
                     {mode === 'signin' ? t('profile.signIn') : t('profile.signUp')}
                   </Text>
                 </Pressable>
@@ -160,84 +208,51 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: THEME.bg },
+  safe: { flex: 1 },
   scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 },
-  inner: { gap: 14 },
-  title: { fontSize: 22, fontWeight: '800', color: THEME.text },
-  card: {
-    backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    gap: 12,
-  },
-  cardTitle: { fontSize: 15.5, fontWeight: '700', color: THEME.text },
+  inner: { gap: 16 },
+  title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
+  card: { borderRadius: 24, padding: 20, borderWidth: 1, gap: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '700' },
   langList: { gap: 8 },
   langBtn: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: THEME.bg,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: THEME.border,
   },
-  langBtnActive: {
-    borderColor: THEME.primary,
-    backgroundColor: THEME.primarySoft,
-  },
-  langText: { fontSize: 14.5, fontWeight: '600', color: THEME.text },
-  langTextActive: { color: THEME.primary },
+  langText: { fontSize: 14.5, fontWeight: '600' },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  statusText: { fontSize: 14, fontWeight: '600', color: THEME.text },
-  notice: { fontSize: 13, color: THEME.textSecondary, lineHeight: 19 },
+  statusText: { fontSize: 14, fontWeight: '600' },
+  notice: { fontSize: 13, lineHeight: 19 },
   signedWrap: { gap: 6 },
-  signedLabel: { fontSize: 12, color: THEME.textMuted },
-  signedName: { fontSize: 17, fontWeight: '700', color: THEME.text },
-  signedEmail: { fontSize: 13.5, color: THEME.textSecondary },
-  signOutBtn: {
-    marginTop: 8,
-    backgroundColor: THEME.dangerSoft,
-    paddingVertical: 11,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  signOutText: { color: THEME.danger, fontWeight: '700', fontSize: 14 },
+  signedLabel: { fontSize: 12 },
+  signedName: { fontSize: 17, fontWeight: '700' },
+  signedEmail: { fontSize: 13.5 },
+  signOutBtn: { marginTop: 8, paddingVertical: 11, borderRadius: 9999, alignItems: 'center' },
+  signOutText: { fontWeight: '700', fontSize: 14 },
   authForm: { gap: 10 },
   modeTabs: { flexDirection: 'row', gap: 8 },
   modeTab: {
     flex: 1,
     paddingVertical: 9,
-    borderRadius: 10,
-    backgroundColor: THEME.bg,
+    borderRadius: 9999,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: THEME.border,
   },
-  modeTabActive: { backgroundColor: THEME.text, borderColor: THEME.text },
-  modeText: { fontSize: 13, fontWeight: '600', color: THEME.textSecondary },
-  modeTextActive: { color: '#FFFFFF' },
+  modeText: { fontSize: 13, fontWeight: '600' },
   input: {
-    backgroundColor: THEME.bg,
     borderWidth: 1,
-    borderColor: THEME.border,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14.5,
-    color: THEME.text,
   },
-  errorText: { fontSize: 13, color: THEME.danger },
-  primaryBtn: {
-    backgroundColor: THEME.primary,
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  primaryBtnText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '700' },
+  errorText: { fontSize: 13 },
+  primaryBtn: { borderRadius: 9999, paddingVertical: 13, alignItems: 'center' },
+  primaryBtnText: { fontSize: 14.5, fontWeight: '700' },
 });
-

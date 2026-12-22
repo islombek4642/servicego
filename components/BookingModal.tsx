@@ -11,11 +11,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
+import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, Provider } from '@/lib/types';
 
 interface BookingModalProps {
@@ -28,6 +28,7 @@ interface BookingModalProps {
 export function BookingModal({ visible, provider, onClose, onSuccess }: BookingModalProps) {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
+  const { colors } = useThemeMode();
   const { createRequest } = useAppData();
 
   const initialRegion =
@@ -88,46 +89,59 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, isDesktop && styles.backdropDesktop]}
       >
-        <View style={[styles.sheet, isDesktop && styles.sheetDesktop]}>
-          <View style={styles.header}>
+        <View
+          style={[
+            styles.sheet,
+            isDesktop && styles.sheetDesktop,
+            { backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1 },
+          ]}
+        >
+          <View style={[styles.header, { borderBottomColor: colors.line }]}>
             <View>
-              <Text style={styles.title}>{t('booking.modalTitle')}</Text>
-              <Text style={styles.subtitle}>
+              <Text style={[styles.title, { color: colors.ink }]}>{t('booking.modalTitle')}</Text>
+              <Text style={[styles.subtitle, { color: colors.muted }]}>
                 {t('booking.providerLabel')}: {provider.fullName}
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={THEME.text} />
+            <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.well }]}>
+              <Ionicons name="close" size={22} color={colors.ink} />
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={styles.form} showsVerticalScrollIndicator={false}>
             <View style={styles.field}>
-              <Text style={styles.label}>{t('booking.issueTitle')} *</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('booking.issueTitle')} *</Text>
               <TextInput
                 value={title}
                 onChangeText={setTitle}
                 placeholder={t('booking.issueTitlePlaceholder')}
-                placeholderTextColor={THEME.textMuted}
-                style={styles.input}
+                placeholderTextColor={colors.muted}
+                style={[
+                  styles.input,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('booking.description')}</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('booking.description')}</Text>
               <TextInput
                 value={description}
                 onChangeText={setDescription}
                 placeholder={t('booking.descriptionPlaceholder')}
-                placeholderTextColor={THEME.textMuted}
-                style={[styles.input, styles.textArea]}
+                placeholderTextColor={colors.muted}
+                style={[
+                  styles.input,
+                  styles.textArea,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
                 multiline
                 numberOfLines={3}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('common.region')}</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('common.region')}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -142,9 +156,20 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                         setRegionId(r.id);
                         if (r.districts[0]) setDistrict(r.districts[0].id);
                       }}
-                      style={[styles.chip, active && styles.chipActive]}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active ? colors.accent : colors.raised,
+                          borderColor: active ? colors.accent : colors.line,
+                        },
+                      ]}
                     >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
                         {r.name[lang]}
                       </Text>
                     </Pressable>
@@ -154,7 +179,7 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('common.district')}</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('common.district')}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -166,9 +191,20 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                     <Pressable
                       key={d.id}
                       onPress={() => setDistrict(d.id)}
-                      style={[styles.chip, active && styles.chipActive]}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: active ? colors.accent : colors.raised,
+                          borderColor: active ? colors.accent : colors.line,
+                        },
+                      ]}
                     >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
                         {d.name[lang]}
                       </Text>
                     </Pressable>
@@ -178,47 +214,62 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('booking.address')} *</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('booking.address')} *</Text>
               <TextInput
                 value={address}
                 onChangeText={setAddress}
                 placeholder={t('booking.addressPlaceholder')}
-                placeholderTextColor={THEME.textMuted}
-                style={styles.input}
+                placeholderTextColor={colors.muted}
+                style={[
+                  styles.input,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('common.phone')} *</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('common.phone')} *</Text>
               <TextInput
                 value={phone}
                 onChangeText={setPhone}
                 placeholder={t('booking.phonePlaceholder')}
-                placeholderTextColor={THEME.textMuted}
+                placeholderTextColor={colors.muted}
                 keyboardType="phone-pad"
-                style={styles.input}
+                style={[
+                  styles.input,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>{t('booking.preferredDate')}</Text>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('booking.preferredDate')}</Text>
               <TextInput
                 value={preferredDate}
                 onChangeText={setPreferredDate}
                 placeholder={t('booking.preferredDatePlaceholder')}
-                placeholderTextColor={THEME.textMuted}
-                style={styles.input}
+                placeholderTextColor={colors.muted}
+                style={[
+                  styles.input,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
               />
             </View>
 
-            {Boolean(error) && <Text style={styles.errorText}>{error}</Text>}
+            {Boolean(error) && (
+              <Text style={[styles.errorText, { color: colors.down }]}>{error}</Text>
+            )}
 
             <Pressable
               onPress={handleSubmit}
               disabled={submitting}
-              style={[styles.submitBtn, submitting && { opacity: 0.7 }]}
+              style={[
+                styles.submitBtn,
+                { backgroundColor: colors.accent },
+                submitting && { opacity: 0.7 },
+              ]}
             >
-              <Text style={styles.submitText}>
+              <Text style={[styles.submitText, { color: colors.accentInk }]}>
                 {submitting ? t('common.loading') : t('common.submit')}
               </Text>
             </Pressable>
@@ -232,7 +283,7 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -244,19 +295,14 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 640,
     maxHeight: '90%',
-    backgroundColor: THEME.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 20,
   },
   sheetDesktop: {
     maxWidth: 560,
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 24,
-    shadowColor: THEME.shadowColor,
-    shadowOpacity: 0.16,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
   },
   header: {
     flexDirection: 'row',
@@ -264,93 +310,31 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: THEME.text,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: THEME.textMuted,
-    marginTop: 2,
-  },
+  title: { fontSize: 18, fontWeight: '700' },
+  subtitle: { fontSize: 13, marginTop: 2 },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: THEME.surfaceMuted,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  form: {
-    paddingTop: 16,
-    paddingBottom: 24,
-    gap: 14,
-  },
-  field: {
-    gap: 6,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.text,
-  },
+  form: { paddingTop: 16, paddingBottom: 24, gap: 14 },
+  field: { gap: 6 },
+  label: { fontSize: 13, fontWeight: '600' },
   input: {
-    backgroundColor: THEME.bg,
     borderWidth: 1,
-    borderColor: THEME.border,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14.5,
-    color: THEME.text,
   },
-  textArea: {
-    minHeight: 80,
-    textAlignVertical: 'top',
-  },
-  chipRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    backgroundColor: THEME.bg,
-  },
-  chipActive: {
-    backgroundColor: THEME.primary,
-    borderColor: THEME.primary,
-  },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: THEME.textSecondary,
-  },
-  chipTextActive: {
-    color: '#FFFFFF',
-  },
-  errorText: {
-    color: THEME.danger,
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  submitBtn: {
-    backgroundColor: THEME.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  submitText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
+  textArea: { minHeight: 80, textAlignVertical: 'top' },
+  chipRow: { gap: 8, paddingVertical: 2 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9999, borderWidth: 1 },
+  chipText: { fontSize: 13, fontWeight: '500' },
+  errorText: { fontSize: 13, fontWeight: '500' },
+  submitBtn: { borderRadius: 9999, paddingVertical: 14, alignItems: 'center', marginTop: 4 },
+  submitText: { fontSize: 15, fontWeight: '700' },
 });
-

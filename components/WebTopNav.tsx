@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -38,6 +38,8 @@ export function WebTopNav() {
   const pillW = useRef(new Animated.Value(90)).current;
   const initialized = useRef(false);
 
+  const themeSpin = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     const target = layouts[activeIndex];
     if (!target) return;
@@ -63,6 +65,28 @@ export function WebTopNav() {
     ]).start();
   }, [activeIndex, layouts, pillW, pillX]);
 
+  const handleToggleTheme = () => {
+    themeSpin.setValue(0);
+    Animated.timing(themeSpin, {
+      toValue: 1,
+      duration: 380,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: true,
+    }).start();
+    toggleTheme();
+  };
+
+  const rotate = themeSpin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '180deg'],
+  });
+  const scale = themeSpin.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, 0.82, 1],
+  });
+
+  const activeLayout = layouts[activeIndex];
+
   return (
     <View style={[styles.outer, { backgroundColor: colors.bg }]}>
       <View style={styles.bar}>
@@ -82,19 +106,35 @@ export function WebTopNav() {
             { backgroundColor: colors.raised, borderColor: colors.line },
           ]}
         >
-          {layouts[activeIndex] && (
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.slidingPill,
-                {
-                  backgroundColor: colors.accent,
-                  left: pillX,
-                  width: pillW,
-                },
-              ]}
-            />
-          )}
+          {activeLayout &&
+            (Platform.OS === 'web' ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.slidingPill,
+                  {
+                    backgroundColor: colors.accent,
+                    width: activeLayout.width,
+                    transform: [{ translateX: activeLayout.x - 6 }],
+                    transitionProperty: 'transform, width, background-color',
+                    transitionDuration: '280ms',
+                    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  },
+                ]}
+              />
+            ) : (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.slidingPill,
+                  {
+                    backgroundColor: colors.accent,
+                    left: pillX,
+                    width: pillW,
+                  },
+                ]}
+              />
+            ))}
           {navItems.map((item, idx) => {
             const active = idx === activeIndex;
             return (
@@ -125,18 +165,20 @@ export function WebTopNav() {
 
         <View style={styles.rightActions}>
           <Pressable
-            onPress={toggleTheme}
+            onPress={handleToggleTheme}
             style={[
               styles.iconCircle,
               { backgroundColor: colors.raised, borderColor: colors.line },
             ]}
             accessibilityLabel="Toggle theme"
           >
-            <Ionicons
-              name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-              size={18}
-              color={colors.ink}
-            />
+            <Animated.View style={{ transform: [{ rotate }, { scale }] }}>
+              <Ionicons
+                name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+                size={18}
+                color={colors.ink}
+              />
+            </Animated.View>
           </Pressable>
           <LanguageSwitcher />
           <Pressable
@@ -205,6 +247,7 @@ const styles = StyleSheet.create({
   slidingPill: {
     position: 'absolute',
     top: 6,
+    left: 6,
     height: 40,
     borderRadius: 9999,
   },

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,10 +15,15 @@ import { BookingModal } from '@/components/BookingModal';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
+import {
+  findRegionByDistrict,
+  getDistrictLabel,
+  getDistrictsByRegion,
+  getRegionLabel,
+  REGIONS,
+} from '@/lib/locations';
 import { CATEGORIES } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
@@ -27,18 +33,22 @@ export default function ExploreScreen() {
   const { lang, t } = useI18n();
   const { providers, isSupabaseLive } = useAppData();
   const { isDesktop, columns } = useResponsive();
-  const { colors } = useThemeMode();
+  const { mode, colors, toggleTheme } = useThemeMode();
   const router = useRouter();
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'all'>('all');
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictKey | 'all'>('all');
+  const [pickerKind, setPickerKind] = useState<'region' | 'district' | null>(null);
   const [bookingTarget, setBookingTarget] = useState<Provider | null>(null);
   const [toast, setToast] = useState('');
 
   const availableDistricts = useMemo(
-    () => (selectedRegion === 'all' ? getDistrictsByRegion('toshkent_shahar') : getDistrictsByRegion(selectedRegion)),
+    () =>
+      selectedRegion === 'all'
+        ? getDistrictsByRegion('toshkent_shahar')
+        : getDistrictsByRegion(selectedRegion),
     [selectedRegion]
   );
 
@@ -60,14 +70,28 @@ export default function ExploreScreen() {
 
   const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
 
+  const regionLabel =
+    selectedRegion === 'all' ? t('common.allRegions') : getRegionLabel(selectedRegion, lang);
+  const districtLabel =
+    selectedDistrict === 'all' ? t('common.allDistricts') : getDistrictLabel(selectedDistrict, lang);
+
   const categoryChips = (
     <>
       <Pressable
         onPress={() => setSelectedCategory('all')}
-        style={[styles.catChip, selectedCategory === 'all' && styles.catChipActive]}
+        style={[
+          styles.catChip,
+          {
+            backgroundColor: selectedCategory === 'all' ? colors.accent : colors.card,
+            borderColor: selectedCategory === 'all' ? colors.accent : colors.line,
+          },
+        ]}
       >
         <Text
-          style={[styles.catChipText, selectedCategory === 'all' && styles.catChipTextActive]}
+          style={[
+            styles.catChipText,
+            { color: selectedCategory === 'all' ? colors.accentInk : colors.ink },
+          ]}
         >
           {t('categories.all')}
         </Text>
@@ -79,87 +103,26 @@ export default function ExploreScreen() {
           <Pressable
             key={cat.key}
             onPress={() => setSelectedCategory(cat.key)}
-            style={[styles.catChip, active && styles.catChipActive]}
+            style={[
+              styles.catChip,
+              {
+                backgroundColor: active ? colors.accent : colors.card,
+                borderColor: active ? colors.accent : colors.line,
+              },
+            ]}
           >
             <Ionicons
               name={cat.icon as keyof typeof Ionicons.glyphMap}
               size={15}
-              color={active ? '#FFFFFF' : THEME.textSecondary}
+              color={active ? colors.accentInk : colors.muted}
             />
-            <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
+            <Text
+              style={[
+                styles.catChipText,
+                { color: active ? colors.accentInk : colors.ink },
+              ]}
+            >
               {t(`categories.${cat.key}`)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </>
-  );
-
-  const regionChips = (
-    <>
-      <Pressable
-        onPress={() => {
-          setSelectedRegion('all');
-          setSelectedDistrict('all');
-        }}
-        style={[styles.distChip, selectedRegion === 'all' && styles.distChipActive]}
-      >
-        <Text
-          style={[
-            styles.distChipText,
-            selectedRegion === 'all' && styles.distChipTextActive,
-          ]}
-        >
-          {t('common.allRegions')}
-        </Text>
-      </Pressable>
-
-      {REGIONS.map((r) => {
-        const active = selectedRegion === r.id;
-        return (
-          <Pressable
-            key={r.id}
-            onPress={() => {
-              setSelectedRegion(r.id);
-              setSelectedDistrict('all');
-            }}
-            style={[styles.distChip, active && styles.distChipActive]}
-          >
-            <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
-              {r.name[lang]}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </>
-  );
-
-  const districtChips = (
-    <>
-      <Pressable
-        onPress={() => setSelectedDistrict('all')}
-        style={[styles.distChip, selectedDistrict === 'all' && styles.distChipActive]}
-      >
-        <Text
-          style={[
-            styles.distChipText,
-            selectedDistrict === 'all' && styles.distChipTextActive,
-          ]}
-        >
-          {t('districts.all')}
-        </Text>
-      </Pressable>
-
-      {availableDistricts.map((d) => {
-        const active = selectedDistrict === d.id;
-        return (
-          <Pressable
-            key={d.id}
-            onPress={() => setSelectedDistrict(d.id)}
-            style={[styles.distChip, active && styles.distChipActive]}
-          >
-            <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
-              {d.name[lang]}
             </Text>
           </Pressable>
         );
@@ -178,17 +141,32 @@ export default function ExploreScreen() {
           {!isDesktop && (
             <View style={styles.topBar}>
               <View style={styles.brandWrap}>
-                <View style={styles.logoMark}>
-                  <Ionicons name="flash" size={18} color="#FFFFFF" />
+                <View style={[styles.logoMark, { backgroundColor: colors.accent }]}>
+                  <Ionicons name="flash" size={16} color={colors.accentInk} />
                 </View>
                 <View>
-                  <Text style={styles.brandName}>{t('app.name')}</Text>
-                  <Text style={styles.statusSub}>
+                  <Text style={[styles.brandName, { color: colors.ink }]}>{t('app.name')}</Text>
+                  <Text style={[styles.statusSub, { color: colors.muted }]}>
                     {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
                   </Text>
                 </View>
               </View>
-              <LanguageSwitcher />
+              <View style={styles.mobileActions}>
+                <Pressable
+                  onPress={toggleTheme}
+                  style={[
+                    styles.mobileThemeBtn,
+                    { backgroundColor: colors.raised, borderColor: colors.line },
+                  ]}
+                >
+                  <Ionicons
+                    name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+                    size={16}
+                    color={colors.ink}
+                  />
+                </Pressable>
+                <LanguageSwitcher />
+              </View>
             </View>
           )}
 
@@ -231,65 +209,122 @@ export default function ExploreScreen() {
 
           {/* Toast */}
           {Boolean(toast) && (
-            <View style={styles.toast}>
-              <Ionicons name="checkmark-circle" size={18} color={THEME.success} />
-              <Text style={styles.toastText}>{toast}</Text>
+            <View
+              style={[
+                styles.toast,
+                { backgroundColor: colors.upSoft, borderColor: colors.line },
+              ]}
+            >
+              <Ionicons name="checkmark-circle" size={18} color={colors.up} />
+              <Text style={[styles.toastText, { color: colors.up }]}>{toast}</Text>
             </View>
           )}
 
-          {/* Category Filter */}
-          {isDesktop ? (
-            <View style={styles.wrapRow}>{categoryChips}</View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {categoryChips}
-            </ScrollView>
-          )}
+          {/* Organized Filter Toolbar: Categories + Compact Location Selectors */}
+          <View style={isDesktop ? styles.filterRowDesktop : styles.filterColMobile}>
+            {isDesktop ? (
+              <View style={styles.wrapRow}>{categoryChips}</View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipsRow}
+              >
+                {categoryChips}
+              </ScrollView>
+            )}
 
-          {/* Region Filter */}
-          {isDesktop ? (
-            <View style={styles.wrapRow}>{regionChips}</View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {regionChips}
-            </ScrollView>
-          )}
+            <View style={styles.locationGroup}>
+              <Pressable
+                onPress={() => setPickerKind('region')}
+                style={[
+                  styles.selectPill,
+                  {
+                    backgroundColor: selectedRegion !== 'all' ? colors.accent : colors.card,
+                    borderColor: selectedRegion !== 'all' ? colors.accent : colors.line,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="location-outline"
+                  size={15}
+                  color={selectedRegion !== 'all' ? colors.accentInk : colors.muted}
+                />
+                <Text
+                  style={[
+                    styles.selectPillText,
+                    { color: selectedRegion !== 'all' ? colors.accentInk : colors.ink },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {regionLabel}
+                </Text>
+                <Ionicons
+                  name="chevron-down"
+                  size={14}
+                  color={selectedRegion !== 'all' ? colors.accentInk : colors.muted}
+                />
+              </Pressable>
 
-          {/* District Filter */}
-          {isDesktop ? (
-            <View style={styles.wrapRow}>{districtChips}</View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}
-            >
-              {districtChips}
-            </ScrollView>
-          )}
+              <Pressable
+                onPress={() => setPickerKind('district')}
+                style={[
+                  styles.selectPill,
+                  {
+                    backgroundColor: selectedDistrict !== 'all' ? colors.accent : colors.card,
+                    borderColor: selectedDistrict !== 'all' ? colors.accent : colors.line,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.selectPillText,
+                    { color: selectedDistrict !== 'all' ? colors.accentInk : colors.ink },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {districtLabel}
+                </Text>
+                <Ionicons
+                  name="chevron-down"
+                  size={14}
+                  color={selectedDistrict !== 'all' ? colors.accentInk : colors.muted}
+                />
+              </Pressable>
+
+              {(selectedRegion !== 'all' || selectedDistrict !== 'all') && (
+                <Pressable
+                  onPress={() => {
+                    setSelectedRegion('all');
+                    setSelectedDistrict('all');
+                  }}
+                  style={[styles.resetPill, { backgroundColor: colors.well }]}
+                >
+                  <Ionicons name="close" size={14} color={colors.ink} />
+                </Pressable>
+              )}
+            </View>
+          </View>
 
           {/* Section Header */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('home.nearbyPros')}</Text>
-            <Text style={styles.resultsCount}>
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>{t('home.nearbyPros')}</Text>
+            <Text style={[styles.resultsCount, { color: colors.muted }]}>
               {t('home.resultsCount', { count: filtered.length })}
             </Text>
           </View>
 
           {/* Provider List / Responsive Grid */}
           {filtered.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Ionicons name="search-outline" size={32} color={THEME.textMuted} />
-              <Text style={styles.emptyTitle}>{t('home.emptyTitle')}</Text>
-              <Text style={styles.emptySub}>{t('home.emptySubtitle')}</Text>
+            <View
+              style={[
+                styles.emptyCard,
+                { backgroundColor: colors.card, borderColor: colors.line },
+              ]}
+            >
+              <Ionicons name="search-outline" size={32} color={colors.muted} />
+              <Text style={[styles.emptyTitle, { color: colors.ink }]}>{t('home.emptyTitle')}</Text>
+              <Text style={[styles.emptySub, { color: colors.muted }]}>{t('home.emptySubtitle')}</Text>
             </View>
           ) : (
             <View style={columns > 1 ? styles.grid : styles.list}>
@@ -307,6 +342,133 @@ export default function ExploreScreen() {
         </ResponsiveContainer>
       </ScrollView>
 
+      {/* Clean Region / District Picker Modal */}
+      <Modal
+        visible={pickerKind !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPickerKind(null)}
+      >
+        <Pressable style={styles.pickerBackdrop} onPress={() => setPickerKind(null)}>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.pickerCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            <View style={[styles.pickerHeader, { borderBottomColor: colors.line }]}>
+              <Text style={[styles.pickerTitle, { color: colors.ink }]}>
+                {pickerKind === 'region' ? t('common.region') : t('common.district')}
+              </Text>
+              <Pressable onPress={() => setPickerKind(null)}>
+                <Ionicons name="close" size={20} color={colors.muted} />
+              </Pressable>
+            </View>
+
+            <ScrollView style={{ maxHeight: 360 }} showsVerticalScrollIndicator={false}>
+              {pickerKind === 'region' ? (
+                <>
+                  <Pressable
+                    onPress={() => {
+                      setSelectedRegion('all');
+                      setSelectedDistrict('all');
+                      setPickerKind(null);
+                    }}
+                    style={[
+                      styles.pickerOption,
+                      selectedRegion === 'all' && { backgroundColor: colors.accent },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pickerOptionText,
+                        { color: selectedRegion === 'all' ? colors.accentInk : colors.ink },
+                      ]}
+                    >
+                      {t('common.allRegions')}
+                    </Text>
+                  </Pressable>
+                  {REGIONS.map((r) => {
+                    const active = selectedRegion === r.id;
+                    return (
+                      <Pressable
+                        key={r.id}
+                        onPress={() => {
+                          setSelectedRegion(r.id);
+                          setSelectedDistrict('all');
+                          setPickerKind(null);
+                        }}
+                        style={[
+                          styles.pickerOption,
+                          active && { backgroundColor: colors.accent },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.pickerOptionText,
+                            { color: active ? colors.accentInk : colors.ink },
+                          ]}
+                        >
+                          {r.name[lang]}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </>
+              ) : (
+                <>
+                  <Pressable
+                    onPress={() => {
+                      setSelectedDistrict('all');
+                      setPickerKind(null);
+                    }}
+                    style={[
+                      styles.pickerOption,
+                      selectedDistrict === 'all' && { backgroundColor: colors.accent },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.pickerOptionText,
+                        { color: selectedDistrict === 'all' ? colors.accentInk : colors.ink },
+                      ]}
+                    >
+                      {t('common.allDistricts')}
+                    </Text>
+                  </Pressable>
+                  {availableDistricts.map((d) => {
+                    const active = selectedDistrict === d.id;
+                    return (
+                      <Pressable
+                        key={d.id}
+                        onPress={() => {
+                          setSelectedDistrict(d.id);
+                          setPickerKind(null);
+                        }}
+                        style={[
+                          styles.pickerOption,
+                          active && { backgroundColor: colors.accent },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.pickerOptionText,
+                            { color: active ? colors.accentInk : colors.ink },
+                          ]}
+                        >
+                          {d.name[lang]}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </>
+              )}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       <BookingModal
         visible={Boolean(bookingTarget)}
         provider={bookingTarget}
@@ -321,59 +483,40 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-  },
-  scroll: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 32,
-  },
-  scrollDesktop: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 48,
-  },
-  inner: {
-    gap: 16,
-  },
+  safe: { flex: 1 },
+  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 },
+  scrollDesktop: { paddingHorizontal: 28, paddingTop: 10, paddingBottom: 56 },
+  inner: { gap: 16 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  brandWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
+  brandWrap: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logoMark: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: THEME.primary,
+    width: 34,
+    height: 34,
+    borderRadius: 9999,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  brandName: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: THEME.text,
-    letterSpacing: -0.3,
-  },
-  statusSub: {
-    fontSize: 11,
-    color: THEME.textMuted,
+  brandName: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
+  statusSub: { fontSize: 11 },
+  mobileActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mobileThemeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 9999,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   heroCard: {
-    backgroundColor: THEME.surface,
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 24,
+    padding: 20,
     borderWidth: 1,
-    borderColor: THEME.border,
-    gap: 8,
+    gap: 10,
   },
   heroCardDesktop: {
     flexDirection: 'row',
@@ -382,153 +525,122 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 24,
   },
-  heroTextCol: {
-    flex: 1,
-    gap: 6,
-  },
-  heroTitle: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: THEME.text,
-    lineHeight: 27,
-  },
-  heroTitleDesktop: {
-    fontSize: 26,
-    lineHeight: 33,
-  },
-  heroSub: {
-    fontSize: 14,
-    color: THEME.textSecondary,
-    lineHeight: 20,
-  },
+  heroTextCol: { flex: 1, gap: 6 },
+  heroTitle: { fontSize: 22, fontWeight: '700', lineHeight: 28, letterSpacing: -0.4 },
+  heroTitleDesktop: { fontSize: 28, lineHeight: 34 },
+  heroSub: { fontSize: 14, lineHeight: 20 },
   searchBox: {
-    marginTop: 6,
+    marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: THEME.bg,
     borderWidth: 1,
-    borderColor: THEME.border,
     borderRadius: 9999,
     paddingHorizontal: 16,
     minHeight: 46,
   },
-  searchBoxDesktop: {
-    marginTop: 0,
-    width: 380,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14.5,
-    color: THEME.text,
-    paddingVertical: 10,
-  },
+  searchBoxDesktop: { marginTop: 0, width: 380 },
+  searchInput: { flex: 1, fontSize: 14.5, paddingVertical: 10 },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: THEME.successSoft,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
   },
-  toastText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: THEME.success,
-  },
-  chipsRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  wrapRow: {
+  toastText: { fontSize: 13.5, fontWeight: '600' },
+  filterRowDesktop: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
   },
+  filterColMobile: { gap: 10 },
+  chipsRow: { gap: 8, paddingVertical: 2 },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, flex: 1 },
   catChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: THEME.surface,
     borderWidth: 1,
-    borderColor: THEME.border,
     borderRadius: 9999,
     paddingHorizontal: 14,
     paddingVertical: 8,
     minHeight: 38,
   },
-  catChipActive: {
-    backgroundColor: THEME.primary,
-    borderColor: THEME.primary,
+  catChipText: { fontSize: 13, fontWeight: '600' },
+  locationGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  catChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: THEME.text,
+  selectPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 9999,
+    paddingHorizontal: 14,
+    height: 38,
+    maxWidth: 200,
   },
-  catChipTextActive: {
-    color: '#FFFFFF',
-  },
-  distChip: {
-    backgroundColor: THEME.surfaceMuted,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  distChipActive: {
-    backgroundColor: THEME.text,
-  },
-  distChipText: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: THEME.textSecondary,
-  },
-  distChipTextActive: {
-    color: '#FFFFFF',
+  selectPillText: { fontSize: 13, fontWeight: '600', flexShrink: 1 },
+  resetPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: 2,
   },
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: THEME.text,
-  },
-  resultsCount: {
-    fontSize: 13,
-    color: THEME.textMuted,
-    fontWeight: '500',
-  },
-  list: {
-    gap: 12,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
+  sectionTitle: { fontSize: 17, fontWeight: '700' },
+  resultsCount: { fontSize: 13, fontWeight: '500' },
+  list: { gap: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   emptyCard: {
-    backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 32,
+    borderRadius: 24,
+    padding: 36,
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderColor: THEME.border,
   },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: THEME.text,
+  emptyTitle: { fontSize: 16, fontWeight: '700' },
+  emptySub: { fontSize: 13.5, textAlign: 'center' },
+  pickerBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
-  emptySub: {
-    fontSize: 13.5,
-    color: THEME.textMuted,
-    textAlign: 'center',
+  pickerCard: {
+    width: '100%',
+    maxWidth: 400,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 18,
+    gap: 12,
   },
+  pickerHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+  },
+  pickerTitle: { fontSize: 17, fontWeight: '700' },
+  pickerOption: {
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderRadius: 12,
+    marginVertical: 2,
+  },
+  pickerOptionText: { fontSize: 14.5, fontWeight: '600' },
 });

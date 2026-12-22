@@ -6,18 +6,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { BookingModal } from '@/components/BookingModal';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
-import { WebTopNav } from '@/components/WebTopNav';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
+import { useThemeMode } from '@/lib/theme';
 
 export default function ProviderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
+  const { colors } = useThemeMode();
   const { providers, reviews } = useAppData();
 
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -31,11 +31,11 @@ export default function ProviderDetailScreen() {
 
   if (!provider) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
         <View style={styles.center}>
-          <Text style={styles.notFound}>{t('providerDetail.notFound')}</Text>
-          <Pressable onPress={() => router.back()} style={styles.backPill}>
-            <Text style={styles.backPillText}>{t('common.back')}</Text>
+          <Text style={[styles.notFound, { color: colors.ink }]}>{t('providerDetail.notFound')}</Text>
+          <Pressable onPress={() => router.back()} style={[styles.backPill, { backgroundColor: colors.accent }]}>
+            <Text style={[styles.backPillText, { color: colors.accentInk }]}>{t('common.back')}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -55,108 +55,120 @@ export default function ProviderDetailScreen() {
     .toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
-      {isDesktop && <WebTopNav />}
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 48 }]}
+        contentContainerStyle={[
+          styles.scroll,
+          isDesktop && { paddingHorizontal: 28, paddingTop: 10, paddingBottom: 48 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer style={styles.inner}>
           <Pressable onPress={() => router.back()} style={styles.navBack}>
-            <Ionicons name="arrow-back" size={20} color={THEME.text} />
-            <Text style={styles.navBackText}>{t('common.back')}</Text>
+            <Ionicons name="arrow-back" size={20} color={colors.ink} />
+            <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
           </Pressable>
 
           {Boolean(toast) && (
-            <View style={styles.toast}>
-              <Ionicons name="checkmark-circle" size={18} color={THEME.success} />
-              <Text style={styles.toastText}>{toast}</Text>
+            <View style={[styles.toast, { backgroundColor: colors.upSoft, borderColor: colors.line }]}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.up} />
+              <Text style={[styles.toastText, { color: colors.up }]}>{toast}</Text>
             </View>
           )}
 
-          {/* Main Layout: 2 columns on desktop */}
           <View style={isDesktop ? { flexDirection: 'row', gap: 20, alignItems: 'flex-start' } : { gap: 14 }}>
-            <View style={{ flex: 1, gap: 14 }}>
-              {/* Profile Header Card */}
-              <View style={styles.card}>
+            <View style={{ flex: 1, gap: 16 }}>
+              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
                 <View style={styles.topRow}>
-                  <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
-                    <Text style={styles.avatarText}>{initials}</Text>
+                  <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+                    <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
                   </View>
                   <View style={{ flex: 1, gap: 4 }}>
                     <View style={styles.nameRow}>
-                      <Text style={styles.name}>{provider.fullName}</Text>
+                      <Text style={[styles.name, { color: colors.ink }]}>{provider.fullName}</Text>
                       {provider.isVerified && (
-                        <Ionicons name="checkmark-circle" size={18} color={THEME.primary} />
+                        <Ionicons name="checkmark-circle" size={18} color={colors.ink} />
                       )}
                     </View>
-                    <Text style={styles.meta}>
+                    <Text style={[styles.meta, { color: colors.muted }]}>
                       {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
                     </Text>
                     <View style={styles.ratingRow}>
-                      <Ionicons name="star" size={15} color={THEME.warning} />
-                      <Text style={styles.ratingText}>{provider.ratingAvg.toFixed(1)}</Text>
-                      <Text style={styles.reviewsCount}>
+                      <Ionicons name="star" size={14} color={colors.ink} />
+                      <Text style={[styles.ratingText, { color: colors.ink }]}>
+                        {provider.ratingAvg.toFixed(1)}
+                      </Text>
+                      <Text style={[styles.reviewsCount, { color: colors.muted }]}>
                         ({provider.reviewsCount} {t('common.reviews')})
                       </Text>
                     </View>
                   </View>
                 </View>
 
-                <View style={styles.statsGrid}>
-                  <View style={styles.statBox}>
-                    <Text style={styles.statLabel}>{t('providerDetail.startingPrice')}</Text>
-                    <Text style={styles.statVal}>
+                <View style={[styles.statsGrid, { borderTopColor: colors.line }]}>
+                  <View style={[styles.statBox, { backgroundColor: colors.card2 }]}>
+                    <Text style={[styles.statLabel, { color: colors.muted }]}>
+                      {t('providerDetail.startingPrice')}
+                    </Text>
+                    <Text style={[styles.statVal, { color: colors.ink }]}>
                       {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}
                     </Text>
                   </View>
-                  <View style={styles.statBox}>
-                    <Text style={styles.statLabel}>{t('providerDetail.responseTime')}</Text>
-                    <Text style={styles.statVal}>
+                  <View style={[styles.statBox, { backgroundColor: colors.card2 }]}>
+                    <Text style={[styles.statLabel, { color: colors.muted }]}>
+                      {t('providerDetail.responseTime')}
+                    </Text>
+                    <Text style={[styles.statVal, { color: colors.ink }]}>
                       ~{provider.responseMinutes} {t('providerDetail.minutes')}
                     </Text>
                   </View>
-                  <View style={styles.statBox}>
-                    <Text style={styles.statLabel}>{t('providerDetail.completedJobs')}</Text>
-                    <Text style={styles.statVal}>{provider.completedJobs}</Text>
+                  <View style={[styles.statBox, { backgroundColor: colors.card2 }]}>
+                    <Text style={[styles.statLabel, { color: colors.muted }]}>
+                      {t('providerDetail.completedJobs')}
+                    </Text>
+                    <Text style={[styles.statVal, { color: colors.ink }]}>{provider.completedJobs}</Text>
                   </View>
                 </View>
               </View>
 
-              {/* Bio & Skills */}
-              <View style={styles.card}>
-                <Text style={styles.sectionTitle}>{t('providerDetail.about')}</Text>
-                <Text style={styles.bio}>{bioText}</Text>
+              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+                <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                  {t('providerDetail.about')}
+                </Text>
+                <Text style={[styles.bio, { color: colors.muted }]}>{bioText}</Text>
 
-                <Text style={[styles.sectionTitle, { marginTop: 6 }]}>
+                <Text style={[styles.sectionTitle, { marginTop: 6, color: colors.ink }]}>
                   {t('providerDetail.skills')}
                 </Text>
                 <View style={styles.skillsWrap}>
                   {provider.skills.map((skill) => (
-                    <View key={skill} style={styles.skillChip}>
-                      <Text style={styles.skillText}>{skill}</Text>
+                    <View key={skill} style={[styles.skillChip, { backgroundColor: colors.well }]}>
+                      <Text style={[styles.skillText, { color: colors.ink }]}>{skill}</Text>
                     </View>
                   ))}
                 </View>
               </View>
 
-              {/* Reviews */}
-              <View style={styles.card}>
-                <Text style={styles.sectionTitle}>{t('providerDetail.reviewsTitle')}</Text>
+              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+                <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                  {t('providerDetail.reviewsTitle')}
+                </Text>
                 {providerReviews.length === 0 ? (
-                  <Text style={styles.emptyReviews}>{t('providerDetail.noReviews')}</Text>
+                  <Text style={[styles.emptyReviews, { color: colors.muted }]}>
+                    {t('providerDetail.noReviews')}
+                  </Text>
                 ) : (
                   <View style={styles.reviewsList}>
                     {providerReviews.map((rev) => (
-                      <View key={rev.id} style={styles.reviewItem}>
+                      <View key={rev.id} style={[styles.reviewItem, { backgroundColor: colors.card2 }]}>
                         <View style={styles.reviewTop}>
-                          <Text style={styles.reviewAuthor}>{rev.authorName}</Text>
+                          <Text style={[styles.reviewAuthor, { color: colors.ink }]}>{rev.authorName}</Text>
                           <View style={styles.ratingRow}>
-                            <Ionicons name="star" size={13} color={THEME.warning} />
-                            <Text style={styles.reviewScore}>{rev.rating}</Text>
+                            <Ionicons name="star" size={13} color={colors.ink} />
+                            <Text style={[styles.reviewScore, { color: colors.ink }]}>{rev.rating}</Text>
                           </View>
                         </View>
-                        <Text style={styles.reviewComment}>{rev.comment}</Text>
+                        <Text style={[styles.reviewComment, { color: colors.muted }]}>{rev.comment}</Text>
                       </View>
                     ))}
                   </View>
@@ -165,19 +177,23 @@ export default function ProviderDetailScreen() {
             </View>
 
             {isDesktop && (
-              <View style={[styles.card, { width: 340 }]}>
-                <Text style={styles.statLabel}>{t('providerDetail.startingPrice')}</Text>
-                <Text style={{ fontSize: 22, fontWeight: '800', color: THEME.text }}>
+              <View style={[styles.card, { width: 340, backgroundColor: colors.card, borderColor: colors.line }]}>
+                <Text style={[styles.statLabel, { color: colors.muted }]}>
+                  {t('providerDetail.startingPrice')}
+                </Text>
+                <Text style={{ fontSize: 22, fontWeight: '800', color: colors.ink }}>
                   {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}{' '}
-                  <Text style={{ fontSize: 13, fontWeight: '500', color: THEME.textMuted }}>
+                  <Text style={{ fontSize: 13, fontWeight: '500', color: colors.muted }}>
                     {t('common.perHour')}
                   </Text>
                 </Text>
-                <Text style={{ fontSize: 13, color: THEME.textSecondary }}>
+                <Text style={{ fontSize: 13, color: colors.muted }}>
                   {t('providerDetail.responseTime')}: ~{provider.responseMinutes} {t('providerDetail.minutes')}
                 </Text>
-                <Pressable onPress={() => setBookingOpen(true)} style={styles.ctaBtn}>
-                  <Text style={styles.ctaText}>{t('providerDetail.requestService')}</Text>
+                <Pressable onPress={() => setBookingOpen(true)} style={[styles.ctaBtn, { backgroundColor: colors.accent }]}>
+                  <Text style={[styles.ctaText, { color: colors.accentInk }]}>
+                    {t('providerDetail.requestService')}
+                  </Text>
                 </Pressable>
               </View>
             )}
@@ -186,10 +202,12 @@ export default function ProviderDetailScreen() {
       </ScrollView>
 
       {!isDesktop && (
-        <View style={styles.bottomBar}>
+        <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.line }]}>
           <ResponsiveContainer>
-            <Pressable onPress={() => setBookingOpen(true)} style={styles.ctaBtn}>
-              <Text style={styles.ctaText}>{t('providerDetail.requestService')}</Text>
+            <Pressable onPress={() => setBookingOpen(true)} style={[styles.ctaBtn, { backgroundColor: colors.accent }]}>
+              <Text style={[styles.ctaText, { color: colors.accentInk }]}>
+                {t('providerDetail.requestService')}
+              </Text>
             </Pressable>
           </ResponsiveContainer>
         </View>
@@ -209,115 +227,44 @@ export default function ProviderDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: THEME.bg },
+  safe: { flex: 1 },
   scroll: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 100 },
   inner: { gap: 14 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
-  notFound: { fontSize: 16, fontWeight: '600', color: THEME.text },
-  backPill: {
-    backgroundColor: THEME.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  backPillText: { color: '#FFFFFF', fontWeight: '600' },
-  navBack: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-start',
-    paddingVertical: 6,
-  },
-  navBackText: { fontSize: 15, fontWeight: '600', color: THEME.text },
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: THEME.successSoft,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
-  },
-  toastText: { fontSize: 13.5, fontWeight: '600', color: THEME.success },
-  card: {
-    backgroundColor: THEME.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    gap: 12,
-  },
+  notFound: { fontSize: 16, fontWeight: '600' },
+  backPill: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 9999 },
+  backPillText: { fontWeight: '600' },
+  navBack: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
+  navBackText: { fontSize: 15, fontWeight: '600' },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, padding: 12, borderWidth: 1 },
+  toastText: { fontSize: 13.5, fontWeight: '600' },
+  card: { borderRadius: 24, padding: 20, borderWidth: 1, gap: 12 },
   topRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
+  avatar: { width: 58, height: 58, borderRadius: 9999, justifyContent: 'center', alignItems: 'center' },
+  avatarText: { fontSize: 20, fontWeight: '800' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { fontSize: 19, fontWeight: '800', color: THEME.text },
-  meta: { fontSize: 13.5, color: THEME.textSecondary },
+  name: { fontSize: 19, fontWeight: '800' },
+  meta: { fontSize: 13.5 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  ratingText: { fontSize: 14, fontWeight: '700', color: THEME.text },
-  reviewsCount: { fontSize: 13, color: THEME.textMuted },
-  statsGrid: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: THEME.surfaceMuted,
-  },
-  statBox: {
-    flex: 1,
-    backgroundColor: THEME.bg,
-    borderRadius: 12,
-    padding: 10,
-    gap: 3,
-  },
-  statLabel: { fontSize: 11, color: THEME.textMuted },
-  statVal: { fontSize: 13.5, fontWeight: '700', color: THEME.text },
-  sectionTitle: { fontSize: 15.5, fontWeight: '700', color: THEME.text },
-  bio: { fontSize: 14, lineHeight: 20, color: THEME.textSecondary },
+  ratingText: { fontSize: 14, fontWeight: '700' },
+  reviewsCount: { fontSize: 13 },
+  statsGrid: { flexDirection: 'row', gap: 8, paddingTop: 10, borderTopWidth: 1 },
+  statBox: { flex: 1, borderRadius: 14, padding: 12, gap: 3 },
+  statLabel: { fontSize: 11 },
+  statVal: { fontSize: 13.5, fontWeight: '700' },
+  sectionTitle: { fontSize: 15.5, fontWeight: '700' },
+  bio: { fontSize: 14, lineHeight: 20 },
   skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  skillChip: {
-    backgroundColor: THEME.primarySoft,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  skillText: { fontSize: 12.5, fontWeight: '600', color: THEME.primary },
-  emptyReviews: { fontSize: 13.5, color: THEME.textMuted },
+  skillChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 9999 },
+  skillText: { fontSize: 12.5, fontWeight: '600' },
+  emptyReviews: { fontSize: 13.5 },
   reviewsList: { gap: 10 },
-  reviewItem: {
-    backgroundColor: THEME.bg,
-    borderRadius: 12,
-    padding: 12,
-    gap: 4,
-  },
+  reviewItem: { borderRadius: 14, padding: 12, gap: 4 },
   reviewTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  reviewAuthor: { fontSize: 13.5, fontWeight: '700', color: THEME.text },
-  reviewScore: { fontSize: 12.5, fontWeight: '700', color: THEME.text },
-  reviewComment: { fontSize: 13.5, color: THEME.textSecondary, lineHeight: 18 },
-  bottomBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: THEME.surface,
-    borderTopWidth: 1,
-    borderTopColor: THEME.border,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  ctaBtn: {
-    backgroundColor: THEME.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  ctaText: { color: '#FFFFFF', fontSize: 15.5, fontWeight: '700' },
+  reviewAuthor: { fontSize: 13.5, fontWeight: '700' },
+  reviewScore: { fontSize: 12.5, fontWeight: '700' },
+  reviewComment: { fontSize: 13.5, lineHeight: 18 },
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
+  ctaBtn: { borderRadius: 9999, paddingVertical: 14, alignItems: 'center' },
+  ctaText: { fontSize: 15.5, fontWeight: '700' },
 });
-
