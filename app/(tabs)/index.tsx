@@ -153,7 +153,12 @@ export default function ExploreScreen() {
               </View>
               <View style={styles.mobileActions}>
                 <Pressable
-                  onPress={toggleTheme}
+                  onPress={(e) =>
+                    toggleTheme({
+                      x: e.nativeEvent.pageX,
+                      y: e.nativeEvent.pageY,
+                    })
+                  }
                   style={[
                     styles.mobileThemeBtn,
                     { backgroundColor: colors.raised, borderColor: colors.line },

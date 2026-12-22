@@ -65,7 +65,7 @@ export function WebTopNav() {
     ]).start();
   }, [activeIndex, layouts, pillW, pillX]);
 
-  const handleToggleTheme = () => {
+  const handleToggleTheme = (e: { nativeEvent?: { pageX?: number; pageY?: number } }) => {
     themeSpin.setValue(0);
     Animated.timing(themeSpin, {
       toValue: 1,
@@ -73,7 +73,9 @@ export function WebTopNav() {
       easing: Easing.bezier(0.22, 1, 0.36, 1),
       useNativeDriver: Platform.OS !== 'web',
     }).start();
-    toggleTheme();
+    const x = e?.nativeEvent?.pageX;
+    const y = e?.nativeEvent?.pageY;
+    toggleTheme(typeof x === 'number' && typeof y === 'number' ? { x, y } : undefined);
   };
 
   const rotate = themeSpin.interpolate({

@@ -90,10 +90,15 @@ const DARK_PALETTE: TalmoPalette = {
 
 const THEME_STORAGE_KEY = 'service_go_theme_v1';
 
+interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   mode: ThemeMode;
   colors: TalmoPalette;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -110,12 +115,59 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setMode((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      storage.setItem(THEME_STORAGE_KEY, next).catch(() => {});
-      return next;
-    });
+  const toggleTheme = useCallback((origin?: ThemeOrigin) => {
+    const applyNext = () => {
+      setMode((prev) => {
+        const next = prev === 'light' ? 'dark' : 'light';
+        storage.setItem(THEME_STORAGE_KEY, next).catch(() => {});
+        return next;
+      });
+    };
+
+    if (
+      Platform.OS === 'web' &&
+      typeof document !== 'undefined' &&
+      typeof (document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }).startViewTransition === 'function'
+    ) {
+      const x = origin?.x ?? window.innerWidth - 140;
+      const y = origin?.y ?? 40;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const docWithVt = document as Document & {
+        startViewTransition: (cb: () => void) => { ready: Promise<void> };
+      };
+      const transition = docWithVt.startViewTransition(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { flushSync } = require('react-dom') as { flushSync: (fn: () => void) => void };
+        flushSync(() => {
+          applyNext();
+        });
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 460,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    applyNext();
   }, []);
 
   const colors = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
