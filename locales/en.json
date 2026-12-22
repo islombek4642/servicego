@@ -8,6 +8,7 @@
     "requests": "Orders",
     "reports": "Reports",
     "provider": "Become a Pro",
+    "proProfile": "Pro Profile",
     "profile": "Profile"
   },
   "common": {
@@ -183,6 +184,43 @@
     "trendSub": "Weekly activity curve",
     "categoryTitle": "By Category",
     "categorySub": "Peak category highlighted in black"
+  },
+  "v1": {
+    "topBadge": "Top Pro",
+    "nearbySort": "Nearby",
+    "kmAway": "km",
+    "locating": "Locating...",
+    "locationPinned": "Location pinned",
+    "pinLocation": "Pin location (GPS)",
+    "locationDenied": "Location permission denied",
+    "portfolioTitle": "Completed Work (Portfolio)",
+    "addPortfolioPhoto": "Add work photo",
+    "noPortfolio": "No portfolio photos uploaded yet",
+    "verificationTitle": "Specialist Verification",
+    "verificationSub": "Upload your ID or certificate to earn a verified badge",
+    "uploadDoc": "Upload document",
+    "docUploaded": "Document uploaded",
+    "statusUnverified": "Unverified",
+    "statusPending": "Under review",
+    "statusVerified": "Verified",
+    "issuePhotoLabel": "Issue photo (optional)",
+    "addIssuePhoto": "Attach photo",
+    "removePhoto": "Remove",
+    "chatButton": "Chat",
+    "chatTitle": "Order Chat",
+    "chatEmpty": "No messages yet. Discuss issue details or agree on price.",
+    "chatPlaceholder": "Write a message...",
+    "send": "Send",
+    "agreedPriceLabel": "Agreed price (UZS)",
+    "agreedPriceSet": "Agreed price",
+    "savePrice": "Save",
+    "boostTitle": "Top Pro — Boost Your Listing",
+    "boostSub": "Appear first in your district and category search results",
+    "boostActive": "Top Pro active",
+    "boost7d": "7 days — 39,000 UZS",
+    "boost30d": "30 days — 99,000 UZS",
+    "boostActivate": "Activate",
+    "paymentMethod": "Payment method"
   }
 }
 

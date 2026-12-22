@@ -3,11 +3,13 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import { useI18n } from '@/lib/i18n';
 
 export function WebTopNav() {
   const { t } = useI18n();
+  const { myProviderId } = useAppData();
   const { mode, colors, toggleTheme } = useThemeMode();
   const pathname = usePathname();
   const router = useRouter();
@@ -201,7 +203,7 @@ export function WebTopNav() {
             ]}
           >
             <Text style={[styles.newBtnText, { color: colors.accentInk }]}>
-              {t('reports.newAction')}
+              {myProviderId ? t('tabs.proProfile') : t('tabs.provider')}
             </Text>
           </Pressable>
         </View>

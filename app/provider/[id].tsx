@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,9 +8,11 @@ import { BookingModal } from '@/components/BookingModal';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { useResponsive } from '@/hooks/useResponsive';
+import { trackEvent } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
 import { findRegionByDistrict, getDistrictLabel } from '@/lib/locations';
 import { getCategoryLabel } from '@/lib/mockData';
+import { openPhoneCall } from '@/lib/phone';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 
@@ -35,6 +37,16 @@ export default function ProviderDetailScreen() {
   };
 
   const provider = useMemo(() => providers.find((p) => p.id === id), [id, providers]);
+
+  useEffect(() => {
+    if (provider) {
+      trackEvent('provider_viewed', {
+        provider_id: provider.id,
+        category: provider.category,
+        district: provider.district,
+      });
+    }
+  }, [provider]);
   const providerReviews = useMemo(
     () => reviews.filter((r) => r.providerId === id),
     [id, reviews]
@@ -110,8 +122,26 @@ export default function ProviderDetailScreen() {
                   <View style={{ flex: 1, gap: 4 }}>
                     <View style={styles.nameRow}>
                       <Text style={[styles.name, { color: colors.ink }]}>{provider.fullName}</Text>
-                      {provider.isVerified && (
+                      {(provider.isVerified || provider.verificationStatus === 'verified') && (
                         <Ionicons name="checkmark-circle" size={18} color={colors.ink} />
+                      )}
+                      {provider.isFeatured && (
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 3,
+                            paddingHorizontal: 8,
+                            paddingVertical: 3,
+                            borderRadius: 9999,
+                            backgroundColor: colors.accent,
+                          }}
+                        >
+                          <Ionicons name="flash" size={11} color={colors.accentInk} />
+                          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.accentInk }}>
+                            {t('v1.topBadge')}
+                          </Text>
+                        </View>
                       )}
                       <View
                         style={{
@@ -206,6 +236,32 @@ export default function ProviderDetailScreen() {
                 </View>
               </View>
 
+              {Boolean(provider.portfolioUrls && provider.portfolioUrls.length > 0) && (
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+                  <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                    {t('v1.portfolioTitle')}
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 10 }}
+                  >
+                    {provider.portfolioUrls?.map((uri, idx) => (
+                      <Image
+                        key={`${uri}-${idx}`}
+                        source={{ uri }}
+                        style={{
+                          width: 132,
+                          height: 100,
+                          borderRadius: 14,
+                          backgroundColor: colors.well,
+                        }}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
                 <Text style={[styles.sectionTitle, { color: colors.ink }]}>
                   {t('providerDetail.reviewsTitle')}
@@ -253,9 +309,14 @@ export default function ProviderDetailScreen() {
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={() =>
-                    Linking.openURL(`tel:${provider.phone.replace(/\s+/g, '')}`).catch(() => {})
-                  }
+                  onPress={async () => {
+                    trackEvent('call_tapped', { provider_id: provider.id });
+                    const res = await openPhoneCall(provider.phone);
+                    if (res === 'copied') {
+                      setToast(provider.phone);
+                      setTimeout(() => setToast(''), 3000);
+                    }
+                  }}
                   style={[styles.ctaBtn, { backgroundColor: colors.well }]}
                 >
                   <Text style={[styles.ctaText, { color: colors.ink }]}>
@@ -272,9 +333,13 @@ export default function ProviderDetailScreen() {
         <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.line }]}>
           <ResponsiveContainer style={{ flexDirection: 'row', gap: 10 }}>
             <Pressable
-              onPress={() =>
-                Linking.openURL(`tel:${provider.phone.replace(/\s+/g, '')}`).catch(() => {})
-              }
+              onPress={async () => {
+                const res = await openPhoneCall(provider.phone);
+                if (res === 'copied') {
+                  setToast(provider.phone);
+                  setTimeout(() => setToast(''), 3000);
+                }
+              }}
               style={[styles.ctaBtn, { backgroundColor: colors.well, paddingHorizontal: 18 }]}
             >
               <Text style={[styles.ctaText, { color: colors.ink }]}>{t('common.call')}</Text>

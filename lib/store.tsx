@@ -4,12 +4,14 @@ import { INITIAL_PROVIDERS, INITIAL_REQUESTS, INITIAL_REVIEWS } from '@/lib/mock
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import type {
   DistrictKey,
+  OrderMessage,
   Provider,
   RequestStatus,
   Review,
   ServiceCategory,
   ServiceRequest,
   UserSession,
+  VerificationStatus,
 } from '@/lib/types';
 
 const DEMO_STORAGE_KEY = 'service_go_demo_state_v1';
@@ -24,6 +26,9 @@ interface CreateRequestInput {
   address: string;
   clientPhone: string;
   preferredDate: string;
+  latitude?: number;
+  longitude?: number;
+  issuePhotoUrl?: string;
 }
 
 interface UpsertProviderInput {
@@ -35,6 +40,11 @@ interface UpsertProviderInput {
   bio: string;
   skills: string[];
   isAvailable: boolean;
+  portfolioUrls?: string[];
+  verificationStatus?: VerificationStatus;
+  verificationDocUrl?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 interface AddReviewInput {
@@ -48,6 +58,7 @@ interface AppDataContextValue {
   providers: Provider[];
   requests: ServiceRequest[];
   reviews: Review[];
+  orderMessages: Record<string, OrderMessage[]>;
   session: UserSession;
   myProviderId: string | null;
   loading: boolean;
@@ -56,6 +67,10 @@ interface AppDataContextValue {
   updateRequestStatus: (id: string, status: RequestStatus) => Promise<void>;
   upsertProviderProfile: (input: UpsertProviderInput) => Promise<void>;
   addReview: (input: AddReviewInput) => Promise<void>;
+  loadOrderMessages: (requestId: string) => Promise<void>;
+  sendOrderMessage: (requestId: string, text?: string, imageUrl?: string) => Promise<void>;
+  updateAgreedPrice: (requestId: string, priceUzs: number) => Promise<void>;
+  activateFeaturedBoost: (days: number) => Promise<void>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, fullName: string) => Promise<string | null>;
   signOut: () => Promise<void>;
@@ -76,6 +91,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS);
   const [requests, setRequests] = useState<ServiceRequest[]>(INITIAL_REQUESTS);
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
+  const [orderMessages, setOrderMessages] = useState<Record<string, OrderMessage[]>>({});
   const [session, setSession] = useState<UserSession>(DEMO_USER);
   const [myProviderId, setMyProviderId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -103,7 +119,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         try {
           const [{ data: authData }, { data: provRows }, { data: revRows }] = await Promise.all([
             supabase.auth.getUser(),
-            supabase.from('providers').select('*').order('rating_avg', { ascending: false }),
+            supabase
+              .from('providers')
+              .select('*')
+              .order('is_featured', { ascending: false })
+              .order('rating_avg', { ascending: false }),
             supabase.from('reviews').select('*').order('created_at', { ascending: false }),
           ]);
 
@@ -134,6 +154,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
               ratingAvg: Number(r.rating_avg ?? 5),
               reviewsCount: r.reviews_count ?? 0,
               isVerified: Boolean(r.is_verified),
+              verificationStatus: (r.verification_status as VerificationStatus) ?? (r.is_verified ? 'verified' : 'unverified'),
+              verificationDocUrl: r.verification_doc_url ?? undefined,
+              portfolioUrls: Array.isArray(r.portfolio_urls) ? r.portfolio_urls : [],
+              latitude: typeof r.latitude === 'number' ? r.latitude : undefined,
+              longitude: typeof r.longitude === 'number' ? r.longitude : undefined,
+              isFeatured: Boolean(r.is_featured),
+              featuredUntil: r.featured_until ?? undefined,
               isAvailable: Boolean(r.is_available),
               avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
             }));
@@ -181,6 +208,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
                   clientPhone: r.client_phone,
                   preferredDate: r.preferred_date,
                   status: r.status,
+                  latitude: typeof r.latitude === 'number' ? r.latitude : undefined,
+                  longitude: typeof r.longitude === 'number' ? r.longitude : undefined,
+                  issuePhotoUrl: r.issue_photo_url ?? undefined,
+                  agreedPriceUzs: typeof r.agreed_price_uzs === 'number' ? r.agreed_price_uzs : undefined,
                   createdAt: r.created_at,
                 }))
               );
@@ -230,6 +261,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         clientPhone: input.clientPhone,
         preferredDate: input.preferredDate,
         status: 'pending',
+        latitude: input.latitude,
+        longitude: input.longitude,
+        issuePhotoUrl: input.issuePhotoUrl,
         createdAt: new Date().toISOString(),
       };
 
@@ -246,6 +280,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             address: input.address,
             client_phone: input.clientPhone,
             preferred_date: input.preferredDate,
+            latitude: input.latitude ?? null,
+            longitude: input.longitude ?? null,
+            issue_photo_url: input.issuePhotoUrl ?? null,
           })
           .select('id, created_at')
           .single();
@@ -302,38 +339,44 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         ratingAvg: existing?.ratingAvg ?? 5.0,
         reviewsCount: existing?.reviewsCount ?? 0,
         isVerified: existing?.isVerified ?? false,
+        verificationStatus: input.verificationStatus ?? existing?.verificationStatus ?? 'unverified',
+        verificationDocUrl: input.verificationDocUrl ?? existing?.verificationDocUrl,
+        portfolioUrls: input.portfolioUrls ?? existing?.portfolioUrls ?? [],
+        latitude: input.latitude ?? existing?.latitude,
+        longitude: input.longitude ?? existing?.longitude,
+        isFeatured: existing?.isFeatured ?? false,
+        featuredUntil: existing?.featuredUntil,
         isAvailable: input.isAvailable,
         avatarColor: existing?.avatarColor ?? '#2563EB',
       };
 
       if (isSupabaseConfigured && supabase && !session.isDemo) {
+        const payload = {
+          full_name: input.fullName,
+          category: input.category,
+          district: input.district,
+          phone: input.phone,
+          hourly_rate_uzs: input.hourlyRateUzs,
+          bio: input.bio,
+          skills: input.skills,
+          is_available: input.isAvailable,
+          portfolio_urls: nextProvider.portfolioUrls ?? [],
+          verification_status: nextProvider.verificationStatus ?? 'unverified',
+          verification_doc_url: nextProvider.verificationDocUrl ?? null,
+          latitude: nextProvider.latitude ?? null,
+          longitude: nextProvider.longitude ?? null,
+        };
         if (existing) {
           await supabase
             .from('providers')
-            .update({
-              full_name: input.fullName,
-              category: input.category,
-              district: input.district,
-              phone: input.phone,
-              hourly_rate_uzs: input.hourlyRateUzs,
-              bio: input.bio,
-              skills: input.skills,
-              is_available: input.isAvailable,
-            })
+            .update(payload)
             .eq('id', existing.id);
         } else {
           const { data } = await supabase
             .from('providers')
             .insert({
               user_id: session.id,
-              full_name: input.fullName,
-              category: input.category,
-              district: input.district,
-              phone: input.phone,
-              hourly_rate_uzs: input.hourlyRateUzs,
-              bio: input.bio,
-              skills: input.skills,
-              is_available: input.isAvailable,
+              ...payload,
             })
             .select('id')
             .single();
@@ -466,6 +509,114 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const loadOrderMessages = useCallback(
+    async (requestId: string) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        const { data, error } = await supabase
+          .from('order_messages')
+          .select('*')
+          .eq('request_id', requestId)
+          .order('created_at', { ascending: true });
+        if (!error && data) {
+          setOrderMessages((prev) => ({
+            ...prev,
+            [requestId]: data.map((m) => ({
+              id: m.id,
+              requestId: m.request_id,
+              senderId: m.sender_id,
+              senderName: m.sender_name,
+              body: m.body ?? '',
+              imageUrl: m.image_url ?? undefined,
+              createdAt: m.created_at,
+            })),
+          }));
+        }
+      }
+    },
+    [session.isDemo]
+  );
+
+  const sendOrderMessage = useCallback(
+    async (requestId: string, text?: string, imageUrl?: string) => {
+      const cleanText = text?.trim();
+      if (!cleanText && !imageUrl) return;
+      const newMsg: OrderMessage = {
+        id: `msg-${Date.now()}`,
+        requestId,
+        senderId: session.id,
+        senderName: session.fullName,
+        body: cleanText ?? '',
+        imageUrl,
+        createdAt: new Date().toISOString(),
+      };
+
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        const { data, error } = await supabase
+          .from('order_messages')
+          .insert({
+            request_id: requestId,
+            sender_id: session.id,
+            sender_name: session.fullName,
+            body: cleanText ?? '',
+            image_url: imageUrl ?? null,
+          })
+          .select('id, created_at')
+          .single();
+        if (!error && data) {
+          newMsg.id = data.id;
+          newMsg.createdAt = data.created_at;
+        }
+      }
+
+      setOrderMessages((prev) => ({
+        ...prev,
+        [requestId]: [...(prev[requestId] ?? []), newMsg],
+      }));
+    },
+    [session.fullName, session.id, session.isDemo]
+  );
+
+  const updateAgreedPrice = useCallback(
+    async (requestId: string, priceUzs: number) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase
+          .from('service_requests')
+          .update({ agreed_price_uzs: priceUzs, updated_at: new Date().toISOString() })
+          .eq('id', requestId);
+      }
+
+      setRequests((prev) => {
+        const updated = prev.map((r) => (r.id === requestId ? { ...r, agreedPriceUzs: priceUzs } : r));
+        if (session.isDemo) persistDemo(providers, updated, reviews, myProviderId);
+        return updated;
+      });
+    },
+    [myProviderId, persistDemo, providers, reviews, session.isDemo]
+  );
+
+  const activateFeaturedBoost = useCallback(
+    async (days: number) => {
+      if (!myProviderId) return;
+      const featuredUntil = new Date(Date.now() + days * 86400_000).toISOString();
+
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase
+          .from('providers')
+          .update({ is_featured: true, featured_until: featuredUntil })
+          .eq('id', myProviderId);
+      }
+
+      setProviders((prev) => {
+        const updated = prev.map((p) =>
+          p.id === myProviderId ? { ...p, isFeatured: true, featuredUntil } : p
+        );
+        if (session.isDemo) persistDemo(updated, requests, reviews, myProviderId);
+        return updated;
+      });
+    },
+    [myProviderId, persistDemo, requests, reviews, session.isDemo]
+  );
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
@@ -479,6 +630,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         providers,
         requests,
         reviews,
+        orderMessages,
         session,
         myProviderId,
         loading,
@@ -487,6 +639,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         updateRequestStatus,
         upsertProviderProfile,
         addReview,
+        loadOrderMessages,
+        sendOrderMessage,
+        updateAgreedPrice,
+        activateFeaturedBoost,
         signIn,
         signUp,
         signOut,

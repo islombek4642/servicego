@@ -19,6 +19,7 @@ import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useResponsive } from '@/hooks/useResponsive';
+import { type GeoCoords, getDistanceKm, requestCurrentLocation } from '@/lib/geo';
 import { useI18n } from '@/lib/i18n';
 import {
   findRegionByDistrict,
@@ -44,6 +45,9 @@ export default function ExploreScreen() {
   const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictKey | 'all'>('all');
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [nearbySort, setNearbySort] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [userCoords, setUserCoords] = useState<GeoCoords | null>(null);
   const [pickerKind, setPickerKind] = useState<'region' | 'district' | null>(null);
   const [bookingTarget, setBookingTarget] = useState<Provider | null>(null);
   const [pendingBooking, setPendingBooking] = useState<Provider | null>(null);
@@ -67,9 +71,30 @@ export default function ExploreScreen() {
     [selectedRegion]
   );
 
+  const handleNearbyToggle = async () => {
+    if (nearbySort) {
+      setNearbySort(false);
+      return;
+    }
+    if (userCoords) {
+      setNearbySort(true);
+      return;
+    }
+    setLocating(true);
+    const coords = await requestCurrentLocation();
+    setLocating(false);
+    if (coords) {
+      setUserCoords(coords);
+      setNearbySort(true);
+    } else {
+      setToast(t('v1.locationDenied'));
+      setTimeout(() => setToast(''), 3000);
+    }
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return providers.filter((p) => {
+    const list = providers.filter((p) => {
       if (availableOnly && !p.isAvailable) return false;
       if (selectedCategory !== 'all') {
         if (selectedCategory === 'other') {
@@ -88,7 +113,25 @@ export default function ExploreScreen() {
       const haystack = `${p.fullName} ${p.skills.join(' ')} ${bio} ${getCategoryLabel(p.category, t)}`.toLowerCase();
       return haystack.includes(q);
     });
-  }, [availableOnly, lang, providers, query, selectedCategory, selectedRegion, selectedDistrict, t]);
+
+    return [...list].sort((a, b) => {
+      if (nearbySort && userCoords) {
+        const da =
+          a.latitude != null && a.longitude != null
+            ? getDistanceKm(userCoords.latitude, userCoords.longitude, a.latitude, a.longitude)
+            : 9999;
+        const db =
+          b.latitude != null && b.longitude != null
+            ? getDistanceKm(userCoords.latitude, userCoords.longitude, b.latitude, b.longitude)
+            : 9999;
+        return da - db;
+      }
+      if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) {
+        return a.isFeatured ? -1 : 1;
+      }
+      return b.ratingAvg - a.ratingAvg;
+    });
+  }, [availableOnly, lang, nearbySort, providers, query, selectedCategory, selectedDistrict, selectedRegion, t, userCoords]);
 
   const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
 
@@ -347,7 +390,33 @@ export default function ExploreScreen() {
                 </Text>
               </Pressable>
 
-              {(selectedRegion !== 'all' || selectedDistrict !== 'all' || availableOnly || selectedCategory !== 'all' || query.length > 0) && (
+              <Pressable
+                onPress={handleNearbyToggle}
+                style={[
+                  styles.selectPill,
+                  {
+                    backgroundColor: nearbySort ? colors.accent : colors.card,
+                    borderColor: nearbySort ? colors.accent : colors.line,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name="navigate-outline"
+                  size={14}
+                  color={nearbySort ? colors.accentInk : colors.muted}
+                />
+                <Text
+                  style={[
+                    styles.selectPillText,
+                    { color: nearbySort ? colors.accentInk : colors.ink },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {locating ? t('v1.locating') : t('v1.nearbySort')}
+                </Text>
+              </Pressable>
+
+              {(selectedRegion !== 'all' || selectedDistrict !== 'all' || availableOnly || nearbySort || selectedCategory !== 'all' || query.length > 0) && (
                 <Pressable
                   onPress={() => {
                     setSelectedRegion('all');
@@ -407,15 +476,27 @@ export default function ExploreScreen() {
             </View>
           ) : (
             <View style={columns > 1 ? styles.grid : styles.list}>
-              {filtered.map((item) => (
-                <View key={item.id} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
-                  <ProviderCard
-                    provider={item}
-                    onPress={() => router.push(`/provider/${item.id}`)}
-                    onBook={() => handleBookPress(item)}
-                  />
-                </View>
-              ))}
+              {filtered.map((item) => {
+                const dist =
+                  userCoords && item.latitude != null && item.longitude != null
+                    ? getDistanceKm(
+                        userCoords.latitude,
+                        userCoords.longitude,
+                        item.latitude,
+                        item.longitude
+                      )
+                    : null;
+                return (
+                  <View key={item.id} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
+                    <ProviderCard
+                      provider={item}
+                      distanceKm={dist}
+                      onPress={() => router.push(`/provider/${item.id}`)}
+                      onBook={() => handleBookPress(item)}
+                    />
+                  </View>
+                );
+              })}
             </View>
           )}
         </ResponsiveContainer>

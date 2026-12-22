@@ -12,6 +12,8 @@ export type RequestStatus =
   | 'completed'
   | 'cancelled';
 
+export type VerificationStatus = 'unverified' | 'pending' | 'verified';
+
 export interface Provider {
   id: string;
   userId: string | null;
@@ -27,6 +29,13 @@ export interface Provider {
   ratingAvg: number;
   reviewsCount: number;
   isVerified: boolean;
+  verificationStatus?: VerificationStatus;
+  verificationDocUrl?: string;
+  portfolioUrls?: string[];
+  latitude?: number;
+  longitude?: number;
+  isFeatured?: boolean;
+  featuredUntil?: string;
   isAvailable: boolean;
   avatarColor: string;
 }
@@ -43,8 +52,22 @@ export interface ServiceRequest {
   address: string;
   clientPhone: string;
   preferredDate: string;
+  latitude?: number;
+  longitude?: number;
+  issuePhotoUrl?: string;
+  agreedPriceUzs?: number;
   status: RequestStatus;
   hasReview?: boolean;
+  createdAt: string;
+}
+
+export interface OrderMessage {
+  id: string;
+  requestId: string;
+  senderId: string;
+  senderName: string;
+  body: string;
+  imageUrl?: string;
   createdAt: string;
 }
 
@@ -64,4 +87,3 @@ export interface UserSession {
   fullName: string;
   isDemo: boolean;
 }
-

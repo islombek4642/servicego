@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -18,19 +19,29 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SelectField } from '@/components/SelectField';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { trackEvent } from '@/lib/analytics';
+import { type GeoCoords, requestCurrentLocation } from '@/lib/geo';
 import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
+import { pickAndUploadImage } from '@/lib/media';
 import { CATEGORIES } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
-import type { DistrictKey, ServiceCategory } from '@/lib/types';
+import type { DistrictKey, ServiceCategory, VerificationStatus } from '@/lib/types';
 
 export default function BecomeProScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
   const router = useRouter();
-  const { providers, requests, myProviderId, isSupabaseLive, session, upsertProviderProfile } =
-    useAppData();
+  const {
+    providers,
+    requests,
+    myProviderId,
+    isSupabaseLive,
+    session,
+    upsertProviderProfile,
+    activateFeaturedBoost,
+  } = useAppData();
 
   const existing = providers.find((p) => p.id === myProviderId);
   const incomingCount = existing
@@ -63,6 +74,22 @@ export default function BecomeProScreen() {
   );
   const [skillsText, setSkillsText] = useState(existing?.skills.join(', ') ?? '');
   const [isAvailable, setIsAvailable] = useState(existing?.isAvailable ?? true);
+  const [portfolioUrls, setPortfolioUrls] = useState<string[]>(existing?.portfolioUrls ?? []);
+  const [verificationDocUrl, setVerificationDocUrl] = useState<string | undefined>(
+    existing?.verificationDocUrl
+  );
+  const [verificationStatus, setVerificationStatus] = useState<VerificationStatus>(
+    existing?.verificationStatus ?? 'unverified'
+  );
+  const [coords, setCoords] = useState<GeoCoords | null>(
+    existing?.latitude != null && existing?.longitude != null
+      ? { latitude: existing.latitude, longitude: existing.longitude }
+      : null
+  );
+  const [locating, setLocating] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [boostTier, setBoostTier] = useState<7 | 30>(7);
+  const [payMethod, setPayMethod] = useState<'Click' | 'Payme' | 'Uzum'>('Click');
   const [savedMsg, setSavedMsg] = useState('');
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -76,8 +103,44 @@ export default function BecomeProScreen() {
       setHourlyRate(String(existing.hourlyRateUzs));
       setSkillsText(existing.skills.join(', '));
       setIsAvailable(existing.isAvailable);
+      if (existing.portfolioUrls) setPortfolioUrls(existing.portfolioUrls);
+      if (existing.verificationDocUrl) setVerificationDocUrl(existing.verificationDocUrl);
+      if (existing.verificationStatus) setVerificationStatus(existing.verificationStatus);
+      if (existing.latitude != null && existing.longitude != null) {
+        setCoords({ latitude: existing.latitude, longitude: existing.longitude });
+      }
     }
   }, [existing]);
+
+  const handlePinLocation = async () => {
+    setLocating(true);
+    const loc = await requestCurrentLocation();
+    setLocating(false);
+    if (loc) setCoords(loc);
+  };
+
+  const handleAddPortfolio = async () => {
+    setUploadingMedia(true);
+    try {
+      const url = await pickAndUploadImage('portfolio');
+      if (url) setPortfolioUrls((prev) => [...prev, url]);
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
+
+  const handleUploadVerification = async () => {
+    setUploadingMedia(true);
+    try {
+      const url = await pickAndUploadImage('verification');
+      if (url) {
+        setVerificationDocUrl(url);
+        if (verificationStatus === 'unverified') setVerificationStatus('pending');
+      }
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
 
   const handleSave = async () => {
     const resolvedCategory = category === 'other' ? customCategory.trim() : category;
@@ -107,6 +170,16 @@ export default function BecomeProScreen() {
         bio: bio.trim(),
         skills,
         isAvailable,
+        portfolioUrls,
+        verificationStatus,
+        verificationDocUrl,
+        latitude: coords?.latitude,
+        longitude: coords?.longitude,
+      });
+      trackEvent('pro_registered', {
+        category: resolvedCategory,
+        district,
+        is_available: isAvailable,
       });
 
       setSavedMsg(t('providerHub.savedNotice'));
@@ -314,6 +387,153 @@ export default function BecomeProScreen() {
               />
             </View>
 
+            <View style={styles.field}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={[styles.label, { color: colors.ink }]}>{t('v1.pinLocation')}</Text>
+                <Pressable
+                  onPress={handlePinLocation}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: coords ? colors.upSoft : colors.well,
+                      borderColor: colors.line,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={coords ? 'checkmark-circle' : 'navigate-outline'}
+                    size={14}
+                    color={coords ? colors.up : colors.ink}
+                  />
+                  <Text style={[styles.chipText, { color: coords ? colors.up : colors.ink }]}>
+                    {locating
+                      ? t('v1.locating')
+                      : coords
+                        ? t('v1.locationPinned')
+                        : t('v1.pinLocation')}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('v1.portfolioTitle')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {portfolioUrls.map((uri, idx) => (
+                  <View key={`${uri}-${idx}`} style={{ position: 'relative' }}>
+                    <Image
+                      source={{ uri }}
+                      style={{ width: 76, height: 76, borderRadius: 12, backgroundColor: colors.well }}
+                    />
+                    <Pressable
+                      onPress={() =>
+                        setPortfolioUrls((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      style={{
+                        position: 'absolute',
+                        top: -6,
+                        right: -6,
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        backgroundColor: colors.accent,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons name="close" size={13} color={colors.accentInk} />
+                    </Pressable>
+                  </View>
+                ))}
+                <Pressable
+                  onPress={handleAddPortfolio}
+                  disabled={uploadingMedia}
+                  style={{
+                    width: 76,
+                    height: 76,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.line,
+                    backgroundColor: colors.raised,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <Ionicons name="add" size={20} color={colors.ink} />
+                  <Text style={{ fontSize: 10, color: colors.muted, textAlign: 'center' }}>
+                    {t('v1.addPortfolioPhoto')}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            <View
+              style={{
+                borderRadius: 16,
+                padding: 14,
+                backgroundColor: colors.card2,
+                borderWidth: 1,
+                borderColor: colors.line,
+                gap: 8,
+              }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={[styles.label, { color: colors.ink }]}>{t('v1.verificationTitle')}</Text>
+                <View
+                  style={{
+                    paddingHorizontal: 9,
+                    paddingVertical: 3,
+                    borderRadius: 9999,
+                    backgroundColor:
+                      verificationStatus === 'verified' ? colors.upSoft : colors.well,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: verificationStatus === 'verified' ? colors.up : colors.ink,
+                    }}
+                  >
+                    {verificationStatus === 'verified'
+                      ? t('v1.statusVerified')
+                      : verificationStatus === 'pending'
+                        ? t('v1.statusPending')
+                        : t('v1.statusUnverified')}
+                  </Text>
+                </View>
+              </View>
+              <Text style={{ fontSize: 12.5, color: colors.muted }}>{t('v1.verificationSub')}</Text>
+              <Pressable
+                onPress={handleUploadVerification}
+                disabled={uploadingMedia}
+                style={[
+                  styles.chip,
+                  {
+                    alignSelf: 'flex-start',
+                    backgroundColor: colors.card,
+                    borderColor: colors.line,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={verificationDocUrl ? 'document-attach' : 'cloud-upload-outline'}
+                  size={15}
+                  color={colors.ink}
+                />
+                <Text style={[styles.chipText, { color: colors.ink }]}>
+                  {verificationDocUrl ? t('v1.docUploaded') : t('v1.uploadDoc')}
+                </Text>
+              </Pressable>
+            </View>
+
             {Boolean(formError) && (
               <Text style={{ color: colors.down, fontSize: 13, fontWeight: '600' }}>
                 {formError}
@@ -334,6 +554,109 @@ export default function BecomeProScreen() {
               </Text>
             </Pressable>
           </View>
+
+          {existing && (
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: colors.card, borderColor: colors.line },
+                Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+              ]}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Text style={[styles.label, { fontSize: 15, color: colors.ink }]}>
+                    {t('v1.boostTitle')}
+                  </Text>
+                  <Text style={{ fontSize: 12.5, color: colors.muted }}>{t('v1.boostSub')}</Text>
+                </View>
+                {existing.isFeatured && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                      paddingHorizontal: 10,
+                      paddingVertical: 4,
+                      borderRadius: 9999,
+                      backgroundColor: colors.upSoft,
+                    }}
+                  >
+                    <Ionicons name="flash" size={12} color={colors.up} />
+                    <Text style={{ fontSize: 11, fontWeight: '700', color: colors.up }}>
+                      {t('v1.boostActive')}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {([7, 30] as const).map((days) => (
+                  <Pressable
+                    key={days}
+                    onPress={() => setBoostTier(days)}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: boostTier === days ? colors.accent : colors.well,
+                        borderColor: colors.line,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { color: boostTier === days ? colors.accentInk : colors.ink },
+                      ]}
+                    >
+                      {days === 7 ? t('v1.boost7d') : t('v1.boost30d')}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text style={[styles.label, { color: colors.ink }]}>{t('v1.paymentMethod')}</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  {(['Click', 'Payme', 'Uzum'] as const).map((method) => (
+                    <Pressable
+                      key={method}
+                      onPress={() => setPayMethod(method)}
+                      style={[
+                        styles.chip,
+                        {
+                          backgroundColor: payMethod === method ? colors.accent : colors.card2,
+                          borderColor: colors.line,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: payMethod === method ? colors.accentInk : colors.ink },
+                        ]}
+                      >
+                        {method}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+
+              <Pressable
+                onPress={async () => {
+                  await activateFeaturedBoost(boostTier);
+                  setSavedMsg(`${t('v1.boostActive')} (${payMethod})`);
+                  setTimeout(() => setSavedMsg(''), 4000);
+                }}
+                style={[styles.saveBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.saveBtnText, { color: colors.accentInk }]}>
+                  {t('v1.boostActivate')} · {payMethod}
+                </Text>
+              </Pressable>
+            </View>
+          )}
         </ResponsiveContainer>
       </ScrollView>
 

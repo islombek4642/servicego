@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://servicego-delta.vercel.app/sitemap.xml
+

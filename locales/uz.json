@@ -8,6 +8,7 @@
     "requests": "Buyurtmalar",
     "reports": "Hisobotlar",
     "provider": "Usta bo‘lish",
+    "proProfile": "Usta profilim",
     "profile": "Profil"
   },
   "common": {
@@ -183,6 +184,43 @@
     "trendSub": "Haftalik faollik grafigi",
     "categoryTitle": "Yo‘nalishlar bo‘yicha",
     "categorySub": "Eng talabgir xizmat turi qora rangda"
+  },
+  "v1": {
+    "topBadge": "Top usta",
+    "nearbySort": "Yaqin atrofda",
+    "kmAway": "km",
+    "locating": "Aniqlanmoqda...",
+    "locationPinned": "Joylashuv aniqlandi",
+    "pinLocation": "Joylashuvni belgilash (GPS)",
+    "locationDenied": "Joylashuvga ruxsat berilmadi",
+    "portfolioTitle": "Bajarilgan ishlar (Portfolio)",
+    "addPortfolioPhoto": "Ish rasmini qo‘shish",
+    "noPortfolio": "Hali portfolio rasmlari yuklanmagan",
+    "verificationTitle": "Usta tasdiqlashi",
+    "verificationSub": "Pasport yoki guvohnoma yuklab, ishonch belgisini oling",
+    "uploadDoc": "Hujjat yuklash",
+    "docUploaded": "Hujjat yuklandi",
+    "statusUnverified": "Tasdiqlanmagan",
+    "statusPending": "Tekshiruvda",
+    "statusVerified": "Tasdiqlangan",
+    "issuePhotoLabel": "Muammo rasmi (ixtiyoriy)",
+    "addIssuePhoto": "Rasm biriktirish",
+    "removePhoto": "O‘chirish",
+    "chatButton": "Chat",
+    "chatTitle": "Buyurtma chati",
+    "chatEmpty": "Hali xabarlar yo‘q. Muammo tafsilotlari yoki narxni yozing.",
+    "chatPlaceholder": "Xabar yozing...",
+    "send": "Yuborish",
+    "agreedPriceLabel": "Kelishilgan narx (so‘m)",
+    "agreedPriceSet": "Kelishilgan narx",
+    "savePrice": "Saqlash",
+    "boostTitle": "Top usta — e’lonni yuqoriga ko‘tarish",
+    "boostSub": "Tuman va yo‘nalish bo‘yicha qidiruvda birinchi o‘rinda chiqing",
+    "boostActive": "Top usta faol",
+    "boost7d": "7 kun — 39 000 so‘m",
+    "boost30d": "30 kun — 99 000 so‘m",
+    "boostActivate": "Faollashtirish",
+    "paymentMethod": "To‘lov usuli"
   }
 }
 

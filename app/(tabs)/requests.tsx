@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Linking,
+  Image,
   Modal,
   Platform,
   Pressable,
@@ -14,11 +14,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
+import { pickAndUploadImage } from '@/lib/media';
+import { openPhoneCall } from '@/lib/phone';
 import { getCategoryLabel } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
@@ -29,12 +32,62 @@ export default function RequestsScreen() {
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
   const router = useRouter();
-  const { requests, myProviderId, session, updateRequestStatus, addReview } = useAppData();
+  const {
+    requests,
+    myProviderId,
+    session,
+    orderMessages,
+    updateRequestStatus,
+    addReview,
+    loadOrderMessages,
+    sendOrderMessage,
+    updateAgreedPrice,
+  } = useAppData();
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
   const [reviewTarget, setReviewTarget] = useState<ServiceRequest | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [chatTarget, setChatTarget] = useState<ServiceRequest | null>(null);
+  const [chatText, setChatText] = useState('');
+  const [priceInput, setPriceInput] = useState('');
+  const [sendingChat, setSendingChat] = useState(false);
+
+  const openChat = (req: ServiceRequest) => {
+    setChatTarget(req);
+    setPriceInput(req.agreedPriceUzs ? String(req.agreedPriceUzs) : '');
+    loadOrderMessages(req.id).catch(() => {});
+  };
+
+  const handleSendMessage = async () => {
+    if (!chatTarget || !chatText.trim()) return;
+    setSendingChat(true);
+    try {
+      await sendOrderMessage(chatTarget.id, chatText.trim());
+      setChatText('');
+    } finally {
+      setSendingChat(false);
+    }
+  };
+
+  const handleSendChatPhoto = async () => {
+    if (!chatTarget) return;
+    setSendingChat(true);
+    try {
+      const url = await pickAndUploadImage('chat');
+      if (url) await sendOrderMessage(chatTarget.id, undefined, url);
+    } finally {
+      setSendingChat(false);
+    }
+  };
+
+  const handleSaveAgreedPrice = async () => {
+    if (!chatTarget) return;
+    const parsed = Number(priceInput.replace(/\s+/g, ''));
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    await updateAgreedPrice(chatTarget.id, parsed);
+    setChatTarget({ ...chatTarget, agreedPriceUzs: parsed });
+  };
 
   const clientRequests = useMemo(
     () => requests.filter((r) => r.clientId === session.id || session.isDemo),
@@ -192,13 +245,47 @@ export default function RequestsScreen() {
                       <Text style={[styles.infoLine, { color: colors.muted }]}>
                         {req.clientPhone} · {req.preferredDate}
                       </Text>
+                      {Boolean(req.agreedPriceUzs) && (
+                        <Text style={[styles.infoLine, { color: colors.ink, fontWeight: '700' }]}>
+                          {t('v1.agreedPriceSet')}: {formatUzs(req.agreedPriceUzs!)} {t('common.currency')}
+                        </Text>
+                      )}
                     </View>
+
+                    {Boolean(req.issuePhotoUrl) && (
+                      <Image
+                        source={{ uri: req.issuePhotoUrl }}
+                        style={{
+                          width: '100%',
+                          height: 120,
+                          borderRadius: 12,
+                          backgroundColor: colors.well,
+                        }}
+                      />
+                    )}
 
                     <View style={styles.actionsRow}>
                       <Pressable
-                        onPress={() =>
-                          Linking.openURL(`tel:${req.clientPhone.replace(/\s+/g, '')}`).catch(() => {})
-                        }
+                        onPress={() => openChat(req)}
+                        style={[
+                          styles.ghostBtn,
+                          {
+                            backgroundColor: colors.well,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                          },
+                        ]}
+                      >
+                        <Ionicons name="chatbubble-outline" size={14} color={colors.ink} />
+                        <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
+                          {t('v1.chatButton')}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => {
+                          openPhoneCall(req.clientPhone).catch(() => {});
+                        }}
                         style={[styles.ghostBtn, { backgroundColor: colors.well }]}
                       >
                         <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
@@ -227,7 +314,12 @@ export default function RequestsScreen() {
                       )}
                       {(req.status === 'accepted' || req.status === 'in_progress') && (
                         <Pressable
-                          onPress={() => updateRequestStatus(req.id, 'completed')}
+                          onPress={async () => {
+                            await updateRequestStatus(req.id, 'completed');
+                            if (tab === 'client' && !req.hasReview) {
+                              setReviewTarget(req);
+                            }
+                          }}
                           style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
                         >
                           <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
@@ -317,6 +409,169 @@ export default function RequestsScreen() {
               >
                 <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
                   {t('common.submit')}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={Boolean(chatTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setChatTarget(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                maxWidth: 500,
+                maxHeight: '85%',
+                backgroundColor: colors.card,
+                borderColor: colors.line,
+              },
+            ]}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottomWidth: 1,
+                borderBottomColor: colors.line,
+                paddingBottom: 10,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.modalTitle, { color: colors.ink }]} numberOfLines={1}>
+                  {t('v1.chatTitle')}
+                </Text>
+                <Text style={{ fontSize: 12.5, color: colors.muted }} numberOfLines={1}>
+                  {chatTarget?.title} · {chatTarget?.providerName}
+                </Text>
+              </View>
+              <Pressable onPress={() => setChatTarget(null)}>
+                <Ionicons name="close" size={20} color={colors.muted} />
+              </Pressable>
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <TextInput
+                value={priceInput}
+                onChangeText={setPriceInput}
+                placeholder={t('v1.agreedPriceLabel')}
+                placeholderTextColor={colors.muted}
+                keyboardType="numeric"
+                style={{
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: colors.line,
+                  backgroundColor: colors.raised,
+                  color: colors.ink,
+                  borderRadius: 12,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  fontSize: 13.5,
+                }}
+              />
+              <Pressable
+                onPress={handleSaveAgreedPrice}
+                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                  {t('v1.savePrice')}
+                </Text>
+              </Pressable>
+            </View>
+
+            <ScrollView style={{ maxHeight: 280 }} contentContainerStyle={{ gap: 8 }}>
+              {(chatTarget ? orderMessages[chatTarget.id] ?? [] : []).length === 0 ? (
+                <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center', paddingVertical: 20 }}>
+                  {t('v1.chatEmpty')}
+                </Text>
+              ) : (
+                (chatTarget ? orderMessages[chatTarget.id] ?? [] : []).map((msg) => {
+                  const mine = msg.senderId === session.id;
+                  return (
+                    <View
+                      key={msg.id}
+                      style={{
+                        alignSelf: mine ? 'flex-end' : 'flex-start',
+                        maxWidth: '82%',
+                        backgroundColor: mine ? colors.accent : colors.card2,
+                        borderRadius: 14,
+                        padding: 10,
+                        gap: 6,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontWeight: '600',
+                          color: mine ? colors.accentInk : colors.muted,
+                          opacity: 0.8,
+                        }}
+                      >
+                        {msg.senderName}
+                      </Text>
+                      {Boolean(msg.imageUrl) && (
+                        <Image
+                          source={{ uri: msg.imageUrl }}
+                          style={{ width: 180, height: 130, borderRadius: 10 }}
+                        />
+                      )}
+                      {Boolean(msg.body) && (
+                        <Text
+                          style={{
+                            fontSize: 13.5,
+                            color: mine ? colors.accentInk : colors.ink,
+                          }}
+                        >
+                          {msg.body}
+                        </Text>
+                      )}
+                    </View>
+                  );
+                })
+              )}
+            </ScrollView>
+
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <Pressable
+                onPress={handleSendChatPhoto}
+                disabled={sendingChat}
+                style={[styles.ghostBtn, { backgroundColor: colors.well, paddingHorizontal: 12 }]}
+              >
+                <Ionicons name="image-outline" size={18} color={colors.ink} />
+              </Pressable>
+              <TextInput
+                value={chatText}
+                onChangeText={setChatText}
+                placeholder={t('v1.chatPlaceholder')}
+                placeholderTextColor={colors.muted}
+                returnKeyType="send"
+                onSubmitEditing={handleSendMessage}
+                style={{
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: colors.line,
+                  backgroundColor: colors.raised,
+                  color: colors.ink,
+                  borderRadius: 9999,
+                  paddingHorizontal: 14,
+                  paddingVertical: 9,
+                  fontSize: 13.5,
+                }}
+              />
+              <Pressable
+                onPress={handleSendMessage}
+                disabled={sendingChat}
+                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                  {t('v1.send')}
                 </Text>
               </Pressable>
             </View>

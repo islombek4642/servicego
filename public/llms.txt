@@ -1,0 +1,12 @@
+# Service Go
+
+> Local home & IT services marketplace in Uzbekistan (Uzbek, Russian, English).
+
+Service Go connects clients with verified local specialists—plumbers, electricians, computer technicians, home cleaners, appliance repair technicians, handymen, and custom local trades—across all 14 regions and districts of Uzbekistan.
+
+## Key Pages
+- `/` — Browse and filter specialists by category, region, district, and live availability
+- `/requests` — Track client bookings and manage incoming specialist jobs
+- `/profile` — Account sign-in/sign-up, language switcher (`uz`, `ru`, `en`), dark/light mode
+- `/become-pro` — Specialist registration and profile management
+

@@ -8,6 +8,7 @@
     "requests": "Заказы",
     "reports": "Отчёты",
     "provider": "Стать мастером",
+    "proProfile": "Профиль мастера",
     "profile": "Профиль"
   },
   "common": {
@@ -183,6 +184,43 @@
     "trendSub": "Еженедельная активность",
     "categoryTitle": "По категориям",
     "categorySub": "Лидирующее направление выделено чёрным"
+  },
+  "v1": {
+    "topBadge": "Топ мастер",
+    "nearbySort": "Рядом со мной",
+    "kmAway": "км",
+    "locating": "Определение...",
+    "locationPinned": "Геопозиция сохранена",
+    "pinLocation": "Отметить геолокацию (GPS)",
+    "locationDenied": "Нет доступа к геолокации",
+    "portfolioTitle": "Выполненные работы (Портфолио)",
+    "addPortfolioPhoto": "Добавить фото работы",
+    "noPortfolio": "Фотографии работ пока не добавлены",
+    "verificationTitle": "Верификация мастера",
+    "verificationSub": "Загрузите паспорт или удостоверение для значка доверия",
+    "uploadDoc": "Загрузить документ",
+    "docUploaded": "Документ загружен",
+    "statusUnverified": "Не подтверждён",
+    "statusPending": "На проверке",
+    "statusVerified": "Подтверждён",
+    "issuePhotoLabel": "Фото проблемы (необязательно)",
+    "addIssuePhoto": "Прикрепить фото",
+    "removePhoto": "Удалить",
+    "chatButton": "Чат",
+    "chatTitle": "Чат по заказу",
+    "chatEmpty": "Сообщений пока нет. Обсудите детали и стоимость.",
+    "chatPlaceholder": "Напишите сообщение...",
+    "send": "Отправить",
+    "agreedPriceLabel": "Согласованная цена (сум)",
+    "agreedPriceSet": "Договорная цена",
+    "savePrice": "Сохранить",
+    "boostTitle": "Топ мастер — продвижение профиля",
+    "boostSub": "Выходите первым в поиске по вашему району и категории",
+    "boostActive": "Топ статус активен",
+    "boost7d": "7 дней — 39 000 сум",
+    "boost30d": "30 дней — 99 000 сум",
+    "boostActivate": "Активировать",
+    "paymentMethod": "Способ оплаты"
   }
 }
 

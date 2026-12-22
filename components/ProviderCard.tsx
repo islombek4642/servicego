@@ -9,6 +9,7 @@ import type { Provider } from '@/lib/types';
 
 interface ProviderCardProps {
   provider: Provider;
+  distanceKm?: number | null;
   onPress: () => void;
   onBook: () => void;
 }
@@ -17,7 +18,7 @@ export function formatUzs(amount: number): string {
   return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
+export function ProviderCard({ provider, distanceKm, onPress, onBook }: ProviderCardProps) {
   const { lang, t } = useI18n();
   const { colors } = useThemeMode();
   const initials = provider.fullName
@@ -54,13 +55,22 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
               <Text style={[styles.name, { color: colors.ink }]} numberOfLines={1}>
                 {provider.fullName}
               </Text>
-              {provider.isVerified && (
+              {(provider.isVerified || provider.verificationStatus === 'verified') && (
                 <Ionicons name="checkmark-circle" size={16} color={colors.ink} />
+              )}
+              {provider.isFeatured && (
+                <View style={[styles.topBadge, { backgroundColor: colors.accent }]}>
+                  <Ionicons name="flash" size={10} color={colors.accentInk} />
+                  <Text style={[styles.topBadgeText, { color: colors.accentInk }]}>
+                    {t('v1.topBadge')}
+                  </Text>
+                </View>
               )}
             </View>
 
             <Text style={[styles.metaText, { color: colors.muted }]}>
               {getCategoryLabel(provider.category, t)} · {getDistrictLabel(provider.district, lang)}
+              {distanceKm != null ? ` · ${distanceKm.toFixed(1)} ${t('v1.kmAway')}` : ''}
             </Text>
 
             <View style={styles.ratingRow}>
@@ -163,7 +173,20 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 5,
+  },
+  topBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 9999,
+  },
+  topBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
   name: {
     fontSize: 16,

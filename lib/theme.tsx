@@ -221,6 +221,54 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
         `;
         document.head.appendChild(style);
       }
+      if (!document.querySelector('meta[name="description"]')) {
+        const metaDesc = document.createElement('meta');
+        metaDesc.name = 'description';
+        metaDesc.content =
+          'Service Go — find trusted local plumbers, electricians, IT technicians, cleaners, and handymen across Uzbekistan.';
+        document.head.appendChild(metaDesc);
+      }
+      if (!document.querySelector('meta[property="og:title"]')) {
+        const ogTitle = document.createElement('meta');
+        ogTitle.setAttribute('property', 'og:title');
+        ogTitle.content = 'Service Go — Local Services & Pros in Uzbekistan';
+        document.head.appendChild(ogTitle);
+      }
+      if (!document.querySelector('meta[property="og:description"]')) {
+        const ogDesc = document.createElement('meta');
+        ogDesc.setAttribute('property', 'og:description');
+        ogDesc.content =
+          'Find verified plumbers, electricians, IT technicians, and home cleaners across all 14 regions of Uzbekistan.';
+        document.head.appendChild(ogDesc);
+      }
+      if (!document.getElementById('servicego-jsonld')) {
+        const ld = document.createElement('script');
+        ld.id = 'servicego-jsonld';
+        ld.type = 'application/ld+json';
+        ld.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'Service Go',
+          url: 'https://servicego-delta.vercel.app',
+          description:
+            'Local services marketplace connecting clients and specialists across Uzbekistan.',
+          inLanguage: ['uz', 'ru', 'en'],
+        });
+        document.head.appendChild(ld);
+      }
+      const gaId = process.env.EXPO_PUBLIC_GA_MEASUREMENT_ID;
+      if (gaId && !document.getElementById('servicego-ga4')) {
+        const gaScript = document.createElement('script');
+        gaScript.id = 'servicego-ga4';
+        gaScript.async = true;
+        gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+        document.head.appendChild(gaScript);
+
+        const gaInline = document.createElement('script');
+        gaInline.id = 'servicego-ga4-init';
+        gaInline.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(gaId)});`;
+        document.head.appendChild(gaInline);
+      }
       document.body.style.backgroundColor = colors.bg;
       document.body.style.color = colors.ink;
     }

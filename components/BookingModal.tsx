@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -11,10 +10,14 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { BottomDrawer } from '@/components/BottomDrawer';
 import { SelectField } from '@/components/SelectField';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { trackEvent } from '@/lib/analytics';
+import { type GeoCoords, requestCurrentLocation } from '@/lib/geo';
 import { getDistrictsByRegion, REGIONS } from '@/lib/locations';
+import { pickAndUploadImage } from '@/lib/media';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, Provider } from '@/lib/types';
@@ -39,10 +42,31 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
+  const [issuePhotoUrl, setIssuePhotoUrl] = useState<string | null>(null);
+  const [coords, setCoords] = useState<GeoCoords | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (!provider) return null;
+
+  const handlePinLocation = async () => {
+    setLocating(true);
+    const loc = await requestCurrentLocation();
+    setLocating(false);
+    if (loc) setCoords(loc);
+  };
+
+  const handlePickPhoto = async () => {
+    setUploadingPhoto(true);
+    try {
+      const url = await pickAndUploadImage('orders');
+      if (url) setIssuePhotoUrl(url);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!title.trim() || !regionId || !district || !address.trim() || !phone.trim()) {
@@ -63,12 +87,22 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
         address: address.trim(),
         clientPhone: phone.trim(),
         preferredDate: preferredDate.trim() || 'ASAP',
+        latitude: coords?.latitude,
+        longitude: coords?.longitude,
+        issuePhotoUrl: issuePhotoUrl ?? undefined,
+      });
+      trackEvent('booking_submitted', {
+        provider_id: provider.id,
+        category: provider.category,
+        district,
       });
       setTitle('');
       setDescription('');
       setAddress('');
       setPhone('');
       setPreferredDate('');
+      setIssuePhotoUrl(null);
+      setCoords(null);
       onClose();
       onSuccess?.();
     } finally {
@@ -77,36 +111,25 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
   };
 
   return (
-    <Modal
+    <BottomDrawer
       visible={visible}
-      animationType={isDesktop ? 'fade' : 'slide'}
-      transparent
-      onRequestClose={onClose}
-    >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.backdrop, isDesktop && styles.backdropDesktop]}
-      >
-        <View
-          style={[
-            styles.sheet,
-            isDesktop && styles.sheetDesktop,
-            { backgroundColor: colors.card, borderColor: colors.line, borderWidth: 1 },
-          ]}
-        >
-          <View style={[styles.header, { borderBottomColor: colors.line }]}>
-            <View>
-              <Text style={[styles.title, { color: colors.ink }]}>{t('booking.modalTitle')}</Text>
-              <Text style={[styles.subtitle, { color: colors.muted }]}>
-                {t('booking.providerLabel')}: {provider.fullName}
-              </Text>
-            </View>
-            <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.well }]}>
-              <Ionicons name="close" size={22} color={colors.ink} />
-            </Pressable>
+      onClose={onClose}
+      isDesktop={isDesktop}
+      header={
+        <View style={[styles.header, { borderBottomColor: colors.line }]}>
+          <View>
+            <Text style={[styles.title, { color: colors.ink }]}>{t('booking.modalTitle')}</Text>
+            <Text style={[styles.subtitle, { color: colors.muted }]}>
+              {t('booking.providerLabel')}: {provider.fullName}
+            </Text>
           </View>
-
-          <ScrollView contentContainerStyle={styles.form} showsVerticalScrollIndicator={false}>
+          <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.well }]}>
+            <Ionicons name="close" size={22} color={colors.ink} />
+          </Pressable>
+        </View>
+      }
+    >
+      <ScrollView contentContainerStyle={styles.form} showsVerticalScrollIndicator={false}>
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t('booking.issueTitle')} *</Text>
               <TextInput
@@ -167,7 +190,26 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
             )}
 
             <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('booking.address')} *</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={[styles.label, { color: colors.ink }]}>{t('booking.address')} *</Text>
+                <Pressable
+                  onPress={handlePinLocation}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                >
+                  <Ionicons
+                    name={coords ? 'checkmark-circle' : 'navigate-outline'}
+                    size={14}
+                    color={coords ? colors.up : colors.ink}
+                  />
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: coords ? colors.up : colors.ink }}>
+                    {locating
+                      ? t('v1.locating')
+                      : coords
+                        ? t('v1.locationPinned')
+                        : t('v1.pinLocation')}
+                  </Text>
+                </Pressable>
+              </View>
               <TextInput
                 value={address}
                 onChangeText={setAddress}
@@ -215,6 +257,44 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
               />
             </View>
 
+            <View style={styles.field}>
+              <Text style={[styles.label, { color: colors.ink }]}>{t('v1.issuePhotoLabel')}</Text>
+              {issuePhotoUrl ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Image
+                    source={{ uri: issuePhotoUrl }}
+                    style={{ width: 68, height: 68, borderRadius: 12, backgroundColor: colors.well }}
+                  />
+                  <Pressable
+                    onPress={() => setIssuePhotoUrl(null)}
+                    style={[styles.chip, { backgroundColor: colors.well, borderColor: colors.line }]}
+                  >
+                    <Text style={[styles.chipText, { color: colors.ink }]}>{t('v1.removePhoto')}</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <Pressable
+                  onPress={handlePickPhoto}
+                  disabled={uploadingPhoto}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.raised,
+                      borderColor: colors.line,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 8,
+                    },
+                  ]}
+                >
+                  <Ionicons name="camera-outline" size={18} color={colors.muted} />
+                  <Text style={{ fontSize: 13.5, color: colors.muted }}>
+                    {uploadingPhoto ? t('common.loading') : t('v1.addIssuePhoto')}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+
             {Boolean(error) && (
               <Text style={[styles.errorText, { color: colors.down }]}>{error}</Text>
             )}
@@ -233,36 +313,11 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
               </Text>
             </Pressable>
           </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </BottomDrawer>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  backdropDesktop: {
-    justifyContent: 'center',
-    padding: 24,
-  },
-  sheet: {
-    width: '100%',
-    maxWidth: 640,
-    maxHeight: '90%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 20,
-  },
-  sheetDesktop: {
-    maxWidth: 560,
-    borderRadius: 24,
-    padding: 24,
-  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
