@@ -6,6 +6,7 @@ import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider } from '@/lib/i18n';
 import { AppDataProvider } from '@/lib/store';
+import { ThemeModeProvider, useThemeMode } from '@/lib/theme';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -15,6 +16,19 @@ export const unstable_settings = {
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+function RootNavigator() {
+  const { mode } = useThemeMode();
+  return (
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="provider/[id]" options={{ headerShown: false }} />
+      </Stack>
+    </>
+  );
+}
+
 export default function RootLayout() {
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -22,18 +36,13 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <I18nProvider>
-        <AppDataProvider>
-          <StatusBar style="dark" />
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="provider/[id]"
-              options={{ headerShown: false }}
-            />
-          </Stack>
-        </AppDataProvider>
-      </I18nProvider>
+      <ThemeModeProvider>
+        <I18nProvider>
+          <AppDataProvider>
+            <RootNavigator />
+          </AppDataProvider>
+        </I18nProvider>
+      </ThemeModeProvider>
     </SafeAreaProvider>
   );
 }

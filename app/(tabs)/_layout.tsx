@@ -3,27 +3,28 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { WebTopNav } from '@/components/WebTopNav';
-import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { useThemeMode } from '@/lib/theme';
 
 export default function TabLayout() {
   const { t } = useI18n();
   const { isDesktop } = useResponsive();
+  const { colors } = useThemeMode();
 
   return (
-    <View style={{ flex: 1, backgroundColor: THEME.bg }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {isDesktop && <WebTopNav />}
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: THEME.primary,
-          tabBarInactiveTintColor: THEME.textMuted,
+          tabBarActiveTintColor: colors.ink,
+          tabBarInactiveTintColor: colors.muted,
           tabBarStyle: isDesktop
             ? { display: 'none' }
             : {
-                backgroundColor: THEME.surface,
-                borderTopColor: THEME.border,
+                backgroundColor: colors.card,
+                borderTopColor: colors.line,
                 height: 62,
                 paddingBottom: 8,
                 paddingTop: 6,

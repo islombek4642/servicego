@@ -14,7 +14,7 @@ export function ResponsiveContainer({ children, style, narrow }: ResponsiveConta
     <View
       style={[
         styles.container,
-        { maxWidth: narrow ? 780 : isDesktop ? 1200 : 760 },
+        { maxWidth: narrow ? 780 : isDesktop ? 1480 : 760 },
         style,
       ]}
     >

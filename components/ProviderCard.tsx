@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { THEME } from '@/constants/theme';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
+import { useThemeMode } from '@/lib/theme';
 import type { Provider } from '@/lib/types';
 
 interface ProviderCardProps {
@@ -18,6 +18,7 @@ export function formatUzs(amount: number): string {
 
 export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
   const { lang, t } = useI18n();
+  const { colors } = useThemeMode();
   const initials = provider.fullName
     .split(' ')
     .slice(0, 2)
@@ -31,34 +32,36 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
       : provider.bio[lang] ?? provider.bio.uz;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
       <Pressable
         onPress={onPress}
         style={({ pressed }) => [styles.cardBody, pressed && styles.cardPressed]}
       >
-          <View style={styles.topRow}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initials}</Text>
-            </View>
+        <View style={styles.topRow}>
+          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+            <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
+          </View>
 
           <View style={styles.mainInfo}>
             <View style={styles.nameRow}>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text style={[styles.name, { color: colors.ink }]} numberOfLines={1}>
                 {provider.fullName}
               </Text>
               {provider.isVerified && (
-                <Ionicons name="checkmark-circle" size={16} color={THEME.primary} />
+                <Ionicons name="checkmark-circle" size={16} color={colors.ink} />
               )}
             </View>
 
-            <Text style={styles.metaText}>
+            <Text style={[styles.metaText, { color: colors.muted }]}>
               {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
             </Text>
 
             <View style={styles.ratingRow}>
-              <Ionicons name="star" size={13} color={THEME.text} />
-              <Text style={[styles.ratingValue, styles.tabular]}>{provider.ratingAvg.toFixed(1)}</Text>
-              <Text style={[styles.reviewsCount, styles.tabular]}>
+              <Ionicons name="star" size={13} color={colors.ink} />
+              <Text style={[styles.ratingValue, styles.tabular, { color: colors.ink }]}>
+                {provider.ratingAvg.toFixed(1)}
+              </Text>
+              <Text style={[styles.reviewsCount, styles.tabular, { color: colors.muted }]}>
                 ({provider.reviewsCount} {t('common.reviews')})
               </Text>
             </View>
@@ -67,19 +70,19 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
           <View
             style={[
               styles.statusBadge,
-              provider.isAvailable ? styles.statusAvailable : styles.statusBusy,
+              { backgroundColor: provider.isAvailable ? colors.upSoft : colors.well },
             ]}
           >
             <View
               style={[
                 styles.statusDot,
-                { backgroundColor: provider.isAvailable ? THEME.success : THEME.textMuted },
+                { backgroundColor: provider.isAvailable ? colors.up : colors.muted },
               ]}
             />
             <Text
               style={[
                 styles.statusText,
-                { color: provider.isAvailable ? THEME.success : THEME.textMuted },
+                { color: provider.isAvailable ? colors.up : colors.muted },
               ]}
             >
               {provider.isAvailable ? t('common.available') : t('common.busy')}
@@ -87,25 +90,29 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
           </View>
         </View>
 
-        <Text style={styles.bio} numberOfLines={2}>
+        <Text style={[styles.bio, { color: colors.muted }]} numberOfLines={2}>
           {bioText}
         </Text>
       </Pressable>
 
-      <View style={styles.footerRow}>
+      <View style={[styles.footerRow, { borderTopColor: colors.line }]}>
         <View>
-          <Text style={styles.priceLabel}>{t('common.from')}</Text>
-          <Text style={[styles.priceValue, styles.tabular]}>
+          <Text style={[styles.priceLabel, { color: colors.muted }]}>{t('common.from')}</Text>
+          <Text style={[styles.priceValue, styles.tabular, { color: colors.ink }]}>
             {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}{' '}
-            <Text style={styles.priceUnit}>{t('common.perHour')}</Text>
+            <Text style={[styles.priceUnit, { color: colors.muted }]}>{t('common.perHour')}</Text>
           </Text>
         </View>
 
         <Pressable
           onPress={onBook}
-          style={({ pressed }) => [styles.bookBtn, pressed && styles.bookBtnPressed]}
+          style={({ pressed }) => [
+            styles.bookBtn,
+            { backgroundColor: colors.accent },
+            pressed && styles.bookBtnPressed,
+          ]}
         >
-          <Text style={styles.bookBtnText}>{t('home.bookNow')}</Text>
+          <Text style={[styles.bookBtnText, { color: colors.accentInk }]}>{t('home.bookNow')}</Text>
         </Pressable>
       </View>
     </View>
@@ -114,15 +121,13 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: THEME.surface,
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 18,
     borderWidth: 1,
-    borderColor: THEME.border,
     gap: 12,
   },
   cardPressed: {
-    opacity: 0.85,
+    opacity: 0.88,
   },
   cardBody: {
     gap: 12,
@@ -136,13 +141,11 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 9999,
-    backgroundColor: '#111111',
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
   },
   mainInfo: {
@@ -157,12 +160,10 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '700',
-    color: THEME.text,
     flexShrink: 1,
   },
   metaText: {
     fontSize: 13,
-    color: THEME.textSecondary,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -173,11 +174,9 @@ const styles = StyleSheet.create({
   ratingValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: THEME.text,
   },
   reviewsCount: {
     fontSize: 12,
-    color: THEME.textMuted,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -185,13 +184,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 999,
-  },
-  statusAvailable: {
-    backgroundColor: THEME.successSoft,
-  },
-  statusBusy: {
-    backgroundColor: THEME.surfaceMuted,
+    borderRadius: 9999,
   },
   statusDot: {
     width: 6,
@@ -205,7 +198,6 @@ const styles = StyleSheet.create({
   bio: {
     fontSize: 13.5,
     lineHeight: 19,
-    color: THEME.textSecondary,
   },
   footerRow: {
     flexDirection: 'row',
@@ -213,24 +205,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: THEME.surfaceMuted,
   },
   priceLabel: {
     fontSize: 11,
-    color: THEME.textMuted,
   },
   priceValue: {
     fontSize: 15,
     fontWeight: '700',
-    color: THEME.text,
   },
   priceUnit: {
     fontSize: 12,
     fontWeight: '500',
-    color: THEME.textMuted,
   },
   bookBtn: {
-    backgroundColor: '#111111',
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 9999,
@@ -241,12 +228,10 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   bookBtnPressed: {
-    opacity: 0.9,
+    opacity: 0.88,
   },
   bookBtnText: {
-    color: THEME.primaryText,
     fontSize: 13.5,
     fontWeight: '600',
   },
 });
-

@@ -1,13 +1,14 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { THEME } from '@/constants/theme';
+import { useThemeMode } from '@/lib/theme';
 import { useI18n } from '@/lib/i18n';
 
 export function WebTopNav() {
   const { t } = useI18n();
+  const { mode, colors, toggleTheme } = useThemeMode();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -23,37 +24,128 @@ export function WebTopNav() {
     { label: t('tabs.profile'), href: '/profile', match: ['/profile'] },
   ];
 
+  const activeIndex = Math.max(
+    0,
+    navItems.findIndex(
+      (item) =>
+        item.match.includes(pathname) ||
+        (item.href === '/' && pathname.startsWith('/provider/'))
+    )
+  );
+
+  const [layouts, setLayouts] = useState<Record<number, { x: number; width: number }>>({});
+  const pillX = useRef(new Animated.Value(6)).current;
+  const pillW = useRef(new Animated.Value(90)).current;
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    const target = layouts[activeIndex];
+    if (!target) return;
+    if (!initialized.current) {
+      pillX.setValue(target.x);
+      pillW.setValue(target.width);
+      initialized.current = true;
+      return;
+    }
+    Animated.parallel([
+      Animated.timing(pillX, {
+        toValue: target.x,
+        duration: 280,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: false,
+      }),
+      Animated.timing(pillW, {
+        toValue: target.width,
+        duration: 280,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [activeIndex, layouts, pillW, pillX]);
+
   return (
-    <View style={styles.outer}>
+    <View style={[styles.outer, { backgroundColor: colors.bg }]}>
       <View style={styles.bar}>
         <Pressable onPress={() => router.push('/')} style={styles.brand}>
-          <View style={styles.logoMark}>
-            <Ionicons name="flash" size={16} color="#FFFFFF" />
+          <View style={[styles.logoMark, { backgroundColor: colors.accent }]}>
+            <Ionicons name="flash" size={16} color={colors.accentInk} />
           </View>
-          <Text style={styles.brandText}>{t('app.name')}</Text>
+          <View>
+            <Text style={[styles.brandText, { color: colors.ink }]}>{t('app.name')}</Text>
+            <Text style={[styles.brandSub, { color: colors.muted }]}>Uzbekistan</Text>
+          </View>
         </Pressable>
 
-        <View style={styles.navLinks}>
-          {navItems.map((item) => {
-            const active =
-              item.match.includes(pathname) ||
-              (item.href === '/' && pathname.startsWith('/provider/'));
+        <View
+          style={[
+            styles.navPillWrap,
+            { backgroundColor: colors.raised, borderColor: colors.line },
+          ]}
+        >
+          {layouts[activeIndex] && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.slidingPill,
+                {
+                  backgroundColor: colors.accent,
+                  left: pillX,
+                  width: pillW,
+                },
+              ]}
+            />
+          )}
+          {navItems.map((item, idx) => {
+            const active = idx === activeIndex;
             return (
               <Pressable
                 key={item.href}
+                onLayout={(e) => {
+                  const { x, width } = e.nativeEvent.layout;
+                  setLayouts((prev) => {
+                    if (prev[idx]?.x === x && prev[idx]?.width === width) return prev;
+                    return { ...prev, [idx]: { x, width } };
+                  });
+                }}
                 onPress={() => router.push(item.href as never)}
-                style={[styles.navBtn, active && styles.navBtnActive]}
+                style={styles.navBtn}
               >
-                <Text style={[styles.navText, active && styles.navTextActive]}>{item.label}</Text>
+                <Text
+                  style={[
+                    styles.navText,
+                    { color: active ? colors.accentInk : colors.muted },
+                  ]}
+                >
+                  {item.label}
+                </Text>
               </Pressable>
             );
           })}
         </View>
 
         <View style={styles.rightActions}>
+          <Pressable
+            onPress={toggleTheme}
+            style={[
+              styles.iconCircle,
+              { backgroundColor: colors.raised, borderColor: colors.line },
+            ]}
+            accessibilityLabel="Toggle theme"
+          >
+            <Ionicons
+              name={mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+              size={18}
+              color={colors.ink}
+            />
+          </Pressable>
           <LanguageSwitcher />
-          <Pressable onPress={() => router.push('/provider')} style={styles.newBtn}>
-            <Text style={styles.newBtnText}>{t('reports.newAction')}</Text>
+          <Pressable
+            onPress={() => router.push('/provider')}
+            style={[styles.newBtn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.newBtnText, { color: colors.accentInk }]}>
+              {t('reports.newAction')}
+            </Text>
           </Pressable>
         </View>
       </View>
@@ -63,81 +155,93 @@ export function WebTopNav() {
 
 const styles = StyleSheet.create({
   outer: {
-    backgroundColor: THEME.bg,
-    paddingHorizontal: 24,
+    paddingHorizontal: 28,
     paddingTop: 14,
-    paddingBottom: 6,
+    paddingBottom: 10,
   },
   bar: {
     width: '100%',
-    maxWidth: 1200,
+    maxWidth: 1480,
     alignSelf: 'center',
-    height: 60,
-    backgroundColor: THEME.surface,
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: THEME.border,
-    paddingHorizontal: 14,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 16,
+    gap: 14,
   },
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingLeft: 4,
   },
   logoMark: {
-    width: 32,
-    height: 32,
+    width: 36,
+    height: 36,
     borderRadius: 9999,
-    backgroundColor: '#111111',
     justifyContent: 'center',
     alignItems: 'center',
   },
   brandText: {
-    fontSize: 16,
+    fontSize: 19,
     fontWeight: '700',
-    color: THEME.text,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
+    lineHeight: 20,
   },
-  navLinks: {
+  brandSub: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  navPillWrap: {
+    position: 'relative',
+    height: 54,
+    padding: 6,
+    borderRadius: 9999,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 2,
   },
-  navBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  slidingPill: {
+    position: 'absolute',
+    top: 6,
+    height: 40,
     borderRadius: 9999,
   },
-  navBtnActive: {
-    backgroundColor: '#111111',
+  navBtn: {
+    height: 40,
+    paddingHorizontal: 16,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
   },
   navText: {
     fontSize: 13.5,
     fontWeight: '600',
-    color: THEME.textMuted,
-  },
-  navTextActive: {
-    color: '#FFFFFF',
   },
   rightActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  newBtn: {
-    backgroundColor: '#111111',
+  iconCircle: {
+    width: 42,
+    height: 42,
     borderRadius: 9999,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  newBtn: {
+    height: 42,
+    borderRadius: 9999,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   newBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '600',
   },
 });

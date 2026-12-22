@@ -1,0 +1,133 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { storage } from '@/lib/storage';
+
+export type ThemeMode = 'light' | 'dark';
+
+export interface TalmoPalette {
+  mode: ThemeMode;
+  bg: string;
+  card: string;
+  card2: string;
+  raised: string;
+  well: string;
+  ink: string;
+  muted: string;
+  inkCard: string;
+  inkCardText: string;
+  inkCardMuted: string;
+  line: string;
+  line2: string;
+  accent: string;
+  accentInk: string;
+  up: string;
+  upSoft: string;
+  down: string;
+  downSoft: string;
+  warn: string;
+  barDefault: string;
+  segBg: string;
+  segThumb: string;
+  tooltipBg: string;
+  tooltipText: string;
+}
+
+const LIGHT_PALETTE: TalmoPalette = {
+  mode: 'light',
+  bg: '#e5e5e2',
+  card: '#f2f2f2',
+  card2: '#ededed',
+  raised: '#fafafa',
+  well: '#d8d6d4',
+  ink: '#0a0a0a',
+  muted: '#575655',
+  inkCard: '#050505',
+  inkCardText: '#f2f2f2',
+  inkCardMuted: '#a4a4a4',
+  line: 'rgba(8, 8, 8, 0.09)',
+  line2: 'rgba(8, 8, 8, 0.16)',
+  accent: '#0a0a0a',
+  accentInk: '#fafafa',
+  up: '#1f7a4c',
+  upSoft: 'rgba(31, 122, 76, 0.12)',
+  down: '#c0392b',
+  downSoft: 'rgba(192, 57, 43, 0.12)',
+  warn: '#b7791f',
+  barDefault: '#a8a6a4',
+  segBg: '#e8e8e6',
+  segThumb: '#fafafa',
+  tooltipBg: '#080808',
+  tooltipText: '#f2f2f2',
+};
+
+const DARK_PALETTE: TalmoPalette = {
+  mode: 'dark',
+  bg: '#0d0d0d',
+  card: '#161616',
+  card2: '#1c1c1c',
+  raised: '#262626',
+  well: '#2b2b2b',
+  ink: '#e0e0e0',
+  muted: '#a4a4a4',
+  inkCard: '#050505',
+  inkCardText: '#e0e0e0',
+  inkCardMuted: '#a4a4a4',
+  line: 'rgba(255, 255, 255, 0.08)',
+  line2: 'rgba(255, 255, 255, 0.15)',
+  accent: '#e0e0e0',
+  accentInk: '#0a0a0a',
+  up: '#7fc79b',
+  upSoft: 'rgba(127, 199, 155, 0.14)',
+  down: '#f08a80',
+  downSoft: 'rgba(240, 138, 128, 0.14)',
+  warn: '#e0b05c',
+  barDefault: '#8a8a8a',
+  segBg: '#1c1c1c',
+  segThumb: '#2a2a2a',
+  tooltipBg: '#e0e0e0',
+  tooltipText: '#080808',
+};
+
+const THEME_STORAGE_KEY = 'service_go_theme_v1';
+
+interface ThemeContextValue {
+  mode: ThemeMode;
+  colors: TalmoPalette;
+  toggleTheme: () => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
+  const [mode, setMode] = useState<ThemeMode>('light');
+
+  useEffect(() => {
+    storage
+      .getItem(THEME_STORAGE_KEY)
+      .then((saved) => {
+        if (saved === 'light' || saved === 'dark') setMode(saved);
+      })
+      .catch(() => {});
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setMode((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      storage.setItem(THEME_STORAGE_KEY, next).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const colors = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+
+  return (
+    <ThemeContext.Provider value={{ mode, colors, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+export function useThemeMode() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error('useThemeMode must be used inside ThemeModeProvider');
+  return ctx;
+}

@@ -20,12 +20,14 @@ import { useI18n } from '@/lib/i18n';
 import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
 import { CATEGORIES } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
+import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 
 export default function ExploreScreen() {
   const { lang, t } = useI18n();
   const { providers, isSupabaseLive } = useAppData();
   const { isDesktop, columns } = useResponsive();
+  const { colors } = useThemeMode();
   const router = useRouter();
 
   const [query, setQuery] = useState('');
@@ -166,7 +168,7 @@ export default function ExploreScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
         contentContainerStyle={[styles.scroll, isDesktop && styles.scrollDesktop]}
         showsVerticalScrollIndicator={false}
@@ -191,25 +193,37 @@ export default function ExploreScreen() {
           )}
 
           {/* Hero */}
-          <View style={[styles.heroCard, isDesktop && styles.heroCardDesktop]}>
+          <View
+            style={[
+              styles.heroCard,
+              isDesktop && styles.heroCardDesktop,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
             <View style={isDesktop ? styles.heroTextCol : undefined}>
-              <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
+              <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop, { color: colors.ink }]}>
                 {t('home.heroTitle')}
               </Text>
-              <Text style={styles.heroSub}>{t('home.heroSubtitle')}</Text>
+              <Text style={[styles.heroSub, { color: colors.muted }]}>{t('home.heroSubtitle')}</Text>
             </View>
-            <View style={[styles.searchBox, isDesktop && styles.searchBoxDesktop]}>
-              <Ionicons name="search" size={18} color={THEME.textMuted} />
+            <View
+              style={[
+                styles.searchBox,
+                isDesktop && styles.searchBoxDesktop,
+                { backgroundColor: colors.raised, borderColor: colors.line },
+              ]}
+            >
+              <Ionicons name="search" size={18} color={colors.muted} />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
                 placeholder={t('common.searchPlaceholder')}
-                placeholderTextColor={THEME.textMuted}
-                style={styles.searchInput}
+                placeholderTextColor={colors.muted}
+                style={[styles.searchInput, { color: colors.ink }]}
               />
               {query.length > 0 && (
                 <Pressable onPress={() => setQuery('')}>
-                  <Ionicons name="close-circle" size={18} color={THEME.textMuted} />
+                  <Ionicons name="close-circle" size={18} color={colors.muted} />
                 </Pressable>
               )}
             </View>
