@@ -48,14 +48,14 @@ export function SlidingSegmented<T extends string>({
     Animated.parallel([
       Animated.timing(thumbX, {
         toValue: target.x,
-        duration: 260,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: 200,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         useNativeDriver: false,
       }),
       Animated.timing(thumbW, {
         toValue: target.width,
-        duration: 260,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: 200,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         useNativeDriver: false,
       }),
     ]).start();

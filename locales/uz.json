@@ -20,7 +20,7 @@
     "verified": "Tasdiqlangan",
     "available": "Bo‘sh",
     "busy": "Band",
-    "from": "dan",
+    "from": "Boshlang‘ich narx",
     "perHour": "/ soat",
     "currency": "so‘m",
     "reviews": "ta sharh",
@@ -220,7 +220,8 @@
     "boost7d": "7 kun — 39 000 so‘m",
     "boost30d": "30 kun — 99 000 so‘m",
     "boostActivate": "Faollashtirish",
-    "paymentMethod": "To‘lov usuli"
+    "paymentMethod": "To‘lov usuli",
+    "allReviews": "Barcha sharhlar"
   }
 }
 

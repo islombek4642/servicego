@@ -7,6 +7,7 @@ import { AuthModal } from '@/components/AuthModal';
 import { BookingModal } from '@/components/BookingModal';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { useResponsive } from '@/hooks/useResponsive';
 import { trackEvent } from '@/lib/analytics';
 import { useI18n } from '@/lib/i18n';
@@ -263,28 +264,29 @@ export default function ProviderDetailScreen() {
               )}
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-                <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-                  {t('providerDetail.reviewsTitle')}
-                </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                    {t('providerDetail.reviewsTitle')}
+                  </Text>
+                  <Pressable
+                    onPress={() => router.push(`/reviews?providerId=${provider.id}`)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
+                      {t('v1.allReviews')}
+                    </Text>
+                    <Ionicons name="chevron-forward" size={14} color={colors.ink} />
+                  </Pressable>
+                </View>
                 {providerReviews.length === 0 ? (
                   <Text style={[styles.emptyReviews, { color: colors.muted }]}>
                     {t('providerDetail.noReviews')}
                   </Text>
                 ) : (
-                  <View style={styles.reviewsList}>
-                    {providerReviews.map((rev) => (
-                      <View key={rev.id} style={[styles.reviewItem, { backgroundColor: colors.card2 }]}>
-                        <View style={styles.reviewTop}>
-                          <Text style={[styles.reviewAuthor, { color: colors.ink }]}>{rev.authorName}</Text>
-                          <View style={styles.ratingRow}>
-                            <Ionicons name="star" size={13} color={colors.ink} />
-                            <Text style={[styles.reviewScore, { color: colors.ink }]}>{rev.rating}</Text>
-                          </View>
-                        </View>
-                        <Text style={[styles.reviewComment, { color: colors.muted }]}>{rev.comment}</Text>
-                      </View>
-                    ))}
-                  </View>
+                  <ReviewCarousel
+                    reviews={providerReviews}
+                    cardBackground={colors.card2}
+                  />
                 )}
               </View>
             </View>

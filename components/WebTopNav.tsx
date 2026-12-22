@@ -52,14 +52,14 @@ export function WebTopNav() {
     Animated.parallel([
       Animated.timing(pillX, {
         toValue: target.x,
-        duration: 280,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: 210,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         useNativeDriver: false,
       }),
       Animated.timing(pillW, {
         toValue: target.width,
-        duration: 280,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: 210,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         useNativeDriver: false,
       }),
     ]).start();

@@ -17,7 +17,9 @@ import { BookingModal } from '@/components/BookingModal';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
+import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
 import { type GeoCoords, getDistanceKm, requestCurrentLocation } from '@/lib/geo';
 import { useI18n } from '@/lib/i18n';
@@ -35,7 +37,7 @@ import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 
 export default function ExploreScreen() {
   const { lang, t } = useI18n();
-  const { providers, isSupabaseLive, session } = useAppData();
+  const { providers, reviews, isSupabaseLive, session } = useAppData();
   const { isDesktop, columns } = useResponsive();
   const { mode, colors, toggleTheme } = useThemeMode();
   const router = useRouter();
@@ -157,9 +159,22 @@ export default function ExploreScreen() {
     [t]
   );
 
+  const {
+    visibleItems: visibleProviders,
+    hasMore: hasMoreProviders,
+    loadMore: loadMoreProviders,
+    handleScroll,
+  } = useInfiniteList(
+    filtered,
+    10,
+    `${query}|${selectedCategory}|${selectedRegion}|${selectedDistrict}|${availableOnly}|${nearbySort}`
+  );
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
+        onScroll={handleScroll}
+        scrollEventThrottle={200}
         contentContainerStyle={[styles.scroll, isDesktop && styles.scrollDesktop]}
         showsVerticalScrollIndicator={false}
       >
@@ -476,7 +491,7 @@ export default function ExploreScreen() {
             </View>
           ) : (
             <View style={columns > 1 ? styles.grid : styles.list}>
-              {filtered.map((item) => {
+              {visibleProviders.map((item) => {
                 const dist =
                   userCoords && item.latitude != null && item.longitude != null
                     ? getDistanceKm(
@@ -497,6 +512,49 @@ export default function ExploreScreen() {
                   </View>
                 );
               })}
+            </View>
+          )}
+
+          {hasMoreProviders && (
+            <Pressable
+              onPress={loadMoreProviders}
+              style={{
+                alignSelf: 'center',
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 9999,
+                backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.line,
+              }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
+                +10 ({filtered.length - visibleProviders.length})
+              </Text>
+            </Pressable>
+          )}
+
+          {reviews.length > 0 && (
+            <View style={{ gap: 10, marginTop: 8 }}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                  {t('providerDetail.reviewsTitle')}
+                </Text>
+                <Pressable
+                  onPress={() => router.push('/reviews')}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                >
+                  <Text style={[styles.resultsCount, { color: colors.ink, fontWeight: '600' }]}>
+                    {t('v1.allReviews')}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={14} color={colors.ink} />
+                </Pressable>
+              </View>
+              <ReviewCarousel
+                reviews={reviews}
+                providers={providers}
+                onPressProvider={(id) => router.push(`/provider/${id}`)}
+              />
             </View>
           )}
         </ResponsiveContainer>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
+  Easing,
   KeyboardAvoidingView,
   Modal,
   PanResponder,
@@ -32,30 +33,50 @@ export function BottomDrawer({
 }: BottomDrawerProps) {
   const { colors } = useThemeMode();
   const [mounted, setMounted] = useState(visible);
-  const translateY = useRef(new Animated.Value(isDesktop ? 24 : SCREEN_HEIGHT)).current;
+  const translateY = useRef(new Animated.Value(isDesktop ? 10 : SCREEN_HEIGHT)).current;
+  const desktopScale = useRef(new Animated.Value(isDesktop ? 0.96 : 1)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const closingRef = useRef(false);
 
   const animateIn = useCallback(() => {
     closingRef.current = false;
-    translateY.setValue(isDesktop ? 18 : Math.min(SCREEN_HEIGHT * 0.75, 560));
+    translateY.setValue(isDesktop ? 10 : Math.min(SCREEN_HEIGHT * 0.75, 560));
+    desktopScale.setValue(isDesktop ? 0.96 : 1);
     backdropOpacity.setValue(0);
 
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 1,
-        duration: 240,
+        duration: 220,
+        easing: Easing.bezier(0.23, 1, 0.32, 1),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
-      Animated.spring(translateY, {
-        toValue: 0,
-        damping: 24,
-        stiffness: 250,
-        mass: 0.9,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
+      isDesktop
+        ? Animated.timing(desktopScale, {
+            toValue: 1,
+            duration: 220,
+            easing: Easing.bezier(0.23, 1, 0.32, 1),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          })
+        : Animated.spring(translateY, {
+            toValue: 0,
+            damping: 26,
+            stiffness: 280,
+            mass: 0.9,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+      ...(isDesktop
+        ? [
+            Animated.timing(translateY, {
+              toValue: 0,
+              duration: 220,
+              easing: Easing.bezier(0.23, 1, 0.32, 1),
+              useNativeDriver: USE_NATIVE_DRIVER,
+            }),
+          ]
+        : []),
     ]).start();
-  }, [backdropOpacity, isDesktop, translateY]);
+  }, [backdropOpacity, desktopScale, isDesktop, translateY]);
 
   const animateOut = useCallback(
     (notifyParent: boolean) => {
@@ -64,12 +85,24 @@ export function BottomDrawer({
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 0,
-          duration: 200,
+          duration: 180,
+          easing: Easing.bezier(0.32, 0.72, 0, 1),
           useNativeDriver: USE_NATIVE_DRIVER,
         }),
+        ...(isDesktop
+          ? [
+              Animated.timing(desktopScale, {
+                toValue: 0.96,
+                duration: 170,
+                easing: Easing.bezier(0.32, 0.72, 0, 1),
+                useNativeDriver: USE_NATIVE_DRIVER,
+              }),
+            ]
+          : []),
         Animated.timing(translateY, {
-          toValue: isDesktop ? 18 : Math.min(SCREEN_HEIGHT * 0.85, 620),
-          duration: 210,
+          toValue: isDesktop ? 8 : Math.min(SCREEN_HEIGHT * 0.85, 620),
+          duration: 180,
+          easing: Easing.bezier(0.32, 0.72, 0, 1),
           useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start(() => {
@@ -78,7 +111,7 @@ export function BottomDrawer({
         if (notifyParent) onClose();
       });
     },
-    [backdropOpacity, isDesktop, onClose, translateY]
+    [backdropOpacity, desktopScale, isDesktop, onClose, translateY]
   );
 
   useEffect(() => {
@@ -94,9 +127,14 @@ export function BottomDrawer({
     PanResponder.create({
       onStartShouldSetPanResponder: () => !isDesktop,
       onMoveShouldSetPanResponder: (_, gesture) =>
-        !isDesktop && Math.abs(gesture.dy) > 4 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        !isDesktop &&
+        gesture.numberActiveTouches <= 1 &&
+        Math.abs(gesture.dy) > 4 &&
+        Math.abs(gesture.dy) > Math.abs(gesture.dx),
       onPanResponderMove: (_, gesture) => {
-        const nextY = gesture.dy >= 0 ? gesture.dy : gesture.dy * 0.14;
+        if (gesture.numberActiveTouches > 1) return;
+        const nextY =
+          gesture.dy >= 0 ? gesture.dy : -Math.min(28, Math.abs(gesture.dy) * 0.16);
         translateY.setValue(nextY);
         const progress = Math.max(0.2, 1 - Math.max(0, gesture.dy) / 420);
         backdropOpacity.setValue(progress);
@@ -157,7 +195,7 @@ export function BottomDrawer({
               backgroundColor: colors.card,
               borderColor: colors.line,
               borderWidth: 1,
-              transform: [{ translateY }],
+              transform: [{ translateY }, { scale: isDesktop ? desktopScale : 1 }],
               opacity: isDesktop ? backdropOpacity : 1,
             },
           ]}

@@ -191,11 +191,16 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
         const style = document.createElement('style');
         style.id = 'talmo-global-styles';
         style.textContent = `
+          :root {
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+            --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+          }
           html, body {
             font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             font-variant-numeric: tabular-nums;
             -webkit-font-smoothing: antialiased;
-            transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
           }
           body, input, textarea, button, select {
             font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -212,11 +217,24 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
             mix-blend-mode: normal;
           }
           [role="button"], [role="tab"] {
-            transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+            transition: transform 160ms var(--ease-out), opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
             cursor: pointer;
           }
           [role="button"]:active {
             transform: scale(0.97);
+          }
+          @media (hover: none) {
+            [role="button"], [role="tab"] {
+              transition: transform 150ms var(--ease-out), opacity 150ms ease;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            html, body, [role="button"], [role="tab"] {
+              transition-duration: 0.01ms !important;
+            }
+            [role="button"]:active {
+              transform: none;
+            }
           }
         `;
         document.head.appendChild(style);

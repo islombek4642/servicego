@@ -30,6 +30,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="provider/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="become-pro" options={{ headerShown: false }} />
+        <Stack.Screen name="reviews" options={{ headerShown: false }} />
       </Stack>
     </View>
   );

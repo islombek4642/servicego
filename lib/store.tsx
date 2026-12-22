@@ -179,6 +179,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
                 requestId: r.request_id ?? undefined,
                 providerId: r.provider_id,
                 authorName: r.author_name,
+                authorAvatarUrl: r.author_avatar_url ?? undefined,
                 rating: r.rating,
                 comment: r.comment,
                 createdAt: r.created_at,

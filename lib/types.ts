@@ -76,6 +76,7 @@ export interface Review {
   requestId?: string;
   providerId: string;
   authorName: string;
+  authorAvatarUrl?: string;
   rating: number;
   comment: string;
   createdAt: string;

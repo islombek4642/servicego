@@ -17,6 +17,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
+import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
@@ -100,6 +101,12 @@ export default function RequestsScreen() {
   );
 
   const list = tab === 'client' ? clientRequests : providerRequests;
+  const {
+    visibleItems: visibleRequests,
+    hasMore: hasMoreRequests,
+    loadMore: loadMoreRequests,
+    handleScroll,
+  } = useInfiniteList(list, 10, tab);
 
   const submitReview = async () => {
     if (!reviewTarget) return;
@@ -117,6 +124,8 @@ export default function RequestsScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
+        onScroll={handleScroll}
+        scrollEventThrottle={200}
         contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >
@@ -182,7 +191,7 @@ export default function RequestsScreen() {
             </View>
           ) : (
             <View style={isDesktop ? styles.grid : styles.list}>
-              {list.map((req) => {
+              {visibleRequests.map((req) => {
                 const isDone = req.status === 'completed';
                 const isCancelled = req.status === 'cancelled';
                 return (
@@ -352,6 +361,24 @@ export default function RequestsScreen() {
                 );
               })}
             </View>
+          )}
+          {hasMoreRequests && (
+            <Pressable
+              onPress={loadMoreRequests}
+              style={{
+                alignSelf: 'center',
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 9999,
+                backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.line,
+              }}
+            >
+              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
+                +10 ({list.length - visibleRequests.length})
+              </Text>
+            </Pressable>
           )}
         </ResponsiveContainer>
       </ScrollView>
