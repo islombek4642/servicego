@@ -313,7 +313,12 @@ export default function ReportsScreen() {
               {!isDesktop && <LanguageSwitcher />}
               <Pressable
                 onPress={handleExportCsv}
-                style={[styles.exportBtn, { backgroundColor: colors.accent }]}
+                style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
+                  styles.exportBtn,
+                  { backgroundColor: colors.accent },
+                  hovered && { opacity: 0.9 },
+                  pressed && { transform: [{ scale: 0.98 }] },
+                ]}
               >
                 <Text style={[styles.exportBtnText, { color: colors.accentInk }]}>
                   {t('reports.exportCsv')}
@@ -570,12 +575,13 @@ export default function ReportsScreen() {
               <View style={styles.barChartArea}>
                 {categoryBars.map((bar, idx) => {
                   const highlighted = hoverBarIdx === idx || (hoverBarIdx === null && bar.isPeak);
+                  const dimmed = hoverBarIdx !== null && hoverBarIdx !== idx;
                   return (
                     <Pressable
                       key={bar.key}
                       onHoverIn={() => setHoverBarIdx(idx)}
                       onHoverOut={() => setHoverBarIdx(null)}
-                      style={styles.barCol}
+                      style={[styles.barCol, dimmed && { opacity: 0.45 }]}
                     >
                       {hoverBarIdx === idx && (
                         <View style={[styles.barTip, { backgroundColor: colors.tooltipBg }]}>
@@ -638,9 +644,13 @@ export default function ReportsScreen() {
                       ? 0.35
                       : 0.15;
               return (
-                <View
+                <Pressable
                   key={req.id}
-                  style={[styles.tableRow, { borderTopColor: colors.line }]}
+                  style={({ hovered }: { hovered?: boolean }) => [
+                    styles.tableRow,
+                    { borderTopColor: colors.line },
+                    hovered && { backgroundColor: colors.card2 },
+                  ]}
                 >
                   <Text style={[styles.tableCellMain, { color: colors.ink }]} numberOfLines={1}>
                     {req.title}
@@ -662,7 +672,7 @@ export default function ReportsScreen() {
                   <Text style={[styles.tableStatus, { color: colors.ink }]}>
                     {t(`requests.status.${req.status}`)}
                   </Text>
-                </View>
+                </Pressable>
               );
             })}
           </View>

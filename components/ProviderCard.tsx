@@ -106,10 +106,11 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
 
         <Pressable
           onPress={onBook}
-          style={({ pressed }) => [
+          style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
             styles.bookBtn,
             { backgroundColor: colors.accent },
-            pressed && styles.bookBtnPressed,
+            hovered && { opacity: 0.9 },
+            pressed && { transform: [{ scale: 0.98 }] },
           ]}
         >
           <Text style={[styles.bookBtnText, { color: colors.accentInk }]}>{t('home.bookNow')}</Text>

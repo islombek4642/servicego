@@ -148,16 +148,24 @@ export function WebTopNav() {
                   });
                 }}
                 onPress={() => router.push(item.href as never)}
-                style={styles.navBtn}
+                style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
+                  styles.navBtn,
+                  pressed && { transform: [{ scale: 0.97 }] },
+                  hovered && !active && { opacity: 0.9 },
+                ]}
               >
-                <Text
-                  style={[
-                    styles.navText,
-                    { color: active ? colors.accentInk : colors.muted },
-                  ]}
-                >
-                  {item.label}
-                </Text>
+                {({ hovered }: { hovered?: boolean }) => (
+                  <Text
+                    style={[
+                      styles.navText,
+                      {
+                        color: active ? colors.accentInk : hovered ? colors.ink : colors.muted,
+                      },
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
+                )}
               </Pressable>
             );
           })}
@@ -183,7 +191,12 @@ export function WebTopNav() {
           <LanguageSwitcher />
           <Pressable
             onPress={() => router.push('/provider')}
-            style={[styles.newBtn, { backgroundColor: colors.accent }]}
+            style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
+              styles.newBtn,
+              { backgroundColor: colors.accent },
+              hovered && { opacity: 0.9 },
+              pressed && { transform: [{ scale: 0.98 }] },
+            ]}
           >
             <Text style={[styles.newBtnText, { color: colors.accentInk }]}>
               {t('reports.newAction')}
