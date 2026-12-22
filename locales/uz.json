@@ -1,0 +1,144 @@
+{
+  "app": {
+    "name": "Service Go",
+    "tagline": "Mahalliy ustalar va xizmatlar bir joyda"
+  },
+  "tabs": {
+    "explore": "Xizmatlar",
+    "requests": "Buyurtmalar",
+    "provider": "Usta bo‘lish",
+    "profile": "Profil"
+  },
+  "common": {
+    "searchPlaceholder": "Usta yoki xizmat qidiring...",
+    "all": "Barchasi",
+    "allDistricts": "Barcha tumanlar",
+    "verified": "Tasdiqlangan",
+    "available": "Bo‘sh",
+    "busy": "Band",
+    "from": "dan",
+    "perHour": "/ soat",
+    "currency": "so‘m",
+    "reviews": "ta sharh",
+    "rating": "Reyting",
+    "district": "Tuman",
+    "phone": "Telefon raqam",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "submit": "Yuborish",
+    "back": "Orqaga",
+    "loading": "Yuklanmoqda...",
+    "demoMode": "Demo rejim (lokal ma’lumotlar)",
+    "supabaseConnected": "Supabase ulangan",
+    "close": "Yopish"
+  },
+  "categories": {
+    "all": "Barchasi",
+    "plumbing": "Santexnika",
+    "electrical": "Elektrika",
+    "computer": "Kompyuter ustasi",
+    "cleaning": "Uy tozalash",
+    "appliance": "Texnika ta’miri",
+    "handyman": "Universal usta"
+  },
+  "districts": {
+    "all": "Barcha tumanlar",
+    "chilonzor": "Chilonzor",
+    "yunusobod": "Yunusobod",
+    "mirzo_ulugbek": "Mirzo Ulug‘bek",
+    "shayxontohur": "Shayxontohur",
+    "yakkasaroy": "Yakkasaroy",
+    "olmazor": "Olmazor"
+  },
+  "home": {
+    "heroTitle": "Ishonchli ustani daqiqalar ichida toping",
+    "heroSubtitle": "Santexnik, elektrik, kompyuter ustasi va uy tozalash xizmatlari",
+    "nearbyPros": "Mavjud mutaxassislar",
+    "resultsCount": "{{count}} ta usta topildi",
+    "emptyTitle": "Ustalar topilmadi",
+    "emptySubtitle": "Qidiruv so‘zini yoki tumanni o‘zgartirib ko‘ring.",
+    "bookNow": "Buyurtma berish",
+    "quickStats": "{{count}} ta faol usta • Tezkor javob"
+  },
+  "providerDetail": {
+    "about": "Mutaxassis haqida",
+    "skills": "Xizmat turlari",
+    "reviewsTitle": "Mijozlar sharhlari",
+    "noReviews": "Hozircha sharhlar yo‘q",
+    "startingPrice": "Boshlang‘ich narx",
+    "responseTime": "Javob berish vaqti",
+    "minutes": "daq",
+    "completedJobs": "Bajarilgan ishlar",
+    "requestService": "Xizmatga buyurtma berish",
+    "notFound": "Mutaxassis topilmadi"
+  },
+  "booking": {
+    "modalTitle": "Buyurtma qoldirish",
+    "providerLabel": "Tanlangan usta",
+    "issueTitle": "Muammo yoki xizmat nomi",
+    "issueTitlePlaceholder": "Masalan: Oshxona krani oqyapti",
+    "description": "Batafsil ma’lumot",
+    "descriptionPlaceholder": "Muammoni qisqacha tushuntiring...",
+    "address": "Manzil",
+    "addressPlaceholder": "Ko‘cha, uy, xonadon",
+    "phonePlaceholder": "+998 90 123 45 67",
+    "preferredDate": "Qulay vaqt",
+    "preferredDatePlaceholder": "Bugun, 18:00 dan keyin",
+    "submitSuccess": "Buyurtmangiz yuborildi!",
+    "submitError": "Iltimos, barcha majburiy maydonlarni to‘ldiring."
+  },
+  "requests": {
+    "title": "Buyurtmalar",
+    "myBookings": "Mening buyurtmalarim",
+    "incomingJobs": "Kelgan buyurtmalar",
+    "emptyClient": "Hozircha buyurtmalaringiz yo‘q. Xizmatlar bo‘limidan usta tanlang.",
+    "emptyProvider": "Hozircha sizga yangi buyurtma kelmagan.",
+    "status": {
+      "pending": "Kutilmoqda",
+      "accepted": "Qabul qilindi",
+      "in_progress": "Jarayonda",
+      "completed": "Bajarildi",
+      "cancelled": "Bekor qilindi"
+    },
+    "actions": {
+      "accept": "Qabul qilish",
+      "start": "Boshlash",
+      "complete": "Yakunlash",
+      "cancel": "Bekor qilish",
+      "leaveReview": "Sharh qoldirish"
+    },
+    "reviewModalTitle": "Ustani baholang",
+    "reviewCommentPlaceholder": "Ish sifati haqida fikringiz..."
+  },
+  "providerHub": {
+    "title": "Usta sifatida ro‘yxatdan o‘tish",
+    "subtitle": "O‘z xizmatlaringizni joylashtiring va mijozlardan buyurtma oling",
+    "fullName": "Ism va familiya",
+    "fullNamePlaceholder": "Masalan: Sardor Karimov",
+    "category": "Yo‘nalish",
+    "hourlyRate": "Soatlik narx (so‘m)",
+    "bio": "Tajriba va xizmatlar haqida",
+    "bioPlaceholder": "Necha yillik tajribangiz bor, qanday ishlarni bajarasiz?",
+    "skillsInput": "Ko‘nikmalar (vergul bilan ajrating)",
+    "skillsPlaceholder": "Truba almashtirish, Kran o‘rnatish, Isitish tizimi",
+    "availableToggle": "Hozir buyurtma qabul qilishga tayyorman",
+    "createProfile": "Usta profilini saqlash",
+    "savedNotice": "Usta profilingiz saqlandi va ro‘yxatga qo‘shildi!"
+  },
+  "profile": {
+    "title": "Profil va sozlamalar",
+    "language": "Ilova tili",
+    "account": "Hisob",
+    "signedInAs": "Kirilgan foydalanuvchi",
+    "guestUser": "Mehmon foydalanuvchi",
+    "email": "Elektron pochta",
+    "password": "Parol",
+    "fullName": "To‘liq ism",
+    "signIn": "Kirish",
+    "signUp": "Ro‘yxatdan o‘tish",
+    "signOut": "Chiqish",
+    "authNotice": "Supabase ulanganida haqiqiy hisob bilan kirish ishlaydi. Hozircha demo rejimda barcha funksiyalar ochiq.",
+    "platformStatus": "Tizim holati"
+  }
+}
+

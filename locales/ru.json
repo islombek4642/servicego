@@ -1,0 +1,144 @@
+{
+  "app": {
+    "name": "Service Go",
+    "tagline": "Местные мастера и бытовые услуги в одном месте"
+  },
+  "tabs": {
+    "explore": "Услуги",
+    "requests": "Заказы",
+    "provider": "Стать мастером",
+    "profile": "Профиль"
+  },
+  "common": {
+    "searchPlaceholder": "Поиск мастера или услуги...",
+    "all": "Все",
+    "allDistricts": "Все районы",
+    "verified": "Проверен",
+    "available": "Свободен",
+    "busy": "Занят",
+    "from": "от",
+    "perHour": "/ час",
+    "currency": "сум",
+    "reviews": "отзывов",
+    "rating": "Рейтинг",
+    "district": "Район",
+    "phone": "Телефон",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "submit": "Отправить",
+    "back": "Назад",
+    "loading": "Загрузка...",
+    "demoMode": "Демо-режим (локальные данные)",
+    "supabaseConnected": "Supabase подключён",
+    "close": "Закрыть"
+  },
+  "categories": {
+    "all": "Все",
+    "plumbing": "Сантехника",
+    "electrical": "Электрика",
+    "computer": "Компьютерный мастер",
+    "cleaning": "Уборка дома",
+    "appliance": "Ремонт техники",
+    "handyman": "Мастер на час"
+  },
+  "districts": {
+    "all": "Все районы",
+    "chilonzor": "Чиланзар",
+    "yunusobod": "Юнусабад",
+    "mirzo_ulugbek": "Мирзо-Улугбек",
+    "shayxontohur": "Шайхантахур",
+    "yakkasaroy": "Яккасарай",
+    "olmazor": "Алмазар"
+  },
+  "home": {
+    "heroTitle": "Найдите надёжного мастера за минуты",
+    "heroSubtitle": "Сантехники, электрики, IT-мастера и клининг рядом с вами",
+    "nearbyPros": "Доступные специалисты",
+    "resultsCount": "Найдено мастеров: {{count}}",
+    "emptyTitle": "Мастера не найдены",
+    "emptySubtitle": "Попробуйте изменить запрос или выбрать другой район.",
+    "bookNow": "Заказать",
+    "quickStats": "Активных мастеров: {{count}} • Быстрый отклик"
+  },
+  "providerDetail": {
+    "about": "О специалисте",
+    "skills": "Услуги и навыки",
+    "reviewsTitle": "Отзывы клиентов",
+    "noReviews": "Пока нет отзывов",
+    "startingPrice": "Начальная цена",
+    "responseTime": "Время ответа",
+    "minutes": "мин",
+    "completedJobs": "Выполнено заказов",
+    "requestService": "Оформить заказ",
+    "notFound": "Специалист не найден"
+  },
+  "booking": {
+    "modalTitle": "Новая заявка",
+    "providerLabel": "Выбранный мастер",
+    "issueTitle": "Название услуги или проблемы",
+    "issueTitlePlaceholder": "Например: Протекает кран на кухне",
+    "description": "Подробное описание",
+    "descriptionPlaceholder": "Опишите задачу в двух словах...",
+    "address": "Адрес",
+    "addressPlaceholder": "Улица, дом, квартира",
+    "phonePlaceholder": "+998 90 123 45 67",
+    "preferredDate": "Удобное время",
+    "preferredDatePlaceholder": "Сегодня после 18:00",
+    "submitSuccess": "Заявка успешно отправлена!",
+    "submitError": "Пожалуйста, заполните все обязательные поля."
+  },
+  "requests": {
+    "title": "Заказы",
+    "myBookings": "Мои заявки",
+    "incomingJobs": "Входящие заказы",
+    "emptyClient": "У вас пока нет заявок. Выберите мастера во вкладке «Услуги».",
+    "emptyProvider": "Новых входящих заказов пока нет.",
+    "status": {
+      "pending": "Ожидает",
+      "accepted": "Принят",
+      "in_progress": "В работе",
+      "completed": "Завершён",
+      "cancelled": "Отменён"
+    },
+    "actions": {
+      "accept": "Принять",
+      "start": "Начать",
+      "complete": "Завершить",
+      "cancel": "Отменить",
+      "leaveReview": "Оставить отзыв"
+    },
+    "reviewModalTitle": "Оцените работу мастера",
+    "reviewCommentPlaceholder": "Поделитесь впечатлением о работе..."
+  },
+  "providerHub": {
+    "title": "Регистрация мастера",
+    "subtitle": "Разместите свои услуги и получайте заказы от клиентов рядом",
+    "fullName": "Имя и фамилия",
+    "fullNamePlaceholder": "Например: Сардор Каримов",
+    "category": "Категория",
+    "hourlyRate": "Ставка в час (сум)",
+    "bio": "Опыт и описание услуг",
+    "bioPlaceholder": "Расскажите о своём опыте и выполняемых работах...",
+    "skillsInput": "Навыки (через запятую)",
+    "skillsPlaceholder": "Замена труб, Установка смесителя, Отопление",
+    "availableToggle": "Готов принимать новые заказы",
+    "createProfile": "Сохранить анкету мастера",
+    "savedNotice": "Анкета мастера сохранена и добавлена в каталог!"
+  },
+  "profile": {
+    "title": "Профиль и настройки",
+    "language": "Язык приложения",
+    "account": "Аккаунт",
+    "signedInAs": "Вы вошли как",
+    "guestUser": "Гостевой режим",
+    "email": "Эл. почта",
+    "password": "Пароль",
+    "fullName": "Полное имя",
+    "signIn": "Войти",
+    "signUp": "Создать аккаунт",
+    "signOut": "Выйти",
+    "authNotice": "При подключении Supabase вход работает с реальной базой. В демо-режиме все функции доступны сразу.",
+    "platformStatus": "Статус системы"
+  }
+}
+

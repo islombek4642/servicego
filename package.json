@@ -1,8 +1,10 @@
 {
-  "name": "tmp_app",
+  "name": "service-go",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -10,7 +12,6 @@
     "expo-router": "~58.1.1",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
-    "expo-symbols": "~58.0.5",
     "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -29,7 +30,9 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:web": "expo export --platform web",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }

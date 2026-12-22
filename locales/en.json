@@ -1,0 +1,144 @@
+{
+  "app": {
+    "name": "Service Go",
+    "tagline": "Local pros and home services in one place"
+  },
+  "tabs": {
+    "explore": "Services",
+    "requests": "Orders",
+    "provider": "Become a Pro",
+    "profile": "Profile"
+  },
+  "common": {
+    "searchPlaceholder": "Search a pro or service...",
+    "all": "All",
+    "allDistricts": "All districts",
+    "verified": "Verified",
+    "available": "Available",
+    "busy": "Busy",
+    "from": "from",
+    "perHour": "/ hr",
+    "currency": "UZS",
+    "reviews": "reviews",
+    "rating": "Rating",
+    "district": "District",
+    "phone": "Phone number",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "loading": "Loading...",
+    "demoMode": "Demo mode (local data)",
+    "supabaseConnected": "Supabase connected",
+    "close": "Close"
+  },
+  "categories": {
+    "all": "All",
+    "plumbing": "Plumbing",
+    "electrical": "Electrical",
+    "computer": "Computer & IT",
+    "cleaning": "Home Cleaning",
+    "appliance": "Appliance Repair",
+    "handyman": "Handyman"
+  },
+  "districts": {
+    "all": "All districts",
+    "chilonzor": "Chilonzor",
+    "yunusobod": "Yunusobod",
+    "mirzo_ulugbek": "Mirzo Ulugbek",
+    "shayxontohur": "Shayxontohur",
+    "yakkasaroy": "Yakkasaroy",
+    "olmazor": "Olmazor"
+  },
+  "home": {
+    "heroTitle": "Find a trusted local pro in minutes",
+    "heroSubtitle": "Plumbers, electricians, IT technicians, and home cleaning nearby",
+    "nearbyPros": "Available specialists",
+    "resultsCount": "{{count}} pros found",
+    "emptyTitle": "No specialists found",
+    "emptySubtitle": "Try a different search term or district filter.",
+    "bookNow": "Book now",
+    "quickStats": "{{count}} active pros • Fast response"
+  },
+  "providerDetail": {
+    "about": "About the specialist",
+    "skills": "Services & skills",
+    "reviewsTitle": "Client reviews",
+    "noReviews": "No reviews yet",
+    "startingPrice": "Starting rate",
+    "responseTime": "Response time",
+    "minutes": "min",
+    "completedJobs": "Completed jobs",
+    "requestService": "Request service",
+    "notFound": "Specialist not found"
+  },
+  "booking": {
+    "modalTitle": "Request a service",
+    "providerLabel": "Selected specialist",
+    "issueTitle": "Service or issue title",
+    "issueTitlePlaceholder": "e.g. Kitchen faucet is leaking",
+    "description": "Details",
+    "descriptionPlaceholder": "Briefly describe what needs to be done...",
+    "address": "Address",
+    "addressPlaceholder": "Street, building, apartment",
+    "phonePlaceholder": "+998 90 123 45 67",
+    "preferredDate": "Preferred time",
+    "preferredDatePlaceholder": "Today after 18:00",
+    "submitSuccess": "Your request has been sent!",
+    "submitError": "Please fill in all required fields."
+  },
+  "requests": {
+    "title": "Orders",
+    "myBookings": "My Bookings",
+    "incomingJobs": "Incoming Jobs",
+    "emptyClient": "No orders yet. Pick a specialist from the Services tab.",
+    "emptyProvider": "No incoming jobs yet.",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "accept": "Accept",
+      "start": "Start job",
+      "complete": "Complete",
+      "cancel": "Cancel",
+      "leaveReview": "Leave review"
+    },
+    "reviewModalTitle": "Rate the specialist",
+    "reviewCommentPlaceholder": "Share how the service went..."
+  },
+  "providerHub": {
+    "title": "Join as a Service Pro",
+    "subtitle": "Publish your services and receive local booking requests",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "e.g. Sardor Karimov",
+    "category": "Category",
+    "hourlyRate": "Hourly rate (UZS)",
+    "bio": "Experience & services",
+    "bioPlaceholder": "Describe your experience and the jobs you handle...",
+    "skillsInput": "Skills (comma separated)",
+    "skillsPlaceholder": "Pipe repair, Faucet installation, Heating",
+    "availableToggle": "Available for new bookings right now",
+    "createProfile": "Save pro profile",
+    "savedNotice": "Your pro profile is saved and live in the directory!"
+  },
+  "profile": {
+    "title": "Profile & Settings",
+    "language": "App Language",
+    "account": "Account",
+    "signedInAs": "Signed in as",
+    "guestUser": "Guest user",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "authNotice": "When Supabase env vars are configured, authentication uses your live project. Demo mode keeps all flows unlocked locally.",
+    "platformStatus": "Platform status"
+  }
+}
+

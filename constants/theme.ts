@@ -1,0 +1,20 @@
+export const THEME = {
+  bg: '#F8FAFC',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F1F5F9',
+  text: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#64748B',
+  border: '#E2E8F0',
+  primary: '#2563EB',
+  primarySoft: '#EFF6FF',
+  primaryText: '#FFFFFF',
+  success: '#059669',
+  successSoft: '#ECFDF5',
+  warning: '#D97706',
+  warningSoft: '#FFFBEB',
+  danger: '#DC2626',
+  dangerSoft: '#FEF2F2',
+  shadowColor: '#0F172A',
+};
+
