@@ -78,7 +78,7 @@ function FloatingTabBar({ state, descriptors }: FloatingTabBarProps) {
           Platform.OS === 'web'
             ? { boxShadow: colors.pillShadow }
             : {
-                shadowColor: '#000',
+                shadowColor: colors.ink,
                 shadowOpacity: 0.16,
                 shadowRadius: 16,
                 shadowOffset: { width: 0, height: 6 },

@@ -401,7 +401,13 @@ export default function RequestsScreen() {
             </Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
-                <Pressable key={star} onPress={() => setRating(star)}>
+                <Pressable
+                  key={star}
+                  onPress={() => setRating(star)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${star} ★`}
+                  hitSlop={8}
+                >
                   <Ionicons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={28}
@@ -479,7 +485,12 @@ export default function RequestsScreen() {
                   {chatTarget?.title} · {chatTarget?.providerName}
                 </Text>
               </View>
-              <Pressable onPress={() => setChatTarget(null)}>
+              <Pressable
+                onPress={() => setChatTarget(null)}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.cancel')}
+                hitSlop={10}
+              >
                 <Ionicons name="close" size={20} color={colors.muted} />
               </Pressable>
             </View>
@@ -569,6 +580,9 @@ export default function RequestsScreen() {
               <Pressable
                 onPress={handleSendChatPhoto}
                 disabled={sendingChat}
+                accessibilityRole="button"
+                accessibilityLabel={t('v1.addIssuePhoto')}
+                hitSlop={6}
                 style={[styles.ghostBtn, { backgroundColor: colors.well, paddingHorizontal: 12 }]}
               >
                 <Ionicons name="image-outline" size={18} color={colors.ink} />

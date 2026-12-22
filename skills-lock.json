@@ -168,6 +168,13 @@
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
+    "impeccable": {
+      "commit": "e5dff61ece40654c2c8e7eb0b8149eab3c3b25f7",
+      "computedHash": "f34f224228e2b70c9d32ea14a2ccf90363811e55936fe1f43e7b6d81b966023e",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
     "influencer-marketing": {
       "commit": "52e78c716af775e50b80f72025413872aa0b09b5",
       "computedHash": "6af66c88c80c4ccc4683ecbdfea454b0063259f02d610303fef43f75ffdf918a",

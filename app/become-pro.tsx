@@ -198,6 +198,9 @@ export default function BecomeProScreen() {
         <ResponsiveContainer narrow style={styles.inner}>
           <Pressable
             onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.back')}
+            hitSlop={8}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 }}
           >
             <Ionicons name="arrow-back" size={20} color={colors.ink} />
@@ -432,6 +435,9 @@ export default function BecomeProScreen() {
                       onPress={() =>
                         setPortfolioUrls((prev) => prev.filter((_, i) => i !== idx))
                       }
+                      accessibilityRole="button"
+                      accessibilityLabel={t('v1.removePhoto')}
+                      hitSlop={10}
                       style={{
                         position: 'absolute',
                         top: -6,

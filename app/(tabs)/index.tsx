@@ -440,6 +440,9 @@ export default function ExploreScreen() {
                     setAvailableOnly(false);
                     setQuery('');
                   }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.resetFilters')}
+                  hitSlop={10}
                   style={[styles.resetPill, { backgroundColor: colors.well }]}
                 >
                   <Ionicons name="close" size={14} color={colors.ink} />
@@ -579,7 +582,12 @@ export default function ExploreScreen() {
               <Text style={[styles.pickerTitle, { color: colors.ink }]}>
                 {pickerKind === 'region' ? t('common.region') : t('common.district')}
               </Text>
-              <Pressable onPress={() => setPickerKind(null)}>
+              <Pressable
+                onPress={() => setPickerKind(null)}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.cancel')}
+                hitSlop={10}
+              >
                 <Ionicons name="close" size={20} color={colors.muted} />
               </Pressable>
             </View>

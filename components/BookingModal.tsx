@@ -123,7 +123,13 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
               {t('booking.providerLabel')}: {provider.fullName}
             </Text>
           </View>
-          <Pressable onPress={onClose} style={[styles.closeBtn, { backgroundColor: colors.well }]}>
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.cancel')}
+            hitSlop={8}
+            style={[styles.closeBtn, { backgroundColor: colors.well }]}
+          >
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>

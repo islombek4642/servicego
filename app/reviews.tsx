@@ -60,7 +60,13 @@ export default function AllReviewsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          <Pressable onPress={() => router.back()} style={styles.navBack}>
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.back')}
+            hitSlop={8}
+            style={styles.navBack}
+          >
             <Ionicons name="arrow-back" size={20} color={colors.ink} />
             <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
           </Pressable>

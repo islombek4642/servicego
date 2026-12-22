@@ -229,8 +229,11 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
             }
           }
           @media (prefers-reduced-motion: reduce) {
-            html, body, [role="button"], [role="tab"] {
-              transition-duration: 0.01ms !important;
+            html, body {
+              transition: background-color 150ms ease, color 150ms ease;
+            }
+            [role="button"], [role="tab"] {
+              transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
             }
             [role="button"]:active {
               transform: none;
