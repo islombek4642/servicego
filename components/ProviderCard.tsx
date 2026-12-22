@@ -31,64 +31,66 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
       : provider.bio[lang] ?? provider.bio.uz;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-    >
-      <View style={styles.topRow}>
-        <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
-
-        <View style={styles.mainInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
-              {provider.fullName}
-            </Text>
-            {provider.isVerified && (
-              <Ionicons name="checkmark-circle" size={16} color={THEME.primary} />
-            )}
+    <View style={styles.card}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [styles.cardBody, pressed && styles.cardPressed]}
+      >
+        <View style={styles.topRow}>
+          <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
+            <Text style={styles.avatarText}>{initials}</Text>
           </View>
 
-          <Text style={styles.metaText}>
-            {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
-          </Text>
+          <View style={styles.mainInfo}>
+            <View style={styles.nameRow}>
+              <Text style={styles.name} numberOfLines={1}>
+                {provider.fullName}
+              </Text>
+              {provider.isVerified && (
+                <Ionicons name="checkmark-circle" size={16} color={THEME.primary} />
+              )}
+            </View>
 
-          <View style={styles.ratingRow}>
-            <Ionicons name="star" size={14} color={THEME.warning} />
-            <Text style={styles.ratingValue}>{provider.ratingAvg.toFixed(1)}</Text>
-            <Text style={styles.reviewsCount}>
-              ({provider.reviewsCount} {t('common.reviews')})
+            <Text style={styles.metaText}>
+              {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
             </Text>
-          </View>
-        </View>
 
-        <View
-          style={[
-            styles.statusBadge,
-            provider.isAvailable ? styles.statusAvailable : styles.statusBusy,
-          ]}
-        >
+            <View style={styles.ratingRow}>
+              <Ionicons name="star" size={14} color={THEME.warning} />
+              <Text style={styles.ratingValue}>{provider.ratingAvg.toFixed(1)}</Text>
+              <Text style={styles.reviewsCount}>
+                ({provider.reviewsCount} {t('common.reviews')})
+              </Text>
+            </View>
+          </View>
+
           <View
             style={[
-              styles.statusDot,
-              { backgroundColor: provider.isAvailable ? THEME.success : THEME.textMuted },
-            ]}
-          />
-          <Text
-            style={[
-              styles.statusText,
-              { color: provider.isAvailable ? THEME.success : THEME.textMuted },
+              styles.statusBadge,
+              provider.isAvailable ? styles.statusAvailable : styles.statusBusy,
             ]}
           >
-            {provider.isAvailable ? t('common.available') : t('common.busy')}
-          </Text>
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: provider.isAvailable ? THEME.success : THEME.textMuted },
+              ]}
+            />
+            <Text
+              style={[
+                styles.statusText,
+                { color: provider.isAvailable ? THEME.success : THEME.textMuted },
+              ]}
+            >
+              {provider.isAvailable ? t('common.available') : t('common.busy')}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <Text style={styles.bio} numberOfLines={2}>
-        {bioText}
-      </Text>
+        <Text style={styles.bio} numberOfLines={2}>
+          {bioText}
+        </Text>
+      </Pressable>
 
       <View style={styles.footerRow}>
         <View>
@@ -100,16 +102,13 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
         </View>
 
         <Pressable
-          onPress={(e) => {
-            e.stopPropagation();
-            onBook();
-          }}
+          onPress={onBook}
           style={({ pressed }) => [styles.bookBtn, pressed && styles.bookBtnPressed]}
         >
           <Text style={styles.bookBtnText}>{t('home.bookNow')}</Text>
         </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -128,8 +127,10 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   cardPressed: {
-    opacity: 0.96,
-    borderColor: '#CBD5E1',
+    opacity: 0.9,
+  },
+  cardBody: {
+    gap: 12,
   },
   topRow: {
     flexDirection: 'row',
