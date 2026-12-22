@@ -12,7 +12,9 @@
   "common": {
     "searchPlaceholder": "Search a pro or service...",
     "all": "All",
+    "allRegions": "All regions",
     "allDistricts": "All districts",
+    "region": "Region / City",
     "verified": "Verified",
     "available": "Available",
     "busy": "Busy",

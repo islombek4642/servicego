@@ -8,13 +8,8 @@ export type ServiceCategory =
   | 'appliance'
   | 'handyman';
 
-export type DistrictKey =
-  | 'chilonzor'
-  | 'yunusobod'
-  | 'mirzo_ulugbek'
-  | 'shayxontohur'
-  | 'yakkasaroy'
-  | 'olmazor';
+export type RegionKey = string;
+export type DistrictKey = string;
 
 export type RequestStatus =
   | 'pending'

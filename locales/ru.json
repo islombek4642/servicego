@@ -12,7 +12,9 @@
   "common": {
     "searchPlaceholder": "Поиск мастера или услуги...",
     "all": "Все",
+    "allRegions": "Все регионы",
     "allDistricts": "Все районы",
+    "region": "Регион / Город",
     "verified": "Проверен",
     "available": "Свободен",
     "busy": "Занят",

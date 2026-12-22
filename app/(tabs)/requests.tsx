@@ -15,6 +15,7 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { getDistrictLabel } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
 import type { RequestStatus, ServiceRequest } from '@/lib/types';
 
@@ -27,7 +28,7 @@ const STATUS_COLORS: Record<RequestStatus, { bg: string; fg: string }> = {
 };
 
 export default function RequestsScreen() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { requests, myProviderId, session, updateRequestStatus, addReview } = useAppData();
 
@@ -130,7 +131,7 @@ export default function RequestsScreen() {
 
                     <View style={styles.infoGrid}>
                       <Text style={styles.infoLine}>
-                        {t(`districts.${req.district}`)}, {req.address}
+                        {getDistrictLabel(req.district, lang)}, {req.address}
                       </Text>
                       <Text style={styles.infoLine}>
                         {req.clientPhone} · {req.preferredDate}

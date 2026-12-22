@@ -1,0 +1,263 @@
+[
+  {
+    "id": "toshkent_shahar",
+    "name": { "uz": "Toshkent shahri", "ru": "г. Ташкент", "en": "Tashkent City" },
+    "districts": [
+      { "id": "bektemir", "name": { "uz": "Bektemir", "ru": "Бектемирский", "en": "Bektemir" } },
+      { "id": "chilonzor", "name": { "uz": "Chilonzor", "ru": "Чиланзарский", "en": "Chilonzor" } },
+      { "id": "mirobod", "name": { "uz": "Mirobod", "ru": "Мирабадский", "en": "Mirobod" } },
+      { "id": "mirzo_ulugbek", "name": { "uz": "Mirzo Ulug‘bek", "ru": "Мирзо-Улугбекский", "en": "Mirzo Ulugbek" } },
+      { "id": "olmazor", "name": { "uz": "Olmazor", "ru": "Алмазарский", "en": "Olmazor" } },
+      { "id": "sergeli", "name": { "uz": "Sergeli", "ru": "Сергелийский", "en": "Sergeli" } },
+      { "id": "shayxontohur", "name": { "uz": "Shayxontohur", "ru": "Шайхантахурский", "en": "Shayxontohur" } },
+      { "id": "uchtepa", "name": { "uz": "Uchtepa", "ru": "Учтепинский", "en": "Uchtepa" } },
+      { "id": "yakkasaroy", "name": { "uz": "Yakkasaroy", "ru": "Яккасарайский", "en": "Yakkasaroy" } },
+      { "id": "yangihayot", "name": { "uz": "Yangihayot", "ru": "Янгихаётский", "en": "Yangihayot" } },
+      { "id": "yashnobod", "name": { "uz": "Yashnobod", "ru": "Яшнабадский", "en": "Yashnobod" } },
+      { "id": "yunusobod", "name": { "uz": "Yunusobod", "ru": "Юнусабадский", "en": "Yunusobod" } }
+    ]
+  },
+  {
+    "id": "toshkent_viloyat",
+    "name": { "uz": "Toshkent viloyati", "ru": "Ташкентская область", "en": "Tashkent Region" },
+    "districts": [
+      { "id": "bekobod", "name": { "uz": "Bekobod", "ru": "Бекабадский", "en": "Bekobod" } },
+      { "id": "boka", "name": { "uz": "Bo‘ka", "ru": "Букинский", "en": "Boka" } },
+      { "id": "bostonliq", "name": { "uz": "Bo‘stonliq", "ru": "Бостанлыкский", "en": "Bostanliq" } },
+      { "id": "chinoz", "name": { "uz": "Chinoz", "ru": "Чиназский", "en": "Chinaz" } },
+      { "id": "ohangaron", "name": { "uz": "Ohangaron", "ru": "Ахангаранский", "en": "Ohangaron" } },
+      { "id": "oqqorgon", "name": { "uz": "Oqqo‘rg‘on", "ru": "Аккурганский", "en": "Oqqorgon" } },
+      { "id": "orta_chirchiq", "name": { "uz": "O‘rta Chirchiq", "ru": "Уртачирчикский", "en": "Orta Chirchiq" } },
+      { "id": "parkent", "name": { "uz": "Parkent", "ru": "Паркентский", "en": "Parkent" } },
+      { "id": "piskent", "name": { "uz": "Piskent", "ru": "Пскентский", "en": "Piskent" } },
+      { "id": "qibray", "name": { "uz": "Qibray", "ru": "Кибрайский", "en": "Qibray" } },
+      { "id": "quyi_chirchiq", "name": { "uz": "Quyi Chirchiq", "ru": "Куйичирчикский", "en": "Quyi Chirchiq" } },
+      { "id": "toshkent_tuman", "name": { "uz": "Toshkent", "ru": "Ташкентский", "en": "Tashkent District" } },
+      { "id": "yangiyol", "name": { "uz": "Yangiyo‘l", "ru": "Янгиюльский", "en": "Yangiyul" } },
+      { "id": "yuqori_chirchiq", "name": { "uz": "Yuqori Chirchiq", "ru": "Юкоричирчикский", "en": "Yuqori Chirchiq" } },
+      { "id": "zangiota", "name": { "uz": "Zangiota", "ru": "Зангиатинский", "en": "Zangiota" } }
+    ]
+  },
+  {
+    "id": "andijon",
+    "name": { "uz": "Andijon viloyati", "ru": "Андижанская область", "en": "Andijan Region" },
+    "districts": [
+      { "id": "andijon_tuman", "name": { "uz": "Andijon", "ru": "Андижанский", "en": "Andijan" } },
+      { "id": "asaka", "name": { "uz": "Asaka", "ru": "Асакинский", "en": "Asaka" } },
+      { "id": "baliqchi", "name": { "uz": "Baliqchi", "ru": "Балыкчинский", "en": "Baliqchi" } },
+      { "id": "boston", "name": { "uz": "Bo‘ston", "ru": "Бозский (Бустан)", "en": "Boston" } },
+      { "id": "buloqboshi", "name": { "uz": "Buloqboshi", "ru": "Булакбашинский", "en": "Buloqboshi" } },
+      { "id": "izboskan", "name": { "uz": "Izboskan", "ru": "Избасканский", "en": "Izboskan" } },
+      { "id": "jalaquduq", "name": { "uz": "Jalaquduq", "ru": "Джалакудукский", "en": "Jalaquduq" } },
+      { "id": "marhamat", "name": { "uz": "Marhamat", "ru": "Мархаматский", "en": "Marhamat" } },
+      { "id": "oltinkol", "name": { "uz": "Oltinko‘l", "ru": "Алтынкульский", "en": "Oltinkol" } },
+      { "id": "paxtaobod", "name": { "uz": "Paxtaobod", "ru": "Пахтаабадский", "en": "Paxtaobod" } },
+      { "id": "qorgontepa", "name": { "uz": "Qo‘rg‘ontepa", "ru": "Кургантепинский", "en": "Qorgontepa" } },
+      { "id": "shahrixon", "name": { "uz": "Shahrixon", "ru": "Шахриханский", "en": "Shahrixon" } },
+      { "id": "ulugnor", "name": { "uz": "Ulug‘nor", "ru": "Улугнорский", "en": "Ulugnor" } },
+      { "id": "xojaobod", "name": { "uz": "Xo‘jaobod", "ru": "Ходжаабадский", "en": "Khojaobod" } }
+    ]
+  },
+  {
+    "id": "buxoro",
+    "name": { "uz": "Buxoro viloyati", "ru": "Бухарская область", "en": "Bukhara Region" },
+    "districts": [
+      { "id": "buxoro_tuman", "name": { "uz": "Buxoro", "ru": "Бухарский", "en": "Bukhara" } },
+      { "id": "gijduvon", "name": { "uz": "G‘ijduvon", "ru": "Гиждуванский", "en": "Gijduvon" } },
+      { "id": "jondor", "name": { "uz": "Jondor", "ru": "Жондорский", "en": "Jondor" } },
+      { "id": "kogon", "name": { "uz": "Kogon", "ru": "Каганский", "en": "Kogon" } },
+      { "id": "olot", "name": { "uz": "Olot", "ru": "Алатский", "en": "Olot" } },
+      { "id": "peshku", "name": { "uz": "Peshku", "ru": "Пешкунский", "en": "Peshku" } },
+      { "id": "qorakol", "name": { "uz": "Qorako‘l", "ru": "Каракульский", "en": "Qorakol" } },
+      { "id": "qorovulbozor", "name": { "uz": "Qorovulbozor", "ru": "Караулбазарский", "en": "Qorovulbozor" } },
+      { "id": "romitan", "name": { "uz": "Romitan", "ru": "Ромитанский", "en": "Romitan" } },
+      { "id": "shofirkon", "name": { "uz": "Shofirkon", "ru": "Шафирканский", "en": "Shofirkon" } },
+      { "id": "vobkent", "name": { "uz": "Vobkent", "ru": "Вабкентский", "en": "Vobkent" } }
+    ]
+  },
+  {
+    "id": "fargona",
+    "name": { "uz": "Farg‘ona viloyati", "ru": "Ферганская область", "en": "Fergana Region" },
+    "districts": [
+      { "id": "bagdod", "name": { "uz": "Bag‘dod", "ru": "Багдадский", "en": "Bagdod" } },
+      { "id": "beshariq", "name": { "uz": "Beshariq", "ru": "Бешарыкский", "en": "Beshariq" } },
+      { "id": "buvayda", "name": { "uz": "Buvayda", "ru": "Бувайдинский", "en": "Buvayda" } },
+      { "id": "dangara", "name": { "uz": "Dang‘ara", "ru": "Дангаринский", "en": "Dangara" } },
+      { "id": "fargona_tuman", "name": { "uz": "Farg‘ona", "ru": "Ферганский", "en": "Fergana" } },
+      { "id": "furqat", "name": { "uz": "Furqat", "ru": "Фуркатский", "en": "Furqat" } },
+      { "id": "oltiariq", "name": { "uz": "Oltiariq", "ru": "Алтыарыкский", "en": "Oltiariq" } },
+      { "id": "ozbekiston", "name": { "uz": "O‘zbekiston", "ru": "Узбекистанский", "en": "Uzbekistan" } },
+      { "id": "qoshtepa", "name": { "uz": "Qo‘shtepa", "ru": "Куштепинский", "en": "Qoshtepa" } },
+      { "id": "quva", "name": { "uz": "Quva", "ru": "Кувинский", "en": "Quva" } },
+      { "id": "rishton", "name": { "uz": "Rishton", "ru": "Риштанский", "en": "Rishton" } },
+      { "id": "sox", "name": { "uz": "So‘x", "ru": "Сохский", "en": "Sokh" } },
+      { "id": "toshloq", "name": { "uz": "Toshloq", "ru": "Ташлакский", "en": "Toshloq" } },
+      { "id": "uchkoprik", "name": { "uz": "Uchko‘prik", "ru": "Учкуприкский", "en": "Uchkoprik" } },
+      { "id": "yozyovon", "name": { "uz": "Yozyovon", "ru": "Язъяванский", "en": "Yozyovon" } }
+    ]
+  },
+  {
+    "id": "jizzax",
+    "name": { "uz": "Jizzax viloyati", "ru": "Джизакская область", "en": "Jizzakh Region" },
+    "districts": [
+      { "id": "arnasoy", "name": { "uz": "Arnasoy", "ru": "Арнасайский", "en": "Arnasoy" } },
+      { "id": "baxmal", "name": { "uz": "Baxmal", "ru": "Бахмальский", "en": "Baxmal" } },
+      { "id": "dostlik", "name": { "uz": "Do‘stlik", "ru": "Дустликский", "en": "Dostlik" } },
+      { "id": "forish", "name": { "uz": "Forish", "ru": "Фаришский", "en": "Forish" } },
+      { "id": "gallaorol", "name": { "uz": "G‘allaorol", "ru": "Галляаральский", "en": "Gallaorol" } },
+      { "id": "mirzachol", "name": { "uz": "Mirzacho‘l", "ru": "Мирзачульский", "en": "Mirzachol" } },
+      { "id": "paxtakor", "name": { "uz": "Paxtakor", "ru": "Пахтакорский", "en": "Paxtakor" } },
+      { "id": "sharof_rashidov", "name": { "uz": "Sharof Rashidov", "ru": "Шараф-Рашидовский", "en": "Sharof Rashidov" } },
+      { "id": "yangiobod", "name": { "uz": "Yangiobod", "ru": "Янгиабадский", "en": "Yangiobod" } },
+      { "id": "zafarobod", "name": { "uz": "Zafarobod", "ru": "Зафарабадский", "en": "Zafarobod" } },
+      { "id": "zarbdor", "name": { "uz": "Zarbdor", "ru": "Зарбдарский", "en": "Zarbdor" } },
+      { "id": "zomin", "name": { "uz": "Zomin", "ru": "Зааминский", "en": "Zomin" } }
+    ]
+  },
+  {
+    "id": "xorazm",
+    "name": { "uz": "Xorazm viloyati", "ru": "Хорезмская область", "en": "Khorezm Region" },
+    "districts": [
+      { "id": "bogot", "name": { "uz": "Bog‘ot", "ru": "Багатский", "en": "Bogot" } },
+      { "id": "gurlan", "name": { "uz": "Gurlan", "ru": "Гурленский", "en": "Gurlan" } },
+      { "id": "hazorasp", "name": { "uz": "Hazorasp", "ru": "Хазараспский", "en": "Hazorasp" } },
+      { "id": "qoshkopir", "name": { "uz": "Qo‘shko‘pir", "ru": "Кошкупырский", "en": "Qoshkopir" } },
+      { "id": "shovot", "name": { "uz": "Shovot", "ru": "Шаватский", "en": "Shovot" } },
+      { "id": "tuproqqala", "name": { "uz": "Tuproqqal’a", "ru": "Тупраккалинский", "en": "Tuproqqala" } },
+      { "id": "urganch_tuman", "name": { "uz": "Urganch", "ru": "Ургенчский", "en": "Urgench" } },
+      { "id": "xiva", "name": { "uz": "Xiva", "ru": "Хивинский", "en": "Khiva" } },
+      { "id": "xonqa", "name": { "uz": "Xonqa", "ru": "Ханкинский", "en": "Xonqa" } },
+      { "id": "yangiariq", "name": { "uz": "Yangiariq", "ru": "Янгиарыкский", "en": "Yangiariq" } },
+      { "id": "yangibozor", "name": { "uz": "Yangibozor", "ru": "Янгибазарский", "en": "Yangibozor" } }
+    ]
+  },
+  {
+    "id": "namangan",
+    "name": { "uz": "Namangan viloyati", "ru": "Наманганская область", "en": "Namangan Region" },
+    "districts": [
+      { "id": "chortoq", "name": { "uz": "Chortoq", "ru": "Чартакский", "en": "Chortoq" } },
+      { "id": "chust", "name": { "uz": "Chust", "ru": "Чустский", "en": "Chust" } },
+      { "id": "davlatobod", "name": { "uz": "Davlatobod", "ru": "Давлатабадский", "en": "Davlatobod" } },
+      { "id": "kosonsoy", "name": { "uz": "Kosonsoy", "ru": "Касансайский", "en": "Kosonsoy" } },
+      { "id": "mingbuloq", "name": { "uz": "Mingbuloq", "ru": "Мингбулакский", "en": "Mingbuloq" } },
+      { "id": "namangan_tuman", "name": { "uz": "Namangan", "ru": "Наманганский", "en": "Namangan" } },
+      { "id": "norin", "name": { "uz": "Norin", "ru": "Нарынский", "en": "Norin" } },
+      { "id": "pop", "name": { "uz": "Pop", "ru": "Папский", "en": "Pop" } },
+      { "id": "toraqorgon", "name": { "uz": "To‘raqo‘rg‘on", "ru": "Туракурганский", "en": "Toraqorgon" } },
+      { "id": "uchqorgon", "name": { "uz": "Uchqo‘rg‘on", "ru": "Учкурганский", "en": "Uchqorgon" } },
+      { "id": "uychi", "name": { "uz": "Uychi", "ru": "Уйчинский", "en": "Uychi" } },
+      { "id": "yangi_namangan", "name": { "uz": "Yangi Namangan", "ru": "Янги-Наманганский", "en": "Yangi Namangan" } },
+      { "id": "yangiqorgon", "name": { "uz": "Yangiqo‘rg‘on", "ru": "Янгикурганский", "en": "Yangiqorgon" } }
+    ]
+  },
+  {
+    "id": "navoiy",
+    "name": { "uz": "Navoiy viloyati", "ru": "Навоийская область", "en": "Navoiy Region" },
+    "districts": [
+      { "id": "karmana", "name": { "uz": "Karmana", "ru": "Карманинский", "en": "Karmana" } },
+      { "id": "konimex", "name": { "uz": "Konimex", "ru": "Канимехский", "en": "Konimex" } },
+      { "id": "navbahor", "name": { "uz": "Navbahor", "ru": "Навбахорский", "en": "Navbahor" } },
+      { "id": "nurota", "name": { "uz": "Nurota", "ru": "Нуратинский", "en": "Nurota" } },
+      { "id": "qiziltepa", "name": { "uz": "Qiziltepa", "ru": "Кызылтепинский", "en": "Qiziltepa" } },
+      { "id": "tomdi", "name": { "uz": "Tomdi", "ru": "Тамдынский", "en": "Tomdi" } },
+      { "id": "uchquduq", "name": { "uz": "Uchquduq", "ru": "Учкудукский", "en": "Uchquduq" } },
+      { "id": "xatirchi", "name": { "uz": "Xatirchi", "ru": "Хатырчинский", "en": "Xatirchi" } }
+    ]
+  },
+  {
+    "id": "qashqadaryo",
+    "name": { "uz": "Qashqadaryo viloyati", "ru": "Кашкадарьинская область", "en": "Qashqadaryo Region" },
+    "districts": [
+      { "id": "chiroqchi", "name": { "uz": "Chiroqchi", "ru": "Чиракчинский", "en": "Chiroqchi" } },
+      { "id": "dehqonobod", "name": { "uz": "Dehqonobod", "ru": "Дехканабадский", "en": "Dehqonobod" } },
+      { "id": "guzor", "name": { "uz": "G‘uzor", "ru": "Гузарский", "en": "Guzor" } },
+      { "id": "kasbi", "name": { "uz": "Kasbi", "ru": "Касбийский", "en": "Kasbi" } },
+      { "id": "kitob", "name": { "uz": "Kitob", "ru": "Китабский", "en": "Kitob" } },
+      { "id": "kokdala", "name": { "uz": "Ko‘kdala", "ru": "Кукдалинский", "en": "Kokdala" } },
+      { "id": "koson", "name": { "uz": "Koson", "ru": "Касанский", "en": "Koson" } },
+      { "id": "mirishkor", "name": { "uz": "Mirishkor", "ru": "Миришкорский", "en": "Mirishkor" } },
+      { "id": "muborak", "name": { "uz": "Muborak", "ru": "Мубарекский", "en": "Muborak" } },
+      { "id": "nishon", "name": { "uz": "Nishon", "ru": "Нишанский", "en": "Nishon" } },
+      { "id": "qamashi", "name": { "uz": "Qamashi", "ru": "Камашинский", "en": "Qamashi" } },
+      { "id": "qarshi_tuman", "name": { "uz": "Qarshi", "ru": "Каршинский", "en": "Qarshi" } },
+      { "id": "shahrisabz", "name": { "uz": "Shahrisabz", "ru": "Шахрисабзский", "en": "Shahrisabz" } },
+      { "id": "yakkabog", "name": { "uz": "Yakkabog‘", "ru": "Яккабагский", "en": "Yakkabog" } }
+    ]
+  },
+  {
+    "id": "samarqand",
+    "name": { "uz": "Samarqand viloyati", "ru": "Самаркандская область", "en": "Samarqand Region" },
+    "districts": [
+      { "id": "bulungur", "name": { "uz": "Bulung‘ur", "ru": "Булунгурский", "en": "Bulungur" } },
+      { "id": "ishtixon", "name": { "uz": "Ishtixon", "ru": "Иштыханский", "en": "Ishtixon" } },
+      { "id": "jomboy", "name": { "uz": "Jomboy", "ru": "Джамбайский", "en": "Jomboy" } },
+      { "id": "kattaqorgon", "name": { "uz": "Kattaqo‘rg‘on", "ru": "Каттакурганский", "en": "Kattaqorgon" } },
+      { "id": "narpay", "name": { "uz": "Narpay", "ru": "Нарпайский", "en": "Narpay" } },
+      { "id": "nurobod", "name": { "uz": "Nurobod", "ru": "Нурабадский", "en": "Nurobod" } },
+      { "id": "oqdaryo", "name": { "uz": "Oqdaryo", "ru": "Акдарьинский", "en": "Oqdaryo" } },
+      { "id": "pastdargom", "name": { "uz": "Pastdarg‘om", "ru": "Пастдаргомский", "en": "Pastdargom" } },
+      { "id": "paxtachi", "name": { "uz": "Paxtachi", "ru": "Пахтачийский", "en": "Paxtachi" } },
+      { "id": "payariq", "name": { "uz": "Payariq", "ru": "Пайарыкский", "en": "Payariq" } },
+      { "id": "qoshrabot", "name": { "uz": "Qo‘shrabot", "ru": "Кошрабадский", "en": "Qoshrabot" } },
+      { "id": "samarqand_tuman", "name": { "uz": "Samarqand", "ru": "Самаркандский", "en": "Samarkand" } },
+      { "id": "toyloq", "name": { "uz": "Toyloq", "ru": "Тайлакский", "en": "Toyloq" } },
+      { "id": "urgut", "name": { "uz": "Urgut", "ru": "Ургутский", "en": "Urgut" } }
+    ]
+  },
+  {
+    "id": "sirdaryo",
+    "name": { "uz": "Sirdaryo viloyati", "ru": "Сырдарьинская область", "en": "Sirdaryo Region" },
+    "districts": [
+      { "id": "boyovut", "name": { "uz": "Boyovut", "ru": "Баяутский", "en": "Boyovut" } },
+      { "id": "guliston_tuman", "name": { "uz": "Guliston", "ru": "Гулистанский", "en": "Guliston" } },
+      { "id": "mirzaobod", "name": { "uz": "Mirzaobod", "ru": "Мирзаабадский", "en": "Mirzaobod" } },
+      { "id": "oqoltin", "name": { "uz": "Oqoltin", "ru": "Акалтынский", "en": "Oqoltin" } },
+      { "id": "sardoba", "name": { "uz": "Sardoba", "ru": "Сардобинский", "en": "Sardoba" } },
+      { "id": "sayxunobod", "name": { "uz": "Sayxunobod", "ru": "Сайхунабадский", "en": "Sayxunobod" } },
+      { "id": "sirdaryo_tuman", "name": { "uz": "Sirdaryo", "ru": "Сырдарьинский", "en": "Sirdaryo" } },
+      { "id": "xovos", "name": { "uz": "Xovos", "ru": "Хавастский", "en": "Xovos" } }
+    ]
+  },
+  {
+    "id": "surxondaryo",
+    "name": { "uz": "Surxondaryo viloyati", "ru": "Сурхандарьинская область", "en": "Surxondaryo Region" },
+    "districts": [
+      { "id": "angor", "name": { "uz": "Angor", "ru": "Ангорский", "en": "Angor" } },
+      { "id": "bandixon", "name": { "uz": "Bandixon", "ru": "Бандиханский", "en": "Bandixon" } },
+      { "id": "boysun", "name": { "uz": "Boysun", "ru": "Байсунский", "en": "Boysun" } },
+      { "id": "denov", "name": { "uz": "Denov", "ru": "Денауский", "en": "Denov" } },
+      { "id": "jarqorgon", "name": { "uz": "Jarqo‘rg‘on", "ru": "Джаркурганский", "en": "Jarqorgon" } },
+      { "id": "muzrabot", "name": { "uz": "Muzrabot", "ru": "Музрабадский", "en": "Muzrabot" } },
+      { "id": "oltinsoy", "name": { "uz": "Oltinsoy", "ru": "Алтынсайский", "en": "Oltinsoy" } },
+      { "id": "qiziriq", "name": { "uz": "Qiziriq", "ru": "Кизирикский", "en": "Qiziriq" } },
+      { "id": "qumqorgon", "name": { "uz": "Qumqo‘rg‘on", "ru": "Кумкурганский", "en": "Qumqorgon" } },
+      { "id": "sariosiyo", "name": { "uz": "Sariosiyo", "ru": "Сариасийский", "en": "Sariosiyo" } },
+      { "id": "sherobod", "name": { "uz": "Sherobod", "ru": "Шерабадский", "en": "Sherobod" } },
+      { "id": "shorchi", "name": { "uz": "Sho‘rchi", "ru": "Шурчинский", "en": "Shorchi" } },
+      { "id": "termiz_tuman", "name": { "uz": "Termiz", "ru": "Термезский", "en": "Termez" } },
+      { "id": "uzun", "name": { "uz": "Uzun", "ru": "Узунский", "en": "Uzun" } }
+    ]
+  },
+  {
+    "id": "qoraqalpogiston",
+    "name": { "uz": "Qoraqalpog‘iston Respublikasi", "ru": "Республика Каракалпакстан", "en": "Republic of Karakalpakstan" },
+    "districts": [
+      { "id": "amudaryo", "name": { "uz": "Amudaryo", "ru": "Амударьинский", "en": "Amudaryo" } },
+      { "id": "beruniy", "name": { "uz": "Beruniy", "ru": "Берунийский", "en": "Beruniy" } },
+      { "id": "bozatov", "name": { "uz": "Bo‘zatov", "ru": "Бозатауский", "en": "Bozatov" } },
+      { "id": "chimboy", "name": { "uz": "Chimboy", "ru": "Чимбайский", "en": "Chimboy" } },
+      { "id": "ellikqala", "name": { "uz": "Ellikqal’a", "ru": "Элликкалинский", "en": "Ellikqala" } },
+      { "id": "kegeyli", "name": { "uz": "Kegeyli", "ru": "Кегейлийский", "en": "Kegeyli" } },
+      { "id": "moynoq", "name": { "uz": "Mo‘ynoq", "ru": "Муйнакский", "en": "Moynoq" } },
+      { "id": "nukus_tuman", "name": { "uz": "Nukus", "ru": "Нукусский", "en": "Nukus" } },
+      { "id": "qanlikol", "name": { "uz": "Qanliko‘l", "ru": "Канлыкульский", "en": "Qanlikol" } },
+      { "id": "qongirot", "name": { "uz": "Qo‘ng‘irot", "ru": "Кунградский", "en": "Qongirot" } },
+      { "id": "qoraozak", "name": { "uz": "Qorao‘zak", "ru": "Караузякский", "en": "Qoraozak" } },
+      { "id": "shumanay", "name": { "uz": "Shumanay", "ru": "Шуманайский", "en": "Shumanay" } },
+      { "id": "taxiatosh", "name": { "uz": "Taxiatosh", "ru": "Тахиаташский", "en": "Taxiatosh" } },
+      { "id": "taxtakopir", "name": { "uz": "Taxtako‘pir", "ru": "Тахтакупырский", "en": "Taxtakopir" } },
+      { "id": "tortkol", "name": { "uz": "To‘rtko‘l", "ru": "Турткульский", "en": "Tortkol" } },
+      { "id": "xojayli", "name": { "uz": "Xo‘jayli", "ru": "Ходжейлийский", "en": "Khojayli" } }
+    ]
+  }
+]

@@ -17,7 +17,8 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { CATEGORIES, DISTRICTS } from '@/lib/mockData';
+import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
+import { CATEGORIES } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 
@@ -29,21 +30,31 @@ export default function ExploreScreen() {
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'all'>('all');
+  const [selectedRegion, setSelectedRegion] = useState<string>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictKey | 'all'>('all');
   const [bookingTarget, setBookingTarget] = useState<Provider | null>(null);
   const [toast, setToast] = useState('');
+
+  const availableDistricts = useMemo(
+    () => (selectedRegion === 'all' ? getDistrictsByRegion('toshkent_shahar') : getDistrictsByRegion(selectedRegion)),
+    [selectedRegion]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return providers.filter((p) => {
       if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+      if (selectedRegion !== 'all') {
+        const provRegion = findRegionByDistrict(p.district)?.id;
+        if (provRegion !== selectedRegion) return false;
+      }
       if (selectedDistrict !== 'all' && p.district !== selectedDistrict) return false;
       if (!q) return true;
       const bio = typeof p.bio === 'string' ? p.bio : p.bio[lang] ?? p.bio.uz;
       const haystack = `${p.fullName} ${p.skills.join(' ')} ${bio} ${t(`categories.${p.category}`)}`.toLowerCase();
       return haystack.includes(q);
     });
-  }, [lang, providers, query, selectedCategory, selectedDistrict, t]);
+  }, [lang, providers, query, selectedCategory, selectedRegion, selectedDistrict, t]);
 
   const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
 
@@ -82,6 +93,45 @@ export default function ExploreScreen() {
     </>
   );
 
+  const regionChips = (
+    <>
+      <Pressable
+        onPress={() => {
+          setSelectedRegion('all');
+          setSelectedDistrict('all');
+        }}
+        style={[styles.distChip, selectedRegion === 'all' && styles.distChipActive]}
+      >
+        <Text
+          style={[
+            styles.distChipText,
+            selectedRegion === 'all' && styles.distChipTextActive,
+          ]}
+        >
+          {t('common.allRegions')}
+        </Text>
+      </Pressable>
+
+      {REGIONS.map((r) => {
+        const active = selectedRegion === r.id;
+        return (
+          <Pressable
+            key={r.id}
+            onPress={() => {
+              setSelectedRegion(r.id);
+              setSelectedDistrict('all');
+            }}
+            style={[styles.distChip, active && styles.distChipActive]}
+          >
+            <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
+              {r.name[lang]}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </>
+  );
+
   const districtChips = (
     <>
       <Pressable
@@ -98,16 +148,16 @@ export default function ExploreScreen() {
         </Text>
       </Pressable>
 
-      {DISTRICTS.map((d) => {
-        const active = selectedDistrict === d;
+      {availableDistricts.map((d) => {
+        const active = selectedDistrict === d.id;
         return (
           <Pressable
-            key={d}
-            onPress={() => setSelectedDistrict(d)}
+            key={d.id}
+            onPress={() => setSelectedDistrict(d.id)}
             style={[styles.distChip, active && styles.distChipActive]}
           >
             <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
-              {t(`districts.${d}`)}
+              {d.name[lang]}
             </Text>
           </Pressable>
         );
@@ -183,6 +233,19 @@ export default function ExploreScreen() {
               contentContainerStyle={styles.chipsRow}
             >
               {categoryChips}
+            </ScrollView>
+          )}
+
+          {/* Region Filter */}
+          {isDesktop ? (
+            <View style={styles.wrapRow}>{regionChips}</View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
+            >
+              {regionChips}
             </ScrollView>
           )}
 

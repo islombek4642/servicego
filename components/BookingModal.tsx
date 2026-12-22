@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { DISTRICTS } from '@/lib/mockData';
+import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
 import type { DistrictKey, Provider } from '@/lib/types';
 
@@ -26,12 +26,16 @@ interface BookingModalProps {
 }
 
 export function BookingModal({ visible, provider, onClose, onSuccess }: BookingModalProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { createRequest } = useAppData();
 
+  const initialRegion =
+    (provider ? findRegionByDistrict(provider.district)?.id : undefined) ?? 'toshkent_shahar';
+
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [regionId, setRegionId] = useState(initialRegion);
   const [district, setDistrict] = useState<DistrictKey>(provider?.district ?? 'chilonzor');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
@@ -118,22 +122,49 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
             </View>
 
             <View style={styles.field}>
+              <Text style={styles.label}>{t('common.region')}</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chipRow}
+              >
+                {REGIONS.map((r) => {
+                  const active = regionId === r.id;
+                  return (
+                    <Pressable
+                      key={r.id}
+                      onPress={() => {
+                        setRegionId(r.id);
+                        if (r.districts[0]) setDistrict(r.districts[0].id);
+                      }}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                        {r.name[lang]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            <View style={styles.field}>
               <Text style={styles.label}>{t('common.district')}</Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.chipRow}
               >
-                {DISTRICTS.map((d) => {
-                  const active = district === d;
+                {getDistrictsByRegion(regionId).map((d) => {
+                  const active = district === d.id;
                   return (
                     <Pressable
-                      key={d}
-                      onPress={() => setDistrict(d)}
+                      key={d.id}
+                      onPress={() => setDistrict(d.id)}
                       style={[styles.chip, active && styles.chipActive]}
                     >
                       <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {t(`districts.${d}`)}
+                        {d.name[lang]}
                       </Text>
                     </Pressable>
                   );

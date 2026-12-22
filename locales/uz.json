@@ -12,7 +12,9 @@
   "common": {
     "searchPlaceholder": "Usta yoki xizmat qidiring...",
     "all": "Barchasi",
+    "allRegions": "Barcha viloyatlar",
     "allDistricts": "Barcha tumanlar",
+    "region": "Viloyat / Shahar",
     "verified": "Tasdiqlangan",
     "available": "Bo‘sh",
     "busy": "Band",

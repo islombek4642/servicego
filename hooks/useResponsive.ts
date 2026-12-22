@@ -9,3 +9,4 @@ export function useResponsive() {
 
   return { width, isWeb, isDesktop, isTablet, columns };
 }
+

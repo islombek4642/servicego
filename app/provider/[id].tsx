@@ -10,6 +10,7 @@ import { WebTopNav } from '@/components/WebTopNav';
 import { THEME } from '@/constants/theme';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { getDistrictLabel } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
 
 export default function ProviderDetailScreen() {
@@ -90,7 +91,7 @@ export default function ProviderDetailScreen() {
                       )}
                     </View>
                     <Text style={styles.meta}>
-                      {t(`categories.${provider.category}`)} · {t(`districts.${provider.district}`)}
+                      {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
                     </Text>
                     <View style={styles.ratingRow}>
                       <Ionicons name="star" size={15} color={THEME.warning} />
