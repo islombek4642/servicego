@@ -197,13 +197,26 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
             -webkit-font-smoothing: antialiased;
             transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1);
           }
-          * {
-            font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+          body, input, textarea, button, select {
+            font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+          }
+          input, textarea, select {
+            outline: none;
+          }
+          input:focus, textarea:focus, select:focus {
+            outline: none;
           }
           ::view-transition-old(root),
           ::view-transition-new(root) {
             animation: none;
             mix-blend-mode: normal;
+          }
+          [role="button"], [role="tab"] {
+            transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
+            cursor: pointer;
+          }
+          [role="button"]:active {
+            transform: scale(0.97);
           }
         `;
         document.head.appendChild(style);

@@ -36,7 +36,13 @@
     "close": "Yopish",
     "call": "Qo‘ng‘iroq qilish",
     "viewOrder": "Buyurtmani ko‘rish →",
-    "becomeProCta": "Usta sifatida ro‘yxatdan o‘tish"
+    "becomeProCta": "Usta sifatida ro‘yxatdan o‘tish",
+    "selectRegion": "Viloyatni tanlang",
+    "selectDistrict": "Tumanni tanlang",
+    "selectCategory": "Yo‘nalishni tanlang",
+    "resetFilters": "Filtrlarni tozalash",
+    "availableOnly": "Faqat bo‘shlar",
+    "browsePros": "Ustalarni ko‘rish"
   },
   "categories": {
     "all": "Barchasi",
@@ -45,7 +51,8 @@
     "computer": "Kompyuter ustasi",
     "cleaning": "Uy tozalash",
     "appliance": "Texnika ta’miri",
-    "handyman": "Universal usta"
+    "handyman": "Universal usta",
+    "other": "Boshqa"
   },
   "districts": {
     "all": "Barcha tumanlar",
@@ -122,6 +129,7 @@
     "fullName": "Ism va familiya",
     "fullNamePlaceholder": "Masalan: Sardor Karimov",
     "category": "Yo‘nalish",
+    "customCategoryPlaceholder": "Yo‘nalishingizni yozing (masalan: Bog‘bon)",
     "hourlyRate": "Soatlik narx (so‘m)",
     "bio": "Tajriba va xizmatlar haqida",
     "bioPlaceholder": "Necha yillik tajribangiz bor, qanday ishlarni bajarasiz?",
@@ -143,8 +151,15 @@
     "signIn": "Kirish",
     "signUp": "Ro‘yxatdan o‘tish",
     "signOut": "Chiqish",
+    "signOutConfirmTitle": "Hisobdan chiqasizmi?",
+    "signOutConfirmSub": "Buyurtma berish uchun qayta kirishingiz kerak bo‘ladi.",
     "authNotice": "Supabase ulanganida haqiqiy hisob bilan kirish ishlaydi. Hozircha demo rejimda barcha funksiyalar ochiq.",
-    "platformStatus": "Tizim holati"
+    "platformStatus": "Tizim holati",
+    "themeMode": "Ko‘rinish rejimi",
+    "darkMode": "Tungi rejim",
+    "lightMode": "Kunduzgi rejim",
+    "signInRequired": "Davom etish uchun hisobga kiring",
+    "signInRequiredSub": "Buyurtma berish va uni kuzatish uchun tizimga kiring yoki ro‘yxatdan o‘ting."
   },
   "reports": {
     "title": "Hisobotlar",

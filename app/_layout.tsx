@@ -29,6 +29,7 @@ function RootNavigator() {
       <Stack screenOptions={{ contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="provider/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="become-pro" options={{ headerShown: false }} />
       </Stack>
     </View>
   );

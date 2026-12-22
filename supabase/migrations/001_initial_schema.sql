@@ -36,7 +36,7 @@ create table if not exists public.providers (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references public.profiles(id) on delete set null,
   full_name text not null,
-  category text not null check (category in ('plumbing', 'electrical', 'computer', 'cleaning', 'appliance', 'handyman')),
+  category text not null check (char_length(trim(category)) > 0),
   district text not null,
   phone text not null,
   hourly_rate_uzs integer not null default 80000 check (hourly_rate_uzs >= 0),

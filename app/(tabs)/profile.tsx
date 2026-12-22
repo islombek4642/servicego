@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { FlagIcon } from '@/components/FlagIcon';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
@@ -10,30 +12,44 @@ import { useThemeMode } from '@/lib/theme';
 import type { LanguageCode } from '@/lib/types';
 
 const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
-  { code: 'uz', label: 'O‘zbekcha' },
-  { code: 'ru', label: 'Русский' },
-  { code: 'en', label: 'English' },
+  { code: 'uz', label: 'O‘z' },
+  { code: 'ru', label: 'Ру' },
+  { code: 'en', label: 'En' },
 ];
 
 export default function ProfileScreen() {
   const { lang, setLang, t } = useI18n();
   const { isDesktop } = useResponsive();
-  const { colors } = useThemeMode();
-  const { session, isSupabaseLive, signIn, signUp, signOut } = useAppData();
+  const { mode: themeMode, colors, toggleTheme } = useThemeMode();
+  const router = useRouter();
+  const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut } = useAppData();
+  const myPro = providers.find((p) => p.id === myProviderId);
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   const handleAuth = async () => {
+    if (!email.trim() || !password.trim() || (mode === 'signup' && !fullName.trim())) {
+      setAuthError(t('booking.submitError'));
+      return;
+    }
     setAuthError('');
-    const err =
-      mode === 'signin'
-        ? await signIn(email.trim(), password)
-        : await signUp(email.trim(), password, fullName.trim());
-    if (err) setAuthError(err);
+    setAuthLoading(true);
+    try {
+      const err =
+        mode === 'signin'
+          ? await signIn(email.trim(), password)
+          : await signUp(email.trim(), password, fullName.trim());
+      if (err) setAuthError(err);
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   return (
@@ -45,63 +61,146 @@ export default function ProfileScreen() {
         <ResponsiveContainer narrow style={styles.inner}>
           <Text style={[styles.title, { color: colors.ink }]}>{t('profile.title')}</Text>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.language')}</Text>
-            <View style={styles.langList}>
-              {LANG_OPTIONS.map((item) => {
-                const active = lang === item.code;
-                return (
-                  <Pressable
-                    key={item.code}
-                    onPress={() => setLang(item.code)}
-                    style={[
-                      styles.langBtn,
-                      {
-                        backgroundColor: active ? colors.accent : colors.raised,
-                        borderColor: active ? colors.accent : colors.line,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.langText,
-                        { color: active ? colors.accentInk : colors.ink },
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                    {active && <Ionicons name="checkmark-circle" size={18} color={colors.accentInk} />}
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.platformStatus')}</Text>
-            <View style={styles.statusRow}>
-              <View
-                style={[
-                  styles.dot,
-                  { backgroundColor: isSupabaseLive ? colors.up : colors.warn },
-                ]}
-              />
-              <Text style={[styles.statusText, { color: colors.ink }]}>
-                {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
+          {/* Become a Pro / Pro Hub Card */}
+          <Pressable
+            onPress={() => router.push('/become-pro')}
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.inkCard,
+                borderColor: colors.line,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.inkCardText }}>
+                {myPro ? myPro.fullName : t('tabs.provider')}
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.inkCardMuted }}>
+                {myPro
+                  ? `★ ${myPro.ratingAvg.toFixed(1)} · ${myPro.isAvailable ? t('common.available') : t('common.busy')}`
+                  : t('providerHub.subtitle')}
               </Text>
             </View>
-            <Text style={[styles.notice, { color: colors.muted }]}>{t('profile.authNotice')}</Text>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 9999,
+                backgroundColor: colors.inkCardText,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Ionicons name="arrow-forward" size={18} color={colors.inkCard} />
+            </View>
+          </Pressable>
+
+          {/* Compact Preferences Card (Theme + Language on single compact rows) */}
+          <View
+            style={[
+              styles.card,
+              styles.prefCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.themeMode')}</Text>
+              <Pressable
+                onPress={(e) =>
+                  toggleTheme({
+                    x: e.nativeEvent.pageX,
+                    y: e.nativeEvent.pageY,
+                  })
+                }
+                style={[
+                  styles.compactPill,
+                  { backgroundColor: colors.raised, borderColor: colors.line },
+                ]}
+              >
+                <Ionicons
+                  name={themeMode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+                  size={15}
+                  color={colors.ink}
+                />
+                <Text style={[styles.compactPillText, { color: colors.ink }]}>
+                  {themeMode === 'dark' ? t('profile.darkMode') : t('profile.lightMode')}
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.line }]} />
+
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.language')}</Text>
+              <View
+                style={[
+                  styles.langRow,
+                  { backgroundColor: colors.segBg, borderColor: colors.line },
+                ]}
+              >
+                {LANG_OPTIONS.map((item) => {
+                  const active = lang === item.code;
+                  return (
+                    <Pressable
+                      key={item.code}
+                      onPress={() => setLang(item.code)}
+                      style={[
+                        styles.langChip,
+                        active && { backgroundColor: colors.accent },
+                      ]}
+                    >
+                      <FlagIcon code={item.code} size={16} />
+                      <Text
+                        style={[
+                          styles.langChipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
           </View>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-            <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
+          {/* Account Card */}
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.card, borderColor: colors.line },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
+            <View style={styles.accountTop}>
+              <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
+              <View style={styles.statusRow}>
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: isSupabaseLive ? colors.up : colors.warn },
+                  ]}
+                />
+                <Text style={[styles.statusText, { color: colors.muted }]}>
+                  {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
+                </Text>
+              </View>
+            </View>
+
             {!session.isDemo ? (
               <View style={styles.signedWrap}>
                 <Text style={[styles.signedLabel, { color: colors.muted }]}>{t('profile.signedInAs')}</Text>
                 <Text style={[styles.signedName, { color: colors.ink }]}>{session.fullName}</Text>
                 <Text style={[styles.signedEmail, { color: colors.muted }]}>{session.email}</Text>
                 <Pressable
-                  onPress={signOut}
+                  onPress={() => setConfirmSignOut(true)}
                   style={[styles.signOutBtn, { backgroundColor: colors.downSoft }]}
                 >
                   <Text style={[styles.signOutText, { color: colors.down }]}>{t('profile.signOut')}</Text>
@@ -152,10 +251,13 @@ export default function ProfileScreen() {
 
                 {mode === 'signup' && (
                   <TextInput
+                    nativeID="profile-fullname"
                     value={fullName}
                     onChangeText={setFullName}
                     placeholder={t('profile.fullName')}
                     placeholderTextColor={colors.muted}
+                    returnKeyType="done"
+                    onSubmitEditing={handleAuth}
                     style={[
                       styles.input,
                       { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
@@ -163,28 +265,49 @@ export default function ProfileScreen() {
                   />
                 )}
                 <TextInput
+                  nativeID="profile-email"
                   value={email}
                   onChangeText={setEmail}
                   placeholder={t('profile.email')}
                   placeholderTextColor={colors.muted}
                   autoCapitalize="none"
                   keyboardType="email-address"
+                  returnKeyType="done"
+                  onSubmitEditing={handleAuth}
                   style={[
                     styles.input,
                     { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
                   ]}
                 />
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder={t('profile.password')}
-                  placeholderTextColor={colors.muted}
-                  secureTextEntry
+                <View
                   style={[
-                    styles.input,
-                    { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                    styles.passwordWrap,
+                    { backgroundColor: colors.raised, borderColor: colors.line },
                   ]}
-                />
+                >
+                  <TextInput
+                    nativeID="profile-password"
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder={t('profile.password')}
+                    placeholderTextColor={colors.muted}
+                    secureTextEntry={!showPassword}
+                    returnKeyType="done"
+                    onSubmitEditing={handleAuth}
+                    style={[styles.passwordInput, { color: colors.ink }]}
+                  />
+                  <Pressable
+                    onPress={() => setShowPassword((prev) => !prev)}
+                    style={styles.eyeBtn}
+                    accessibilityLabel="Toggle password visibility"
+                  >
+                    <Ionicons
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                      size={18}
+                      color={colors.muted}
+                    />
+                  </Pressable>
+                </View>
 
                 {Boolean(authError) && (
                   <Text style={[styles.errorText, { color: colors.down }]}>{authError}</Text>
@@ -192,10 +315,19 @@ export default function ProfileScreen() {
 
                 <Pressable
                   onPress={handleAuth}
-                  style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+                  disabled={authLoading}
+                  style={[
+                    styles.primaryBtn,
+                    { backgroundColor: colors.accent },
+                    authLoading && { opacity: 0.7 },
+                  ]}
                 >
                   <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                    {mode === 'signin' ? t('profile.signIn') : t('profile.signUp')}
+                    {authLoading
+                      ? t('common.loading')
+                      : mode === 'signin'
+                        ? t('profile.signIn')
+                        : t('profile.signUp')}
                   </Text>
                 </Pressable>
               </View>
@@ -203,32 +335,110 @@ export default function ProfileScreen() {
           </View>
         </ResponsiveContainer>
       </ScrollView>
+
+      <Modal
+        visible={confirmSignOut}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConfirmSignOut(false)}
+      >
+        <Pressable style={styles.confirmBackdrop} onPress={() => setConfirmSignOut(false)}>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.confirmCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            <Text style={[styles.confirmTitle, { color: colors.ink }]}>
+              {t('profile.signOutConfirmTitle')}
+            </Text>
+            <Text style={[styles.confirmSub, { color: colors.muted }]}>
+              {t('profile.signOutConfirmSub')}
+            </Text>
+            <View style={styles.confirmActions}>
+              <Pressable
+                onPress={() => setConfirmSignOut(false)}
+                style={[styles.confirmBtn, { backgroundColor: colors.well }]}
+              >
+                <Text style={[styles.confirmBtnText, { color: colors.ink }]}>
+                  {t('common.cancel')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={async () => {
+                  setConfirmSignOut(false);
+                  await signOut();
+                }}
+                style={[styles.confirmBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.confirmBtnText, { color: colors.accentInk }]}>
+                  {t('profile.signOut')}
+                </Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 },
-  inner: { gap: 16 },
+  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96 },
+  inner: { gap: 14 },
   title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
-  card: { borderRadius: 24, padding: 20, borderWidth: 1, gap: 12 },
-  cardTitle: { fontSize: 16, fontWeight: '700' },
-  langList: { gap: 8 },
-  langBtn: {
+  card: { borderRadius: 24, padding: 18, borderWidth: 1, gap: 12 },
+  prefCard: { paddingVertical: 8, paddingHorizontal: 16, gap: 0 },
+  prefRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    gap: 10,
+  },
+  prefLabel: { fontSize: 14.5, fontWeight: '600' },
+  divider: { height: 1, width: '100%' },
+  compactPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    height: 34,
+  },
+  compactPillText: { fontSize: 13, fontWeight: '600' },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 9999,
+    borderWidth: 1,
+    padding: 3,
+    gap: 2,
+  },
+  langChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    height: 28,
+    borderRadius: 9999,
+  },
+  langChipText: { fontSize: 12, fontWeight: '600' },
+  accountTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 14,
-    borderWidth: 1,
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  langText: { fontSize: 14.5, fontWeight: '600' },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 9, height: 9, borderRadius: 5 },
-  statusText: { fontSize: 14, fontWeight: '600' },
-  notice: { fontSize: 13, lineHeight: 19 },
+  cardTitle: { fontSize: 16, fontWeight: '700' },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  statusText: { fontSize: 12, fontWeight: '600' },
   signedWrap: { gap: 6 },
   signedLabel: { fontSize: 12 },
   signedName: { fontSize: 17, fontWeight: '700' },
@@ -252,7 +462,54 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     fontSize: 14.5,
   },
+  passwordWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingLeft: 14,
+    paddingRight: 8,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 11,
+    fontSize: 14.5,
+  },
+  eyeBtn: {
+    padding: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   errorText: { fontSize: 13 },
   primaryBtn: { borderRadius: 9999, paddingVertical: 13, alignItems: 'center' },
   primaryBtnText: { fontSize: 14.5, fontWeight: '700' },
+  confirmBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  confirmCard: {
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 20,
+    gap: 10,
+  },
+  confirmTitle: { fontSize: 17, fontWeight: '700' },
+  confirmSub: { fontSize: 13.5, lineHeight: 19 },
+  confirmActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 8,
+  },
+  confirmBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 9999,
+  },
+  confirmBtnText: { fontSize: 13.5, fontWeight: '600' },
 });

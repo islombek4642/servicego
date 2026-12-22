@@ -11,9 +11,10 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { SelectField } from '@/components/SelectField';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
+import { getDistrictsByRegion, REGIONS } from '@/lib/locations';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, Provider } from '@/lib/types';
@@ -31,13 +32,10 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
   const { colors } = useThemeMode();
   const { createRequest } = useAppData();
 
-  const initialRegion =
-    (provider ? findRegionByDistrict(provider.district)?.id : undefined) ?? 'toshkent_shahar';
-
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [regionId, setRegionId] = useState(initialRegion);
-  const [district, setDistrict] = useState<DistrictKey>(provider?.district ?? 'chilonzor');
+  const [regionId, setRegionId] = useState('');
+  const [district, setDistrict] = useState<DistrictKey>('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
@@ -47,7 +45,7 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
   if (!provider) return null;
 
   const handleSubmit = async () => {
-    if (!title.trim() || !address.trim() || !phone.trim()) {
+    if (!title.trim() || !regionId || !district || !address.trim() || !phone.trim()) {
       setError(t('booking.submitError'));
       return;
     }
@@ -116,6 +114,8 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                 onChangeText={setTitle}
                 placeholder={t('booking.issueTitlePlaceholder')}
                 placeholderTextColor={colors.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleSubmit}
                 style={[
                   styles.input,
                   { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
@@ -140,78 +140,31 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
               />
             </View>
 
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('common.region')}</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-              >
-                {REGIONS.map((r) => {
-                  const active = regionId === r.id;
-                  return (
-                    <Pressable
-                      key={r.id}
-                      onPress={() => {
-                        setRegionId(r.id);
-                        if (r.districts[0]) setDistrict(r.districts[0].id);
-                      }}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.raised,
-                          borderColor: active ? colors.accent : colors.line,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          { color: active ? colors.accentInk : colors.muted },
-                        ]}
-                      >
-                        {r.name[lang]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
+            <SelectField
+              required
+              label={t('common.region')}
+              placeholder={t('common.selectRegion')}
+              value={regionId}
+              options={REGIONS.map((r) => ({ key: r.id, label: r.name[lang] }))}
+              onChange={(nextRegion) => {
+                setRegionId(nextRegion);
+                setDistrict('');
+              }}
+            />
 
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('common.district')}</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-              >
-                {getDistrictsByRegion(regionId).map((d) => {
-                  const active = district === d.id;
-                  return (
-                    <Pressable
-                      key={d.id}
-                      onPress={() => setDistrict(d.id)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.raised,
-                          borderColor: active ? colors.accent : colors.line,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          { color: active ? colors.accentInk : colors.muted },
-                        ]}
-                      >
-                        {d.name[lang]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
+            {Boolean(regionId) && (
+              <SelectField
+                required
+                label={t('common.district')}
+                placeholder={t('common.selectDistrict')}
+                value={district}
+                options={getDistrictsByRegion(regionId).map((d) => ({
+                  key: d.id,
+                  label: d.name[lang],
+                }))}
+                onChange={(nextDistrict) => setDistrict(nextDistrict)}
+              />
+            )}
 
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t('booking.address')} *</Text>
@@ -220,6 +173,8 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                 onChangeText={setAddress}
                 placeholder={t('booking.addressPlaceholder')}
                 placeholderTextColor={colors.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleSubmit}
                 style={[
                   styles.input,
                   { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
@@ -235,6 +190,8 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                 placeholder={t('booking.phonePlaceholder')}
                 placeholderTextColor={colors.muted}
                 keyboardType="phone-pad"
+                returnKeyType="done"
+                onSubmitEditing={handleSubmit}
                 style={[
                   styles.input,
                   { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
@@ -249,6 +206,8 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
                 onChangeText={setPreferredDate}
                 placeholder={t('booking.preferredDatePlaceholder')}
                 placeholderTextColor={colors.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleSubmit}
                 style={[
                   styles.input,
                   { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },

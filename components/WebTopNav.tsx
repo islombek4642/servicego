@@ -14,13 +14,12 @@ export function WebTopNav() {
 
   const navItems: {
     label: string;
-    href: '/' | '/requests' | '/provider' | '/profile';
+    href: '/' | '/requests' | '/profile';
     match: string[];
   }[] = [
     { label: t('tabs.explore'), href: '/', match: ['/', '/index'] },
     { label: t('tabs.requests'), href: '/requests', match: ['/requests'] },
-    { label: t('tabs.provider'), href: '/provider', match: ['/provider'] },
-    { label: t('tabs.profile'), href: '/profile', match: ['/profile'] },
+    { label: t('tabs.profile'), href: '/profile', match: ['/profile', '/become-pro'] },
   ];
 
   const activeIndex = Math.max(
@@ -79,7 +78,7 @@ export function WebTopNav() {
 
   const rotate = themeSpin.interpolate({
     inputRange: [0, 1],
-    outputRange: ['0deg', '180deg'],
+    outputRange: ['0deg', '360deg'],
   });
   const scale = themeSpin.interpolate({
     inputRange: [0, 0.5, 1],
@@ -193,7 +192,7 @@ export function WebTopNav() {
           </Pressable>
           <LanguageSwitcher />
           <Pressable
-            onPress={() => router.push('/provider')}
+            onPress={() => router.push('/become-pro')}
             style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
               styles.newBtn,
               { backgroundColor: colors.accent },

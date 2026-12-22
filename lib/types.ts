@@ -1,12 +1,6 @@
 export type LanguageCode = 'uz' | 'ru' | 'en';
 
-export type ServiceCategory =
-  | 'plumbing'
-  | 'electrical'
-  | 'computer'
-  | 'cleaning'
-  | 'appliance'
-  | 'handyman';
+export type ServiceCategory = string;
 
 export type RegionKey = string;
 export type DistrictKey = string;

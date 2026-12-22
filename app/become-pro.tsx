@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,9 +10,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { AuthModal } from '@/components/AuthModal';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { SelectField } from '@/components/SelectField';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { findRegionByDistrict, getDistrictsByRegion, REGIONS } from '@/lib/locations';
@@ -20,20 +24,32 @@ import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, ServiceCategory } from '@/lib/types';
 
-export default function ProviderHubScreen() {
+export default function BecomeProScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
-  const { providers, myProviderId, upsertProviderProfile } = useAppData();
+  const router = useRouter();
+  const { providers, requests, myProviderId, isSupabaseLive, session, upsertProviderProfile } =
+    useAppData();
 
   const existing = providers.find((p) => p.id === myProviderId);
+  const incomingCount = existing
+    ? requests.filter((r) => r.providerId === existing.id && r.status !== 'cancelled').length
+    : 0;
+  const [authOpen, setAuthOpen] = useState(false);
 
+  const isStandardCat = existing ? CATEGORIES.some((c) => c.key === existing.category) : true;
   const [fullName, setFullName] = useState(existing?.fullName ?? '');
-  const [category, setCategory] = useState<ServiceCategory>(existing?.category ?? 'plumbing');
-  const [regionId, setRegionId] = useState<string>(
-    (existing ? findRegionByDistrict(existing.district)?.id : undefined) ?? 'toshkent_shahar'
+  const [category, setCategory] = useState<ServiceCategory>(
+    existing ? (isStandardCat ? existing.category : 'other') : 'plumbing'
   );
-  const [district, setDistrict] = useState<DistrictKey>(existing?.district ?? 'chilonzor');
+  const [customCategory, setCustomCategory] = useState(
+    existing && !isStandardCat ? existing.category : ''
+  );
+  const [regionId, setRegionId] = useState<string>(
+    existing ? findRegionByDistrict(existing.district)?.id ?? '' : ''
+  );
+  const [district, setDistrict] = useState<DistrictKey>(existing?.district ?? '');
   const [phone, setPhone] = useState(existing?.phone ?? '');
   const [hourlyRate, setHourlyRate] = useState(
     existing?.hourlyRateUzs ? String(existing.hourlyRateUzs) : '90000'
@@ -48,6 +64,8 @@ export default function ProviderHubScreen() {
   const [skillsText, setSkillsText] = useState(existing?.skills.join(', ') ?? '');
   const [isAvailable, setIsAvailable] = useState(existing?.isAvailable ?? true);
   const [savedMsg, setSavedMsg] = useState('');
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (existing) {
@@ -62,26 +80,40 @@ export default function ProviderHubScreen() {
   }, [existing]);
 
   const handleSave = async () => {
-    if (!fullName.trim() || !phone.trim()) return;
+    const resolvedCategory = category === 'other' ? customCategory.trim() : category;
+    if (!fullName.trim() || !phone.trim() || !regionId || !district || !resolvedCategory) {
+      setFormError(t('booking.submitError'));
+      return;
+    }
+    setFormError('');
+    if (isSupabaseLive && session.isDemo) {
+      setAuthOpen(true);
+      return;
+    }
     const rate = Number.parseInt(hourlyRate.replace(/\D/g, ''), 10) || 80000;
     const skills = skillsText
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
 
-    await upsertProviderProfile({
-      fullName: fullName.trim(),
-      category,
-      district,
-      phone: phone.trim(),
-      hourlyRateUzs: rate,
-      bio: bio.trim(),
-      skills,
-      isAvailable,
-    });
+    setSaving(true);
+    try {
+      await upsertProviderProfile({
+        fullName: fullName.trim(),
+        category: resolvedCategory,
+        district,
+        phone: phone.trim(),
+        hourlyRateUzs: rate,
+        bio: bio.trim(),
+        skills,
+        isAvailable,
+      });
 
-    setSavedMsg(t('providerHub.savedNotice'));
-    setTimeout(() => setSavedMsg(''), 4000);
+      setSavedMsg(t('providerHub.savedNotice'));
+      setTimeout(() => setSavedMsg(''), 4000);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -91,6 +123,16 @@ export default function ProviderHubScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
+          <Pressable
+            onPress={() => router.back()}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 }}
+          >
+            <Ionicons name="arrow-back" size={20} color={colors.ink} />
+            <Text style={{ fontSize: 15, fontWeight: '600', color: colors.ink }}>
+              {t('common.back')}
+            </Text>
+          </Pressable>
+
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.title, { color: colors.ink }]}>{t('providerHub.title')}</Text>
@@ -106,7 +148,40 @@ export default function ProviderHubScreen() {
             </View>
           )}
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+          {existing && (
+            <View style={[styles.statsRow, { backgroundColor: colors.inkCard, borderColor: colors.line }]}>
+              <View style={styles.statItem}>
+                <Text style={[styles.statLabel, { color: colors.inkCardMuted }]}>
+                  {t('common.rating')}
+                </Text>
+                <Text style={[styles.statVal, { color: colors.inkCardText }]}>
+                  ★ {existing.ratingAvg.toFixed(1)}
+                </Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={[styles.statLabel, { color: colors.inkCardMuted }]}>
+                  {t('providerDetail.completedJobs')}
+                </Text>
+                <Text style={[styles.statVal, { color: colors.inkCardText }]}>
+                  {existing.completedJobs}
+                </Text>
+              </View>
+              <View style={styles.statItem}>
+                <Text style={[styles.statLabel, { color: colors.inkCardMuted }]}>
+                  {t('requests.incomingJobs')}
+                </Text>
+                <Text style={[styles.statVal, { color: colors.inkCardText }]}>{incomingCount}</Text>
+              </View>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.card, borderColor: colors.line },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t('providerHub.fullName')} *</Text>
               <TextInput
@@ -114,90 +189,66 @@ export default function ProviderHubScreen() {
                 onChangeText={setFullName}
                 placeholder={t('providerHub.fullNamePlaceholder')}
                 placeholderTextColor={colors.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleSave}
                 style={[styles.input, { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink }]}
               />
             </View>
 
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('providerHub.category')}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                {CATEGORIES.map((c) => {
-                  const active = category === c.key;
-                  return (
-                    <Pressable
-                      key={c.key}
-                      onPress={() => setCategory(c.key)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.raised,
-                          borderColor: active ? colors.accent : colors.line,
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.chipText, { color: active ? colors.accentInk : colors.muted }]}>
-                        {t(`categories.${c.key}`)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
+            <SelectField
+              required
+              label={t('providerHub.category')}
+              placeholder={t('common.selectCategory')}
+              value={category}
+              options={[
+                ...CATEGORIES.map((c) => ({
+                  key: c.key,
+                  label: t(`categories.${c.key}`),
+                })),
+                { key: 'other', label: t('categories.other') },
+              ]}
+              onChange={(nextCat) => setCategory(nextCat as ServiceCategory)}
+            />
 
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('common.region')}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                {REGIONS.map((r) => {
-                  const active = regionId === r.id;
-                  return (
-                    <Pressable
-                      key={r.id}
-                      onPress={() => {
-                        setRegionId(r.id);
-                        if (r.districts[0]) setDistrict(r.districts[0].id);
-                      }}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.raised,
-                          borderColor: active ? colors.accent : colors.line,
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.chipText, { color: active ? colors.accentInk : colors.muted }]}>
-                        {r.name[lang]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
+            {category === 'other' && (
+              <View style={styles.field}>
+                <TextInput
+                  value={customCategory}
+                  onChangeText={setCustomCategory}
+                  placeholder={t('providerHub.customCategoryPlaceholder')}
+                  placeholderTextColor={colors.muted}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSave}
+                  style={[styles.input, { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink }]}
+                />
+              </View>
+            )}
 
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: colors.ink }]}>{t('common.district')}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-                {getDistrictsByRegion(regionId).map((d) => {
-                  const active = district === d.id;
-                  return (
-                    <Pressable
-                      key={d.id}
-                      onPress={() => setDistrict(d.id)}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? colors.accent : colors.raised,
-                          borderColor: active ? colors.accent : colors.line,
-                        },
-                      ]}
-                    >
-                      <Text style={[styles.chipText, { color: active ? colors.accentInk : colors.muted }]}>
-                        {d.name[lang]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
+            <SelectField
+              required
+              label={t('common.region')}
+              placeholder={t('common.selectRegion')}
+              value={regionId}
+              options={REGIONS.map((r) => ({ key: r.id, label: r.name[lang] }))}
+              onChange={(nextRegion) => {
+                setRegionId(nextRegion);
+                setDistrict('');
+              }}
+            />
+
+            {Boolean(regionId) && (
+              <SelectField
+                required
+                label={t('common.district')}
+                placeholder={t('common.selectDistrict')}
+                value={district}
+                options={getDistrictsByRegion(regionId).map((d) => ({
+                  key: d.id,
+                  label: d.name[lang],
+                }))}
+                onChange={(nextDistrict) => setDistrict(nextDistrict)}
+              />
+            )}
 
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t('common.phone')} *</Text>
@@ -207,6 +258,8 @@ export default function ProviderHubScreen() {
                 placeholder={t('booking.phonePlaceholder')}
                 placeholderTextColor={colors.muted}
                 keyboardType="phone-pad"
+                returnKeyType="done"
+                onSubmitEditing={handleSave}
                 style={[styles.input, { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink }]}
               />
             </View>
@@ -217,6 +270,8 @@ export default function ProviderHubScreen() {
                 value={hourlyRate}
                 onChangeText={setHourlyRate}
                 keyboardType="numeric"
+                returnKeyType="done"
+                onSubmitEditing={handleSave}
                 style={[styles.input, { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink }]}
               />
             </View>
@@ -228,6 +283,8 @@ export default function ProviderHubScreen() {
                 onChangeText={setSkillsText}
                 placeholder={t('providerHub.skillsPlaceholder')}
                 placeholderTextColor={colors.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleSave}
                 style={[styles.input, { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink }]}
               />
             </View>
@@ -257,23 +314,43 @@ export default function ProviderHubScreen() {
               />
             </View>
 
-            <Pressable onPress={handleSave} style={[styles.saveBtn, { backgroundColor: colors.accent }]}>
+            {Boolean(formError) && (
+              <Text style={{ color: colors.down, fontSize: 13, fontWeight: '600' }}>
+                {formError}
+              </Text>
+            )}
+
+            <Pressable
+              onPress={handleSave}
+              disabled={saving}
+              style={[
+                styles.saveBtn,
+                { backgroundColor: colors.accent },
+                saving && { opacity: 0.7 },
+              ]}
+            >
               <Text style={[styles.saveBtnText, { color: colors.accentInk }]}>
-                {t('providerHub.createProfile')}
+                {saving ? t('common.loading') : t('providerHub.createProfile')}
               </Text>
             </Pressable>
           </View>
         </ResponsiveContainer>
       </ScrollView>
+
+      <AuthModal
+        visible={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={handleSave}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 36 },
+  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96 },
   inner: { gap: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
   sub: { fontSize: 13.5, marginTop: 3 },
   toast: {
@@ -303,4 +380,15 @@ const styles = StyleSheet.create({
   switchLabel: { flex: 1, fontSize: 13.5, fontWeight: '600' },
   saveBtn: { borderRadius: 9999, paddingVertical: 14, alignItems: 'center' },
   saveBtnText: { fontSize: 15, fontWeight: '700' },
+  statsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1,
+    gap: 12,
+  },
+  statItem: { flex: 1, minWidth: 90, gap: 4 },
+  statLabel: { fontSize: 12, fontWeight: '600' },
+  statVal: { fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });

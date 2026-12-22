@@ -74,6 +74,36 @@ values
     49,
     true,
     true
+  ),
+  (
+    'Farrux Qodirov',
+    'appliance',
+    'shayxontohur',
+    '+998 99 814 60 11',
+    110000,
+    'Kir yuvish mashinasi, muzlatgich va konditsionerlarni joyida ta’mirlash va freon quyish xizmati.',
+    array['Kir mashina', 'Muzlatgich', 'Konditsioner', 'Freon'],
+    18,
+    76,
+    4.70,
+    16,
+    true,
+    false
+  ),
+  (
+    'Jamshidbek Nazarov',
+    'handyman',
+    'olmazor',
+    '+998 94 210 55 90',
+    80000,
+    'Mebel yig‘ish, eshik qulflarini almashtirish, televizor va javonlarni devorga mahkamlash.',
+    array['Mebel yig‘ish', 'Qulf almashtirish', 'TV kronshteyn', 'Mayda ta’mir'],
+    15,
+    63,
+    4.80,
+    14,
+    false,
+    true
   )
 on conflict do nothing;
 

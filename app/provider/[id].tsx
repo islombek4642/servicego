@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { AuthModal } from '@/components/AuthModal';
 import { BookingModal } from '@/components/BookingModal';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { getDistrictLabel } from '@/lib/locations';
+import { findRegionByDistrict, getDistrictLabel } from '@/lib/locations';
+import { getCategoryLabel } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 
@@ -18,10 +20,19 @@ export default function ProviderDetailScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
-  const { providers, reviews } = useAppData();
+  const { providers, reviews, isSupabaseLive, session } = useAppData();
 
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [toast, setToast] = useState('');
+
+  const handleRequestPress = () => {
+    if (isSupabaseLive && session.isDemo) {
+      setAuthOpen(true);
+      return;
+    }
+    setBookingOpen(true);
+  };
 
   const provider = useMemo(() => providers.find((p) => p.id === id), [id, providers]);
   const providerReviews = useMemo(
@@ -102,9 +113,42 @@ export default function ProviderDetailScreen() {
                       {provider.isVerified && (
                         <Ionicons name="checkmark-circle" size={18} color={colors.ink} />
                       )}
+                      <View
+                        style={{
+                          marginLeft: 'auto',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 5,
+                          paddingHorizontal: 9,
+                          paddingVertical: 4,
+                          borderRadius: 9999,
+                          backgroundColor: provider.isAvailable ? colors.upSoft : colors.well,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: 3,
+                            backgroundColor: provider.isAvailable ? colors.up : colors.muted,
+                          }}
+                        />
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: '600',
+                            color: provider.isAvailable ? colors.up : colors.muted,
+                          }}
+                        >
+                          {provider.isAvailable ? t('common.available') : t('common.busy')}
+                        </Text>
+                      </View>
                     </View>
                     <Text style={[styles.meta, { color: colors.muted }]}>
-                      {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
+                      {getCategoryLabel(provider.category, t)} · {getDistrictLabel(provider.district, lang)}
+                      {findRegionByDistrict(provider.district)
+                        ? `, ${findRegionByDistrict(provider.district)?.name[lang]}`
+                        : ''}
                     </Text>
                     <View style={styles.ratingRow}>
                       <Ionicons name="star" size={14} color={colors.ink} />
@@ -203,7 +247,7 @@ export default function ProviderDetailScreen() {
                 <Text style={{ fontSize: 13, color: colors.muted }}>
                   {t('providerDetail.responseTime')}: ~{provider.responseMinutes} {t('providerDetail.minutes')}
                 </Text>
-                <Pressable onPress={() => setBookingOpen(true)} style={[styles.ctaBtn, { backgroundColor: colors.accent }]}>
+                <Pressable onPress={handleRequestPress} style={[styles.ctaBtn, { backgroundColor: colors.accent }]}>
                   <Text style={[styles.ctaText, { color: colors.accentInk }]}>
                     {t('providerDetail.requestService')}
                   </Text>
@@ -236,7 +280,7 @@ export default function ProviderDetailScreen() {
               <Text style={[styles.ctaText, { color: colors.ink }]}>{t('common.call')}</Text>
             </Pressable>
             <Pressable
-              onPress={() => setBookingOpen(true)}
+              onPress={handleRequestPress}
               style={[styles.ctaBtn, { flex: 1, backgroundColor: colors.accent }]}
             >
               <Text style={[styles.ctaText, { color: colors.accentInk }]}>
@@ -246,6 +290,12 @@ export default function ProviderDetailScreen() {
           </ResponsiveContainer>
         </View>
       )}
+
+      <AuthModal
+        visible={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={() => setBookingOpen(true)}
+      />
 
       <BookingModal
         visible={bookingOpen}
@@ -276,14 +326,14 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
   avatar: { width: 58, height: 58, borderRadius: 9999, justifyContent: 'center', alignItems: 'center' },
   avatarText: { fontSize: 20, fontWeight: '800' },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { fontSize: 19, fontWeight: '800' },
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  name: { fontSize: 19, fontWeight: '800', flexShrink: 1 },
   meta: { fontSize: 13.5 },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ratingText: { fontSize: 14, fontWeight: '700' },
   reviewsCount: { fontSize: 13 },
-  statsGrid: { flexDirection: 'row', gap: 8, paddingTop: 10, borderTopWidth: 1 },
-  statBox: { flex: 1, borderRadius: 14, padding: 12, gap: 3 },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTopWidth: 1 },
+  statBox: { flex: 1, minWidth: 96, borderRadius: 14, padding: 10, gap: 3 },
   statLabel: { fontSize: 11 },
   statVal: { fontSize: 13.5, fontWeight: '700' },
   sectionTitle: { fontSize: 15.5, fontWeight: '700' },

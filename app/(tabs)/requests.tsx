@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,9 +15,11 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
+import { getCategoryLabel } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import type { ServiceRequest } from '@/lib/types';
@@ -70,45 +73,27 @@ export default function RequestsScreen() {
             {!isDesktop && <LanguageSwitcher />}
           </View>
 
-          <View
-            style={[
-              styles.segment,
-              { backgroundColor: colors.segBg, borderColor: colors.line },
-            ]}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingVertical: 2 }}
           >
-            <Pressable
-              onPress={() => setTab('client')}
-              style={[
-                styles.segBtn,
-                tab === 'client' && { backgroundColor: colors.accent },
+            <SlidingSegmented
+              variant="muted"
+              value={tab}
+              onChange={setTab}
+              options={[
+                {
+                  key: 'client',
+                  label: `${t('requests.myBookings')} (${clientRequests.length})`,
+                },
+                {
+                  key: 'provider',
+                  label: `${t('requests.incomingJobs')} (${providerRequests.length})`,
+                },
               ]}
-            >
-              <Text
-                style={[
-                  styles.segText,
-                  { color: tab === 'client' ? colors.accentInk : colors.muted },
-                ]}
-              >
-                {t('requests.myBookings')} ({clientRequests.length})
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => setTab('provider')}
-              style={[
-                styles.segBtn,
-                tab === 'provider' && { backgroundColor: colors.accent },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.segText,
-                  { color: tab === 'provider' ? colors.accentInk : colors.muted },
-                ]}
-              >
-                {t('requests.incomingJobs')} ({providerRequests.length})
-              </Text>
-            </Pressable>
-          </View>
+            />
+          </ScrollView>
 
           {list.length === 0 ? (
             <View
@@ -121,9 +106,19 @@ export default function RequestsScreen() {
               <Text style={[styles.emptyText, { color: colors.muted }]}>
                 {tab === 'client' ? t('requests.emptyClient') : t('requests.emptyProvider')}
               </Text>
+              {tab === 'client' && (
+                <Pressable
+                  onPress={() => router.push('/')}
+                  style={[styles.primaryBtn, { backgroundColor: colors.accent, marginTop: 6 }]}
+                >
+                  <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                    {t('common.browsePros')}
+                  </Text>
+                </Pressable>
+              )}
               {tab === 'provider' && !myProviderId && (
                 <Pressable
-                  onPress={() => router.push('/provider')}
+                  onPress={() => router.push('/become-pro')}
                   style={[styles.primaryBtn, { backgroundColor: colors.accent, marginTop: 6 }]}
                 >
                   <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
@@ -144,15 +139,19 @@ export default function RequestsScreen() {
                       styles.card,
                       isDesktop && { width: '49%' },
                       { backgroundColor: colors.card, borderColor: colors.line },
+                      Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
                     ]}
                   >
                     <View style={styles.cardTop}>
-                      <View style={{ flex: 1 }}>
+                      <Pressable
+                        onPress={() => router.push(`/provider/${req.providerId}`)}
+                        style={{ flex: 1 }}
+                      >
                         <Text style={[styles.reqTitle, { color: colors.ink }]}>{req.title}</Text>
                         <Text style={[styles.reqMeta, { color: colors.muted }]}>
-                          {req.providerName} · {t(`categories.${req.category}`)}
+                          {req.providerName} · {getCategoryLabel(req.category, t)}
                         </Text>
-                      </View>
+                      </Pressable>
                       <View
                         style={[
                           styles.badge,
@@ -330,9 +329,9 @@ export default function RequestsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 },
+  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96 },
   inner: { gap: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
   segment: {
     flexDirection: 'row',

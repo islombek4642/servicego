@@ -9,6 +9,10 @@ export const CATEGORIES: { key: ServiceCategory; icon: string; color: string }[]
   { key: 'handyman', icon: 'hammer-outline', color: '#7C3AED' },
 ];
 
+export function getCategoryLabel(category: string, t: (key: string) => string): string {
+  return CATEGORIES.some((c) => c.key === category) ? t(`categories.${category}`) : category;
+}
+
 export const DISTRICTS: DistrictKey[] = [
   'chilonzor',
   'yunusobod',

@@ -36,7 +36,13 @@
     "close": "Close",
     "call": "Call",
     "viewOrder": "View order →",
-    "becomeProCta": "Register as a Pro"
+    "becomeProCta": "Register as a Pro",
+    "selectRegion": "Select region",
+    "selectDistrict": "Select district",
+    "selectCategory": "Select category",
+    "resetFilters": "Reset filters",
+    "availableOnly": "Available only",
+    "browsePros": "Browse specialists"
   },
   "categories": {
     "all": "All",
@@ -45,7 +51,8 @@
     "computer": "Computer & IT",
     "cleaning": "Home Cleaning",
     "appliance": "Appliance Repair",
-    "handyman": "Handyman"
+    "handyman": "Handyman",
+    "other": "Other"
   },
   "districts": {
     "all": "All districts",
@@ -122,6 +129,7 @@
     "fullName": "Full name",
     "fullNamePlaceholder": "e.g. Sardor Karimov",
     "category": "Category",
+    "customCategoryPlaceholder": "Enter your specialty (e.g. Gardener)",
     "hourlyRate": "Hourly rate (UZS)",
     "bio": "Experience & services",
     "bioPlaceholder": "Describe your experience and the jobs you handle...",
@@ -143,8 +151,15 @@
     "signIn": "Sign in",
     "signUp": "Create account",
     "signOut": "Sign out",
+    "signOutConfirmTitle": "Sign out of your account?",
+    "signOutConfirmSub": "You will need to sign in again to place bookings.",
     "authNotice": "When Supabase env vars are configured, authentication uses your live project. Demo mode keeps all flows unlocked locally.",
-    "platformStatus": "Platform status"
+    "platformStatus": "Platform status",
+    "themeMode": "Appearance",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "signInRequired": "Sign in to continue",
+    "signInRequiredSub": "Sign in or create an account to book a service and track your orders."
   },
   "reports": {
     "title": "Reports",

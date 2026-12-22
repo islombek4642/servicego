@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
+import { getCategoryLabel } from '@/lib/mockData';
 import { useThemeMode } from '@/lib/theme';
 import type { Provider } from '@/lib/types';
 
@@ -59,7 +60,7 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
             </View>
 
             <Text style={[styles.metaText, { color: colors.muted }]}>
-              {t(`categories.${provider.category}`)} · {getDistrictLabel(provider.district, lang)}
+              {getCategoryLabel(provider.category, t)} · {getDistrictLabel(provider.district, lang)}
             </Text>
 
             <View style={styles.ratingRow}>
@@ -208,8 +209,10 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingTop: 10,
     borderTopWidth: 1,
   },
