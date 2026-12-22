@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { CATEGORIES, DISTRICTS } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
@@ -20,6 +21,7 @@ import type { DistrictKey, ServiceCategory } from '@/lib/types';
 
 export default function ProviderHubScreen() {
   const { lang, t } = useI18n();
+  const { isDesktop } = useResponsive();
   const { providers, myProviderId, upsertProviderProfile } = useAppData();
 
   const existing = providers.find((p) => p.id === myProviderId);
@@ -78,15 +80,18 @@ export default function ProviderHubScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ResponsiveContainer style={styles.inner}>
+    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <ResponsiveContainer narrow style={styles.inner}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{t('providerHub.title')}</Text>
               <Text style={styles.sub}>{t('providerHub.subtitle')}</Text>
             </View>
-            <LanguageSwitcher />
+            {!isDesktop && <LanguageSwitcher />}
           </View>
 
           {Boolean(savedMsg) && (

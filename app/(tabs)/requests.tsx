@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useAppData } from '@/lib/store';
 import type { RequestStatus, ServiceRequest } from '@/lib/types';
@@ -27,6 +28,7 @@ const STATUS_COLORS: Record<RequestStatus, { bg: string; fg: string }> = {
 
 export default function RequestsScreen() {
   const { t } = useI18n();
+  const { isDesktop } = useResponsive();
   const { requests, myProviderId, session, updateRequestStatus, addReview } = useAppData();
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
@@ -65,12 +67,15 @@ export default function RequestsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24 }]}
+        showsVerticalScrollIndicator={false}
+      >
         <ResponsiveContainer style={styles.inner}>
           <View style={styles.header}>
             <Text style={styles.title}>{t('requests.title')}</Text>
-            <LanguageSwitcher />
+            {!isDesktop && <LanguageSwitcher />}
           </View>
 
           <View style={styles.segment}>

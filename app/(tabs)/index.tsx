@@ -15,6 +15,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { CATEGORIES, DISTRICTS } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
@@ -23,6 +24,7 @@ import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 export default function ExploreScreen() {
   const { lang, t } = useI18n();
   const { providers, isSupabaseLive } = useAppData();
+  const { isDesktop, columns } = useResponsive();
   const router = useRouter();
 
   const [query, setQuery] = useState('');
@@ -43,31 +45,110 @@ export default function ExploreScreen() {
     });
   }, [lang, providers, query, selectedCategory, selectedDistrict, t]);
 
+  const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
+
+  const categoryChips = (
+    <>
+      <Pressable
+        onPress={() => setSelectedCategory('all')}
+        style={[styles.catChip, selectedCategory === 'all' && styles.catChipActive]}
+      >
+        <Text
+          style={[styles.catChipText, selectedCategory === 'all' && styles.catChipTextActive]}
+        >
+          {t('categories.all')}
+        </Text>
+      </Pressable>
+
+      {CATEGORIES.map((cat) => {
+        const active = selectedCategory === cat.key;
+        return (
+          <Pressable
+            key={cat.key}
+            onPress={() => setSelectedCategory(cat.key)}
+            style={[styles.catChip, active && styles.catChipActive]}
+          >
+            <Ionicons
+              name={cat.icon as keyof typeof Ionicons.glyphMap}
+              size={15}
+              color={active ? '#FFFFFF' : cat.color}
+            />
+            <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
+              {t(`categories.${cat.key}`)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </>
+  );
+
+  const districtChips = (
+    <>
+      <Pressable
+        onPress={() => setSelectedDistrict('all')}
+        style={[styles.distChip, selectedDistrict === 'all' && styles.distChipActive]}
+      >
+        <Text
+          style={[
+            styles.distChipText,
+            selectedDistrict === 'all' && styles.distChipTextActive,
+          ]}
+        >
+          {t('districts.all')}
+        </Text>
+      </Pressable>
+
+      {DISTRICTS.map((d) => {
+        const active = selectedDistrict === d;
+        return (
+          <Pressable
+            key={d}
+            onPress={() => setSelectedDistrict(d)}
+            style={[styles.distChip, active && styles.distChipActive]}
+          >
+            <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
+              {t(`districts.${d}`)}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </>
+  );
+
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, isDesktop && styles.scrollDesktop]}
+        showsVerticalScrollIndicator={false}
+      >
         <ResponsiveContainer style={styles.inner}>
-          {/* Top Bar */}
-          <View style={styles.topBar}>
-            <View style={styles.brandWrap}>
-              <View style={styles.logoMark}>
-                <Ionicons name="flash" size={18} color="#FFFFFF" />
+          {/* Mobile Top Bar only */}
+          {!isDesktop && (
+            <View style={styles.topBar}>
+              <View style={styles.brandWrap}>
+                <View style={styles.logoMark}>
+                  <Ionicons name="flash" size={18} color="#FFFFFF" />
+                </View>
+                <View>
+                  <Text style={styles.brandName}>{t('app.name')}</Text>
+                  <Text style={styles.statusSub}>
+                    {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={styles.brandName}>{t('app.name')}</Text>
-                <Text style={styles.statusSub}>
-                  {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
-                </Text>
-              </View>
+              <LanguageSwitcher />
             </View>
-            <LanguageSwitcher />
-          </View>
+          )}
 
           {/* Hero */}
-          <View style={styles.heroCard}>
-            <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
-            <Text style={styles.heroSub}>{t('home.heroSubtitle')}</Text>
-            <View style={styles.searchBox}>
+          <View style={[styles.heroCard, isDesktop && styles.heroCardDesktop]}>
+            <View style={isDesktop ? styles.heroTextCol : undefined}>
+              <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop]}>
+                {t('home.heroTitle')}
+              </Text>
+              <Text style={styles.heroSub}>{t('home.heroSubtitle')}</Text>
+            </View>
+            <View style={[styles.searchBox, isDesktop && styles.searchBoxDesktop]}>
               <Ionicons name="search" size={18} color={THEME.textMuted} />
               <TextInput
                 value={query}
@@ -93,78 +174,30 @@ export default function ExploreScreen() {
           )}
 
           {/* Category Filter */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsRow}
-          >
-            <Pressable
-              onPress={() => setSelectedCategory('all')}
-              style={[styles.catChip, selectedCategory === 'all' && styles.catChipActive]}
+          {isDesktop ? (
+            <View style={styles.wrapRow}>{categoryChips}</View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
             >
-              <Text
-                style={[styles.catChipText, selectedCategory === 'all' && styles.catChipTextActive]}
-              >
-                {t('categories.all')}
-              </Text>
-            </Pressable>
-
-            {CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat.key;
-              return (
-                <Pressable
-                  key={cat.key}
-                  onPress={() => setSelectedCategory(cat.key)}
-                  style={[styles.catChip, active && styles.catChipActive]}
-                >
-                  <Ionicons
-                    name={cat.icon as keyof typeof Ionicons.glyphMap}
-                    size={15}
-                    color={active ? '#FFFFFF' : cat.color}
-                  />
-                  <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
-                    {t(`categories.${cat.key}`)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+              {categoryChips}
+            </ScrollView>
+          )}
 
           {/* District Filter */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chipsRow}
-          >
-            <Pressable
-              onPress={() => setSelectedDistrict('all')}
-              style={[styles.distChip, selectedDistrict === 'all' && styles.distChipActive]}
+          {isDesktop ? (
+            <View style={styles.wrapRow}>{districtChips}</View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}
             >
-              <Text
-                style={[
-                  styles.distChipText,
-                  selectedDistrict === 'all' && styles.distChipTextActive,
-                ]}
-              >
-                {t('districts.all')}
-              </Text>
-            </Pressable>
-
-            {DISTRICTS.map((d) => {
-              const active = selectedDistrict === d;
-              return (
-                <Pressable
-                  key={d}
-                  onPress={() => setSelectedDistrict(d)}
-                  style={[styles.distChip, active && styles.distChipActive]}
-                >
-                  <Text style={[styles.distChipText, active && styles.distChipTextActive]}>
-                    {t(`districts.${d}`)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+              {districtChips}
+            </ScrollView>
+          )}
 
           {/* Section Header */}
           <View style={styles.sectionHeader}>
@@ -174,7 +207,7 @@ export default function ExploreScreen() {
             </Text>
           </View>
 
-          {/* Provider List */}
+          {/* Provider List / Responsive Grid */}
           {filtered.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons name="search-outline" size={32} color={THEME.textMuted} />
@@ -182,14 +215,15 @@ export default function ExploreScreen() {
               <Text style={styles.emptySub}>{t('home.emptySubtitle')}</Text>
             </View>
           ) : (
-            <View style={styles.list}>
+            <View style={columns > 1 ? styles.grid : styles.list}>
               {filtered.map((item) => (
-                <ProviderCard
-                  key={item.id}
-                  provider={item}
-                  onPress={() => router.push(`/provider/${item.id}`)}
-                  onBook={() => setBookingTarget(item)}
-                />
+                <View key={item.id} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
+                  <ProviderCard
+                    provider={item}
+                    onPress={() => router.push(`/provider/${item.id}`)}
+                    onBook={() => setBookingTarget(item)}
+                  />
+                </View>
               ))}
             </View>
           )}
@@ -219,8 +253,13 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 32,
   },
+  scrollDesktop: {
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 48,
+  },
   inner: {
-    gap: 14,
+    gap: 16,
   },
   topBar: {
     flexDirection: 'row',
@@ -259,16 +298,31 @@ const styles = StyleSheet.create({
     borderColor: THEME.border,
     gap: 8,
   },
+  heroCardDesktop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 24,
+    gap: 24,
+  },
+  heroTextCol: {
+    flex: 1,
+    gap: 6,
+  },
   heroTitle: {
     fontSize: 21,
     fontWeight: '800',
     color: THEME.text,
     lineHeight: 27,
   },
+  heroTitleDesktop: {
+    fontSize: 26,
+    lineHeight: 33,
+  },
   heroSub: {
-    fontSize: 13.5,
+    fontSize: 14,
     color: THEME.textSecondary,
-    lineHeight: 19,
+    lineHeight: 20,
   },
   searchBox: {
     marginTop: 6,
@@ -280,7 +334,11 @@ const styles = StyleSheet.create({
     borderColor: THEME.border,
     borderRadius: 12,
     paddingHorizontal: 12,
-    minHeight: 44,
+    minHeight: 46,
+  },
+  searchBoxDesktop: {
+    marginTop: 0,
+    width: 380,
   },
   searchInput: {
     flex: 1,
@@ -306,6 +364,11 @@ const styles = StyleSheet.create({
   chipsRow: {
     gap: 8,
     paddingVertical: 2,
+  },
+  wrapRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   catChip: {
     flexDirection: 'row',
@@ -355,17 +418,22 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 16.5,
+    fontSize: 17,
     fontWeight: '700',
     color: THEME.text,
   },
   resultsCount: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: THEME.textMuted,
     fontWeight: '500',
   },
   list: {
     gap: 12,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
   },
   emptyCard: {
     backgroundColor: THEME.surface,

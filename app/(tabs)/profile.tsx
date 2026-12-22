@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useAppData } from '@/lib/store';
 import type { LanguageCode } from '@/lib/types';
@@ -16,6 +17,7 @@ const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
 
 export default function ProfileScreen() {
   const { lang, setLang, t } = useI18n();
+  const { isDesktop } = useResponsive();
   const { session, isSupabaseLive, signIn, signUp, signOut } = useAppData();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -34,9 +36,12 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ResponsiveContainer style={styles.inner}>
+    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <ResponsiveContainer narrow style={styles.inner}>
           <Text style={styles.title}>{t('profile.title')}</Text>
 
           {/* Language Card */}

@@ -6,7 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { BookingModal } from '@/components/BookingModal';
 import { formatUzs } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { WebTopNav } from '@/components/WebTopNav';
 import { THEME } from '@/constants/theme';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useAppData } from '@/lib/store';
 
@@ -14,6 +16,7 @@ export default function ProviderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { lang, t } = useI18n();
+  const { isDesktop } = useResponsive();
   const { providers, reviews } = useAppData();
 
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -51,8 +54,12 @@ export default function ProviderDetailScreen() {
     .toUpperCase();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.safe} edges={isDesktop ? [] : ['top']}>
+      {isDesktop && <WebTopNav />}
+      <ScrollView
+        contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 48 }]}
+        showsVerticalScrollIndicator={false}
+      >
         <ResponsiveContainer style={styles.inner}>
           <Pressable onPress={() => router.back()} style={styles.navBack}>
             <Ionicons name="arrow-back" size={20} color={THEME.text} />
@@ -66,101 +73,126 @@ export default function ProviderDetailScreen() {
             </View>
           )}
 
-          {/* Profile Header Card */}
-          <View style={styles.card}>
-            <View style={styles.topRow}>
-              <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name}>{provider.fullName}</Text>
-                  {provider.isVerified && (
-                    <Ionicons name="checkmark-circle" size={18} color={THEME.primary} />
-                  )}
-                </View>
-                <Text style={styles.meta}>
-                  {t(`categories.${provider.category}`)} · {t(`districts.${provider.district}`)}
-                </Text>
-                <View style={styles.ratingRow}>
-                  <Ionicons name="star" size={15} color={THEME.warning} />
-                  <Text style={styles.ratingText}>{provider.ratingAvg.toFixed(1)}</Text>
-                  <Text style={styles.reviewsCount}>
-                    ({provider.reviewsCount} {t('common.reviews')})
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.statsGrid}>
-              <View style={styles.statBox}>
-                <Text style={styles.statLabel}>{t('providerDetail.startingPrice')}</Text>
-                <Text style={styles.statVal}>
-                  {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}
-                </Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statLabel}>{t('providerDetail.responseTime')}</Text>
-                <Text style={styles.statVal}>
-                  ~{provider.responseMinutes} {t('providerDetail.minutes')}
-                </Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statLabel}>{t('providerDetail.completedJobs')}</Text>
-                <Text style={styles.statVal}>{provider.completedJobs}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Bio & Skills */}
-          <View style={styles.card}>
-            <Text style={styles.sectionTitle}>{t('providerDetail.about')}</Text>
-            <Text style={styles.bio}>{bioText}</Text>
-
-            <Text style={[styles.sectionTitle, { marginTop: 6 }]}>
-              {t('providerDetail.skills')}
-            </Text>
-            <View style={styles.skillsWrap}>
-              {provider.skills.map((skill) => (
-                <View key={skill} style={styles.skillChip}>
-                  <Text style={styles.skillText}>{skill}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
-          {/* Reviews */}
-          <View style={styles.card}>
-            <Text style={styles.sectionTitle}>{t('providerDetail.reviewsTitle')}</Text>
-            {providerReviews.length === 0 ? (
-              <Text style={styles.emptyReviews}>{t('providerDetail.noReviews')}</Text>
-            ) : (
-              <View style={styles.reviewsList}>
-                {providerReviews.map((rev) => (
-                  <View key={rev.id} style={styles.reviewItem}>
-                    <View style={styles.reviewTop}>
-                      <Text style={styles.reviewAuthor}>{rev.authorName}</Text>
-                      <View style={styles.ratingRow}>
-                        <Ionicons name="star" size={13} color={THEME.warning} />
-                        <Text style={styles.reviewScore}>{rev.rating}</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.reviewComment}>{rev.comment}</Text>
+          {/* Main Layout: 2 columns on desktop */}
+          <View style={isDesktop ? { flexDirection: 'row', gap: 20, alignItems: 'flex-start' } : { gap: 14 }}>
+            <View style={{ flex: 1, gap: 14 }}>
+              {/* Profile Header Card */}
+              <View style={styles.card}>
+                <View style={styles.topRow}>
+                  <View style={[styles.avatar, { backgroundColor: provider.avatarColor }]}>
+                    <Text style={styles.avatarText}>{initials}</Text>
                   </View>
-                ))}
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <View style={styles.nameRow}>
+                      <Text style={styles.name}>{provider.fullName}</Text>
+                      {provider.isVerified && (
+                        <Ionicons name="checkmark-circle" size={18} color={THEME.primary} />
+                      )}
+                    </View>
+                    <Text style={styles.meta}>
+                      {t(`categories.${provider.category}`)} · {t(`districts.${provider.district}`)}
+                    </Text>
+                    <View style={styles.ratingRow}>
+                      <Ionicons name="star" size={15} color={THEME.warning} />
+                      <Text style={styles.ratingText}>{provider.ratingAvg.toFixed(1)}</Text>
+                      <Text style={styles.reviewsCount}>
+                        ({provider.reviewsCount} {t('common.reviews')})
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.statsGrid}>
+                  <View style={styles.statBox}>
+                    <Text style={styles.statLabel}>{t('providerDetail.startingPrice')}</Text>
+                    <Text style={styles.statVal}>
+                      {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}
+                    </Text>
+                  </View>
+                  <View style={styles.statBox}>
+                    <Text style={styles.statLabel}>{t('providerDetail.responseTime')}</Text>
+                    <Text style={styles.statVal}>
+                      ~{provider.responseMinutes} {t('providerDetail.minutes')}
+                    </Text>
+                  </View>
+                  <View style={styles.statBox}>
+                    <Text style={styles.statLabel}>{t('providerDetail.completedJobs')}</Text>
+                    <Text style={styles.statVal}>{provider.completedJobs}</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Bio & Skills */}
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>{t('providerDetail.about')}</Text>
+                <Text style={styles.bio}>{bioText}</Text>
+
+                <Text style={[styles.sectionTitle, { marginTop: 6 }]}>
+                  {t('providerDetail.skills')}
+                </Text>
+                <View style={styles.skillsWrap}>
+                  {provider.skills.map((skill) => (
+                    <View key={skill} style={styles.skillChip}>
+                      <Text style={styles.skillText}>{skill}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+
+              {/* Reviews */}
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>{t('providerDetail.reviewsTitle')}</Text>
+                {providerReviews.length === 0 ? (
+                  <Text style={styles.emptyReviews}>{t('providerDetail.noReviews')}</Text>
+                ) : (
+                  <View style={styles.reviewsList}>
+                    {providerReviews.map((rev) => (
+                      <View key={rev.id} style={styles.reviewItem}>
+                        <View style={styles.reviewTop}>
+                          <Text style={styles.reviewAuthor}>{rev.authorName}</Text>
+                          <View style={styles.ratingRow}>
+                            <Ionicons name="star" size={13} color={THEME.warning} />
+                            <Text style={styles.reviewScore}>{rev.rating}</Text>
+                          </View>
+                        </View>
+                        <Text style={styles.reviewComment}>{rev.comment}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+            </View>
+
+            {isDesktop && (
+              <View style={[styles.card, { width: 340 }]}>
+                <Text style={styles.statLabel}>{t('providerDetail.startingPrice')}</Text>
+                <Text style={{ fontSize: 22, fontWeight: '800', color: THEME.text }}>
+                  {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}{' '}
+                  <Text style={{ fontSize: 13, fontWeight: '500', color: THEME.textMuted }}>
+                    {t('common.perHour')}
+                  </Text>
+                </Text>
+                <Text style={{ fontSize: 13, color: THEME.textSecondary }}>
+                  {t('providerDetail.responseTime')}: ~{provider.responseMinutes} {t('providerDetail.minutes')}
+                </Text>
+                <Pressable onPress={() => setBookingOpen(true)} style={styles.ctaBtn}>
+                  <Text style={styles.ctaText}>{t('providerDetail.requestService')}</Text>
+                </Pressable>
               </View>
             )}
           </View>
         </ResponsiveContainer>
       </ScrollView>
 
-      <View style={styles.bottomBar}>
-        <ResponsiveContainer>
-          <Pressable onPress={() => setBookingOpen(true)} style={styles.ctaBtn}>
-            <Text style={styles.ctaText}>{t('providerDetail.requestService')}</Text>
-          </Pressable>
-        </ResponsiveContainer>
-      </View>
+      {!isDesktop && (
+        <View style={styles.bottomBar}>
+          <ResponsiveContainer>
+            <Pressable onPress={() => setBookingOpen(true)} style={styles.ctaBtn}>
+              <Text style={styles.ctaText}>{t('providerDetail.requestService')}</Text>
+            </Pressable>
+          </ResponsiveContainer>
+        </View>
+      )}
 
       <BookingModal
         visible={bookingOpen}
