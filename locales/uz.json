@@ -33,7 +33,10 @@
     "loading": "Yuklanmoqda...",
     "demoMode": "Demo rejim (lokal ma’lumotlar)",
     "supabaseConnected": "Supabase ulangan",
-    "close": "Yopish"
+    "close": "Yopish",
+    "call": "Qo‘ng‘iroq qilish",
+    "viewOrder": "Buyurtmani ko‘rish →",
+    "becomeProCta": "Usta sifatida ro‘yxatdan o‘tish"
   },
   "categories": {
     "all": "Barchasi",

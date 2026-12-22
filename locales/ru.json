@@ -33,7 +33,10 @@
     "loading": "Загрузка...",
     "demoMode": "Демо-режим (локальные данные)",
     "supabaseConnected": "Supabase подключён",
-    "close": "Закрыть"
+    "close": "Закрыть",
+    "call": "Позвонить",
+    "viewOrder": "Перейти к заказу →",
+    "becomeProCta": "Зарегистрироваться как мастер"
   },
   "categories": {
     "all": "Все",

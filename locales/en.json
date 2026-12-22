@@ -33,7 +33,10 @@
     "loading": "Loading...",
     "demoMode": "Demo mode (local data)",
     "supabaseConnected": "Supabase connected",
-    "close": "Close"
+    "close": "Close",
+    "call": "Call",
+    "viewOrder": "View order →",
+    "becomeProCta": "Register as a Pro"
   },
   "categories": {
     "all": "All",

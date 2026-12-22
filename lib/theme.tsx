@@ -30,6 +30,8 @@ export interface TalmoPalette {
   segThumb: string;
   tooltipBg: string;
   tooltipText: string;
+  cardShadow: string;
+  pillShadow: string;
 }
 
 const LIGHT_PALETTE: TalmoPalette = {
@@ -58,6 +60,8 @@ const LIGHT_PALETTE: TalmoPalette = {
   segThumb: '#fafafa',
   tooltipBg: '#080808',
   tooltipText: '#f2f2f2',
+  cardShadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 14px 30px -20px rgba(0, 0, 0, 0.16)',
+  pillShadow: '0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 24px -16px rgba(0, 0, 0, 0.18)',
 };
 
 const DARK_PALETTE: TalmoPalette = {
@@ -86,6 +90,8 @@ const DARK_PALETTE: TalmoPalette = {
   segThumb: '#2a2a2a',
   tooltipBg: '#e0e0e0',
   tooltipText: '#080808',
+  cardShadow: '0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -20px rgba(0, 0, 0, 0.85)',
+  pillShadow: '0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -20px rgba(0, 0, 0, 0.85)',
 };
 
 const THEME_STORAGE_KEY = 'service_go_theme_v1';
@@ -174,6 +180,34 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      if (!document.getElementById('urbanist-font-link')) {
+        const link = document.createElement('link');
+        link.id = 'urbanist-font-link';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap';
+        document.head.appendChild(link);
+      }
+      if (!document.getElementById('talmo-global-styles')) {
+        const style = document.createElement('style');
+        style.id = 'talmo-global-styles';
+        style.textContent = `
+          html, body {
+            font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          * {
+            font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+          }
+          ::view-transition-old(root),
+          ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+          }
+        `;
+        document.head.appendChild(style);
+      }
       document.body.style.backgroundColor = colors.bg;
       document.body.style.color = colors.ink;
     }

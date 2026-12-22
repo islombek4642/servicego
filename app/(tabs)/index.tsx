@@ -198,6 +198,7 @@ export default function ExploreScreen() {
             >
               <Ionicons name="search" size={18} color={colors.muted} />
               <TextInput
+                nativeID="search-providers"
                 value={query}
                 onChangeText={setQuery}
                 placeholder={t('common.searchPlaceholder')}
@@ -221,7 +222,20 @@ export default function ExploreScreen() {
               ]}
             >
               <Ionicons name="checkmark-circle" size={18} color={colors.up} />
-              <Text style={[styles.toastText, { color: colors.up }]}>{toast}</Text>
+              <Text style={[styles.toastText, { color: colors.up, flex: 1 }]}>{toast}</Text>
+              <Pressable
+                onPress={() => router.push('/requests')}
+                style={{
+                  backgroundColor: colors.accent,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 9999,
+                }}
+              >
+                <Text style={{ color: colors.accentInk, fontSize: 12, fontWeight: '600' }}>
+                  {t('common.viewOrder')}
+                </Text>
+              </Pressable>
             </View>
           )}
 

@@ -14,12 +14,11 @@ export function WebTopNav() {
 
   const navItems: {
     label: string;
-    href: '/' | '/requests' | '/reports' | '/provider' | '/profile';
+    href: '/' | '/requests' | '/provider' | '/profile';
     match: string[];
   }[] = [
     { label: t('tabs.explore'), href: '/', match: ['/', '/index'] },
     { label: t('tabs.requests'), href: '/requests', match: ['/requests'] },
-    { label: t('tabs.reports'), href: '/reports', match: ['/reports'] },
     { label: t('tabs.provider'), href: '/provider', match: ['/provider'] },
     { label: t('tabs.profile'), href: '/profile', match: ['/profile'] },
   ];
@@ -106,6 +105,7 @@ export function WebTopNav() {
           style={[
             styles.navPillWrap,
             { backgroundColor: colors.raised, borderColor: colors.line },
+            Platform.OS === 'web' ? { boxShadow: colors.pillShadow } : undefined,
           ]}
         >
           {activeLayout &&
@@ -179,6 +179,7 @@ export function WebTopNav() {
             style={[
               styles.iconCircle,
               { backgroundColor: colors.raised, borderColor: colors.line },
+              Platform.OS === 'web' ? { boxShadow: colors.pillShadow } : undefined,
             ]}
             accessibilityLabel="Toggle theme"
           >

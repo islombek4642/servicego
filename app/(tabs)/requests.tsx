@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -9,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
@@ -23,6 +25,7 @@ export default function RequestsScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
+  const router = useRouter();
   const { requests, myProviderId, session, updateRequestStatus, addReview } = useAppData();
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
@@ -36,13 +39,8 @@ export default function RequestsScreen() {
   );
 
   const providerRequests = useMemo(
-    () =>
-      myProviderId
-        ? requests.filter((r) => r.providerId === myProviderId)
-        : session.isDemo
-          ? requests.slice(0, 2)
-          : [],
-    [myProviderId, requests, session.isDemo]
+    () => (myProviderId ? requests.filter((r) => r.providerId === myProviderId) : []),
+    [myProviderId, requests]
   );
 
   const list = tab === 'client' ? clientRequests : providerRequests;
@@ -123,6 +121,16 @@ export default function RequestsScreen() {
               <Text style={[styles.emptyText, { color: colors.muted }]}>
                 {tab === 'client' ? t('requests.emptyClient') : t('requests.emptyProvider')}
               </Text>
+              {tab === 'provider' && !myProviderId && (
+                <Pressable
+                  onPress={() => router.push('/provider')}
+                  style={[styles.primaryBtn, { backgroundColor: colors.accent, marginTop: 6 }]}
+                >
+                  <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
+                    {t('common.becomeProCta')}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           ) : (
             <View style={isDesktop ? styles.grid : styles.list}>
@@ -188,6 +196,16 @@ export default function RequestsScreen() {
                     </View>
 
                     <View style={styles.actionsRow}>
+                      <Pressable
+                        onPress={() =>
+                          Linking.openURL(`tel:${req.clientPhone.replace(/\s+/g, '')}`).catch(() => {})
+                        }
+                        style={[styles.ghostBtn, { backgroundColor: colors.well }]}
+                      >
+                        <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
+                          {t('common.call')}
+                        </Text>
+                      </Pressable>
                       {tab === 'provider' && req.status === 'pending' && (
                         <Pressable
                           onPress={() => updateRequestStatus(req.id, 'accepted')}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
@@ -32,7 +32,13 @@ export function ProviderCard({ provider, onPress, onBook }: ProviderCardProps) {
       : provider.bio[lang] ?? provider.bio.uz;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: colors.card, borderColor: colors.line },
+        Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+      ]}
+    >
       <Pressable
         onPress={onPress}
         style={({ pressed }) => [styles.cardBody, pressed && styles.cardPressed]}

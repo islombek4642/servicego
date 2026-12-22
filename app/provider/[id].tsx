@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,7 +72,20 @@ export default function ProviderDetailScreen() {
           {Boolean(toast) && (
             <View style={[styles.toast, { backgroundColor: colors.upSoft, borderColor: colors.line }]}>
               <Ionicons name="checkmark-circle" size={18} color={colors.up} />
-              <Text style={[styles.toastText, { color: colors.up }]}>{toast}</Text>
+              <Text style={[styles.toastText, { color: colors.up, flex: 1 }]}>{toast}</Text>
+              <Pressable
+                onPress={() => router.push('/requests')}
+                style={{
+                  backgroundColor: colors.accent,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 9999,
+                }}
+              >
+                <Text style={{ color: colors.accentInk, fontSize: 12, fontWeight: '600' }}>
+                  {t('common.viewOrder')}
+                </Text>
+              </Pressable>
             </View>
           )}
 
@@ -195,6 +208,16 @@ export default function ProviderDetailScreen() {
                     {t('providerDetail.requestService')}
                   </Text>
                 </Pressable>
+                <Pressable
+                  onPress={() =>
+                    Linking.openURL(`tel:${provider.phone.replace(/\s+/g, '')}`).catch(() => {})
+                  }
+                  style={[styles.ctaBtn, { backgroundColor: colors.well }]}
+                >
+                  <Text style={[styles.ctaText, { color: colors.ink }]}>
+                    {t('common.call')} · {provider.phone}
+                  </Text>
+                </Pressable>
               </View>
             )}
           </View>
@@ -203,8 +226,19 @@ export default function ProviderDetailScreen() {
 
       {!isDesktop && (
         <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.line }]}>
-          <ResponsiveContainer>
-            <Pressable onPress={() => setBookingOpen(true)} style={[styles.ctaBtn, { backgroundColor: colors.accent }]}>
+          <ResponsiveContainer style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable
+              onPress={() =>
+                Linking.openURL(`tel:${provider.phone.replace(/\s+/g, '')}`).catch(() => {})
+              }
+              style={[styles.ctaBtn, { backgroundColor: colors.well, paddingHorizontal: 18 }]}
+            >
+              <Text style={[styles.ctaText, { color: colors.ink }]}>{t('common.call')}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setBookingOpen(true)}
+              style={[styles.ctaBtn, { flex: 1, backgroundColor: colors.accent }]}
+            >
               <Text style={[styles.ctaText, { color: colors.accentInk }]}>
                 {t('providerDetail.requestService')}
               </Text>
