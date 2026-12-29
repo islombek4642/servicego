@@ -70,3 +70,4 @@ const styles = StyleSheet.create({
   priceBlock: { height: 18, width: 110, borderRadius: 8 },
   btnBlock: { height: 34, width: 96, borderRadius: 9999 },
 });
+

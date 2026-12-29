@@ -18,3 +18,4 @@
 - **Where Service Go wins:** Clean mobile-first booking flow, structured order statuses (`pending` → `accepted` → `in_progress` → `completed`), transparent starting hourly rates in UZS, and 0% commission at launch.
 - **Where Service Go is currently weaker (honest gaps):** Smaller initial specialist density than established classifieds; no in-app Payme/Click escrow yet; no SMS OTP login yet.
 - **How to message it:** Position Service Go as the fastest way to find a *verified* specialist in your *exact district* with clear starting prices — not a generic classifieds board.
+

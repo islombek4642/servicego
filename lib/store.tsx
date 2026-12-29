@@ -88,7 +88,7 @@ const DEMO_USER: UserSession = {
   id: 'demo-client',
   email: 'demo@servicego.uz',
   fullName: 'Mehmon / Guest',
-  role: 'admin',
+  role: 'client',
   isDemo: true,
 };
 

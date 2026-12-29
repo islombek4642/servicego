@@ -33,3 +33,4 @@ Target high-intent local queries that lead directly to category/district pages:
 - **Hook 1 (`uz`):** "Uyda truba yorilganda birinchi bo'lib qiladigan 3 ta xato (va ustaga ortiqcha pul to'lamaslik yo'li)"
 - **Hook 2 (`ru`):** "Сколько на самом деле стоит вызвать электрика в Ташкенте? Разбираем честные цены без накруток."
 - **Hook 3 (`uz`):** "Tanish-bilishdan usta qidirishni to'xtating — tumaningizdagi tasdiqlangan ustalarni 1 daqiqada ko'ring."
+

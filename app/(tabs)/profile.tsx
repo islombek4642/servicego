@@ -36,6 +36,7 @@ export default function ProfileScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
@@ -43,6 +44,10 @@ export default function ProfileScreen() {
   const handleAuth = async () => {
     if (!email.trim() || !password.trim() || (mode === 'signup' && !fullName.trim())) {
       setAuthError(t('booking.submitError'));
+      return;
+    }
+    if (mode === 'signup' && !acceptedTerms) {
+      setAuthError(t('legal.mustAgree'));
       return;
     }
     setAuthError('');
@@ -362,6 +367,37 @@ export default function ProfileScreen() {
                   </Pressable>
                 </View>
 
+                {mode === 'signup' && (
+                  <View style={{ gap: 6, marginTop: 2 }}>
+                    <Pressable
+                      onPress={() => setAcceptedTerms((prev) => !prev)}
+                      style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}
+                    >
+                      <Ionicons
+                        name={acceptedTerms ? 'checkbox' : 'square-outline'}
+                        size={20}
+                        color={acceptedTerms ? colors.accent : colors.muted}
+                        style={{ marginTop: 1 }}
+                      />
+                      <Text style={{ flex: 1, fontSize: 12.5, color: colors.muted, lineHeight: 18 }}>
+                        {t('legal.agreeNote')}
+                      </Text>
+                    </Pressable>
+                    <View style={{ flexDirection: 'row', gap: 12, paddingLeft: 30 }}>
+                      <Pressable onPress={() => router.push('/legal/terms' as Href)}>
+                        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.accent }}>
+                          {t('legal.terms')}
+                        </Text>
+                      </Pressable>
+                      <Pressable onPress={() => router.push('/legal/privacy' as Href)}>
+                        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.accent }}>
+                          {t('legal.privacy')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                )}
+
                 {Boolean(authError) && (
                   <Text style={[styles.errorText, { color: colors.down }]}>{authError}</Text>
                 )}
@@ -387,7 +423,7 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          {(session.role === 'admin' || session.isDemo) && (
+          {!session.isDemo && session.role === 'admin' && (
             <Pressable
               onPress={() => router.push('/admin' as Href)}
               style={[

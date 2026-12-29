@@ -32,3 +32,4 @@ Users can switch between 3 brand accent presets in **Profile → Preferences** (
 1. **Cobalt (Default):** `#2563EB` (light) / `#3B82F6` (dark), `#FFFFFF` ink — high-trust modern marketplace blue.
 2. **Amber Craft:** `#D97706` (light) / `#F59E0B` (dark), `#FFFFFF` / `#0a0a0a` ink — warm craft & home-repair tone.
 3. **Monochrome:** `#0a0a0a` (light) / `#e0e0e0` (dark) — minimal editorial contrast.
+

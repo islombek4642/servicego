@@ -16,7 +16,7 @@ export default function AdminScreen() {
   const { colors } = useThemeMode();
   const { session, providers, reports, verifyProvider, resolveReport } = useAppData();
 
-  const isAdmin = session.role === 'admin' || session.isDemo;
+  const isAdmin = !session.isDemo && session.role === 'admin';
 
   const pendingProviders = useMemo(
     () => providers.filter((p) => p.verificationStatus === 'pending'),
@@ -35,7 +35,7 @@ export default function AdminScreen() {
           <Ionicons name="lock-closed-outline" size={32} color={colors.muted} />
           <Text style={[styles.deniedText, { color: colors.ink }]}>{t('admin.accessDenied')}</Text>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
             style={[styles.pillBtn, { backgroundColor: colors.accent }]}
           >
             <Text style={[styles.pillBtnText, { color: colors.accentInk }]}>{t('common.back')}</Text>
@@ -52,7 +52,11 @@ export default function AdminScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          <Pressable onPress={() => router.back()} style={styles.navBack} hitSlop={8}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+            style={styles.navBack}
+            hitSlop={8}
+          >
             <Ionicons name="arrow-back" size={20} color={colors.ink} />
             <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
           </Pressable>

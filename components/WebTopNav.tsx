@@ -22,7 +22,11 @@ export function WebTopNav() {
   }[] = [
     { label: t('tabs.explore'), href: '/', match: ['/', '/index'] },
     { label: t('tabs.requests'), href: '/requests', match: ['/requests'] },
-    { label: t('tabs.profile'), href: '/profile', match: ['/profile', '/become-pro'] },
+    {
+      label: t('tabs.profile'),
+      href: '/profile',
+      match: ['/profile', '/become-pro', '/admin', '/legal/privacy', '/legal/terms'],
+    },
   ];
 
   const activeIndex = Math.max(

@@ -21,7 +21,11 @@ export default function PrivacyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          <Pressable onPress={() => router.back()} style={styles.navBack} hitSlop={8}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+            style={styles.navBack}
+            hitSlop={8}
+          >
             <Ionicons name="arrow-back" size={20} color={colors.ink} />
             <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
           </Pressable>

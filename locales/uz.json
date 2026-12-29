@@ -248,6 +248,7 @@
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanish shartlari",
     "agreeNote": "Ro‘yxatdan o‘tish orqali siz Foydalanish shartlari va Maxfiylik siyosatiga rozilik bildirasiz.",
+    "mustAgree": "Davom etish uchun Foydalanish shartlari va Maxfiylik siyosatiga rozilik bering.",
     "privacyBody": "Service Go foydalanuvchi nomi, telefon raqami, tuman va buyurtma tafsilotlarini faqat usta bilan bog‘lash va xizmat sifatini ta’minlash uchun saqlaydi. Ma’lumotlar Supabase orqali himoyalangan holda saqlanadi va uchinchi shaxslarga sotilmaydi. Profilni o‘chirish yoki ma’lumotlarni olib tashlash uchun support@servicego.uz manziliga murojaat qiling.",
     "termsBody": "Service Go — mijozlar va mahalliy ustalarni bog‘lovchi bepul e’lon va buyurtma platformasi. Xizmat narxi, kafolat va bajarilish sifati bevosita mijoz va usta o‘rtasida kelishiladi. Soxta e’lonlar, haqorat yoki firibgarlik holatlarida profil admin tomonidan bloklanadi."
   },

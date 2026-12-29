@@ -61,3 +61,4 @@ For a free lead-gen launch in Tashkent & major regions:
 4. **Test 4 — Supply Landing Copy (`0% commission` vs `Clients in your district`)**
    - *Hypothesis:* Leading with local district demand ("Chilonzor va Yunusobodda mijozlar kutmoqda") will outperform generic "0% commission" on `pro_registered` conversion.
    - *Primary Metric:* `pro_registered` per `/become-pro` visit.
+
