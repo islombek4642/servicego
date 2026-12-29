@@ -5,6 +5,7 @@ import {
   Image,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { formatUzs } from '@/components/ProviderCard';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
@@ -37,15 +39,16 @@ export function ProviderDetailDrawer({
   onContact,
 }: ProviderDetailDrawerProps) {
   const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { lang, t } = useI18n();
   const { colors } = useThemeMode();
   const { reviews } = useAppData();
 
   const initialHeight = Math.round(screenHeight * 0.68);
-  const fullHeight = Math.round(screenHeight * 0.96);
+  const fullHeight = screenHeight;
 
   const [expanded, setExpanded] = useState(false);
-  const sheetHeight = useRef(new Animated.Value(initialHeight)).current;
+  const sheetHeight = useRef(new Animated.Value(0)).current;
   const expandedRef = useRef(false);
 
   useEffect(() => {
@@ -56,16 +59,33 @@ export function ProviderDetailDrawer({
     if (visible) {
       setExpanded(false);
       expandedRef.current = false;
-      sheetHeight.setValue(initialHeight);
+      sheetHeight.setValue(0);
+      Animated.timing(sheetHeight, {
+        toValue: initialHeight,
+        duration: 280,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: false,
+      }).start();
     }
   }, [initialHeight, sheetHeight, visible]);
+
+  const animateClose = () => {
+    Animated.timing(sheetHeight, {
+      toValue: 0,
+      duration: 200,
+      easing: Easing.bezier(0.4, 0, 1, 1),
+      useNativeDriver: false,
+    }).start(() => {
+      onClose();
+    });
+  };
 
   const expandToFull = () => {
     setExpanded(true);
     expandedRef.current = true;
     Animated.timing(sheetHeight, {
       toValue: fullHeight,
-      duration: 240,
+      duration: 260,
       easing: Easing.bezier(0.22, 1, 0.36, 1),
       useNativeDriver: false,
     }).start();
@@ -73,24 +93,25 @@ export function ProviderDetailDrawer({
 
   const panResponder = useRef(
     PanResponder.create({
+      onStartShouldSetPanResponder: () => !expandedRef.current,
       onMoveShouldSetPanResponder: (_, gesture) =>
-        !expandedRef.current && Math.abs(gesture.dy) > 8,
+        !expandedRef.current && Math.abs(gesture.dy) > 6,
       onPanResponderMove: (_, gesture) => {
         if (expandedRef.current) return;
         const nextH = Math.max(
-          Math.round(initialHeight * 0.6),
+          Math.round(initialHeight * 0.55),
           Math.min(fullHeight, initialHeight - gesture.dy)
         );
         sheetHeight.setValue(nextH);
       },
       onPanResponderRelease: (_, gesture) => {
         if (expandedRef.current) return;
-        if (gesture.dy < -45 || gesture.vy < -0.5) {
+        if (gesture.dy < -36 || gesture.vy < -0.4) {
           expandToFull();
           return;
         }
         if (gesture.dy > 90 || gesture.vy > 0.7) {
-          onClose();
+          animateClose();
           return;
         }
         Animated.spring(sheetHeight, {
@@ -121,12 +142,12 @@ export function ProviderDetailDrawer({
     .toUpperCase();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={animateClose}>
       <View style={styles.backdrop}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => {
-            if (!expanded) onClose();
+            if (!expanded) animateClose();
           }}
         />
         <Animated.View
@@ -136,16 +157,24 @@ export function ProviderDetailDrawer({
               height: sheetHeight,
               backgroundColor: colors.card,
               borderColor: colors.line,
+              borderTopLeftRadius: expanded ? 0 : 24,
+              borderTopRightRadius: expanded ? 0 : 24,
+              borderTopWidth: expanded ? 0 : 1,
+              paddingTop: expanded ? insets.top : 0,
             },
           ]}
         >
           {/* Top Bar with Left Close Button + Drag Handle */}
           <View
             {...(!expanded ? panResponder.panHandlers : {})}
-            style={[styles.topHeader, { borderBottomColor: colors.line }]}
+            style={[
+              styles.topHeader,
+              { borderBottomColor: colors.line },
+              Platform.OS === 'web' && !expanded ? ({ touchAction: 'none' } as object) : undefined,
+            ]}
           >
             <Pressable
-              onPress={onClose}
+              onPress={animateClose}
               accessibilityRole="button"
               accessibilityLabel={t('common.close')}
               hitSlop={10}
@@ -243,7 +272,16 @@ export function ProviderDetailDrawer({
           </ScrollView>
 
           {/* Bottom Actions */}
-          <View style={[styles.bottomActions, { borderTopColor: colors.line, backgroundColor: colors.card }]}>
+          <View
+            style={[
+              styles.bottomActions,
+              {
+                borderTopColor: colors.line,
+                backgroundColor: colors.card,
+                paddingBottom: Math.max(12, insets.bottom + 8),
+              },
+            ]}
+          >
             <Pressable
               onPress={() => openPhoneCall(provider.phone)}
               style={[styles.callBtn, { backgroundColor: colors.well }]}
@@ -278,8 +316,6 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: 'hidden',
@@ -400,7 +436,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
   },
   callBtn: {
