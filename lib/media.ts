@@ -1,7 +1,9 @@
 import { Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
-export async function pickAndUploadImage(folder: 'portfolio' | 'verification' | 'orders' | 'chat'): Promise<string | null> {
+export async function pickAndUploadImage(
+  folder: 'portfolio' | 'verification' | 'orders' | 'chat' | 'avatars'
+): Promise<string | null> {
   if (Platform.OS !== 'web' || typeof document === 'undefined') {
     return null;
   }

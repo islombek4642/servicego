@@ -68,10 +68,11 @@ interface AppDataContextValue {
   myProviderId: string | null;
   loading: boolean;
   isSupabaseLive: boolean;
-  createRequest: (input: CreateRequestInput) => Promise<void>;
+  createRequest: (input: CreateRequestInput) => Promise<ServiceRequest | null>;
   updateRequestStatus: (id: string, status: RequestStatus) => Promise<void>;
   upsertProviderProfile: (input: UpsertProviderInput) => Promise<void>;
   addReview: (input: AddReviewInput) => Promise<void>;
+  updateProfileAvatar: (avatarUrl: string) => Promise<void>;
   submitReport: (input: { providerId: string; requestId?: string; reason: string; details?: string }) => Promise<void>;
   verifyProvider: (providerId: string, status: VerificationStatus) => Promise<void>;
   resolveReport: (reportId: string, status: ReportStatus) => Promise<void>;
@@ -121,6 +122,68 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const loadUserScopedData = useCallback(async (userId: string) => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const [{ data: reqRows }, { data: reportRows }, { data: myProvRow }] = await Promise.all([
+      supabase
+        .from('service_requests')
+        .select('*, providers(full_name)')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('reports')
+        .select('*, providers(full_name)')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('providers')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle(),
+    ]);
+
+    if (myProvRow?.id) setMyProviderId(myProvRow.id);
+
+    if (reportRows) {
+      setReports(
+        reportRows.map((rp) => ({
+          id: rp.id,
+          reporterId: rp.reporter_id ?? '',
+          providerId: rp.provider_id ?? '',
+          providerName: (rp.providers as { full_name?: string } | null)?.full_name ?? undefined,
+          requestId: rp.request_id ?? undefined,
+          reason: rp.reason,
+          details: rp.details ?? '',
+          status: rp.status as ReportStatus,
+          createdAt: rp.created_at,
+        }))
+      );
+    }
+
+    if (reqRows) {
+      setRequests(
+        reqRows.map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          providerId: r.provider_id,
+          providerName:
+            (r.providers as { full_name?: string } | null)?.full_name ?? 'Service Pro',
+          category: r.category,
+          title: r.title,
+          description: r.description,
+          district: r.district,
+          address: r.address,
+          clientPhone: r.client_phone,
+          preferredDate: r.preferred_date,
+          status: r.status,
+          latitude: typeof r.latitude === 'number' ? r.latitude : undefined,
+          longitude: typeof r.longitude === 'number' ? r.longitude : undefined,
+          issuePhotoUrl: r.issue_photo_url ?? undefined,
+          agreedPriceUzs: typeof r.agreed_price_uzs === 'number' ? r.agreed_price_uzs : undefined,
+          createdAt: r.created_at,
+        }))
+      );
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -142,7 +205,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           if (authData.user) {
             const { data: profileRow } = await supabase
               .from('profiles')
-              .select('role')
+              .select('role, avatar_url')
               .eq('id', authData.user.id)
               .maybeSingle();
 
@@ -152,6 +215,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
               id: authData.user.id,
               email: authData.user.email ?? '',
               fullName: (authData.user.user_metadata?.full_name as string) || authData.user.email || 'User',
+              avatarUrl: profileRow?.avatar_url ?? undefined,
               role: (profileRow?.role as UserRole) ?? 'client',
               isDemo: false,
             });
@@ -340,6 +404,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         if (session.isDemo) persistDemo(providers, updated, reviews, myProviderId);
         return updated;
       });
+      return nextItem;
     },
     [myProviderId, persistDemo, providers, reviews, session]
   );
@@ -446,6 +511,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         requestId: input.requestId,
         providerId: input.providerId,
         authorName: session.fullName,
+        authorAvatarUrl: session.avatarUrl,
         rating: input.rating,
         comment: input.comment,
         createdAt: new Date().toISOString(),
@@ -457,6 +523,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           provider_id: input.providerId,
           client_id: session.id,
           author_name: session.fullName,
+          author_avatar_url: session.avatarUrl ?? null,
           rating: input.rating,
           comment: input.comment,
         });
@@ -508,7 +575,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     if (data.user) {
       const { data: profileRow } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, avatar_url')
         .eq('id', data.user.id)
         .maybeSingle();
 
@@ -516,12 +583,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         id: data.user.id,
         email: data.user.email ?? email,
         fullName: (data.user.user_metadata?.full_name as string) || email.split('@')[0],
+        avatarUrl: profileRow?.avatar_url ?? undefined,
         role: (profileRow?.role as UserRole) ?? 'client',
         isDemo: false,
       });
+      await loadUserScopedData(data.user.id);
     }
     return null;
-  }, []);
+  }, [loadUserScopedData]);
 
   const signUp = useCallback(
     async (email: string, password: string, fullName: string): Promise<string | null> => {
@@ -550,12 +619,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           id: data.user.id,
           email: data.user.email ?? email,
           fullName,
+          role: 'client',
           isDemo: false,
         });
+        await loadUserScopedData(data.user.id);
       }
       return null;
     },
-    []
+    [loadUserScopedData]
   );
 
   const loadOrderMessages = useCallback(
@@ -823,10 +894,22 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [session.isDemo]
   );
 
+  const updateProfileAvatar = useCallback(
+    async (avatarUrl: string) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', session.id);
+      }
+      setSession((prev) => ({ ...prev, avatarUrl }));
+    },
+    [session.id, session.isDemo]
+  );
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
+    setMyProviderId(null);
+    setReports([]);
     setSession(DEMO_USER);
   }, []);
 
@@ -846,6 +929,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         updateRequestStatus,
         upsertProviderProfile,
         addReview,
+        updateProfileAvatar,
         submitReport,
         verifyProvider,
         resolveReport,

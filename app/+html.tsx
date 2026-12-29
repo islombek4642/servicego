@@ -34,6 +34,11 @@ export default function Root({ children }: { children: ReactNode }) {
           content="Service Go, usta, santexnik, elektrik, uy ta'mirlash, Toshkent, xizmatlar, master"
         />
         <meta name="theme-color" content="#111111" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('service_go_theme_v1');if(t==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.style.backgroundColor='#0d0d0d';}}catch(e){}`,
+          }}
+        />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Service Go — Mahalliy ustalar va xizmatlar" />
         <meta
@@ -89,6 +94,10 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="dark"], html[data-theme="dark"] body {
+  background-color: #0d0d0d !important;
+  color: #e0e0e0;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

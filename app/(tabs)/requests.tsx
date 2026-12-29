@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   Modal,
@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { formatUzs } from '@/components/ProviderCard';
@@ -33,6 +33,7 @@ export default function RequestsScreen() {
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
   const router = useRouter();
+  const { chatId } = useLocalSearchParams<{ chatId?: string }>();
   const {
     requests,
     myProviderId,
@@ -53,6 +54,16 @@ export default function RequestsScreen() {
   const [chatText, setChatText] = useState('');
   const [priceInput, setPriceInput] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
+
+  useEffect(() => {
+    if (!chatId) return;
+    const target = requests.find((r) => r.id === chatId);
+    if (target) {
+      setChatTarget(target);
+      setPriceInput(target.agreedPriceUzs ? String(target.agreedPriceUzs) : '');
+      loadOrderMessages(target.id).catch(() => {});
+    }
+  }, [chatId, loadOrderMessages, requests]);
 
   const openChat = (req: ServiceRequest) => {
     setChatTarget(req);

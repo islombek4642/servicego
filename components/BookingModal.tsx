@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomDrawer } from '@/components/BottomDrawer';
 import { SelectField } from '@/components/SelectField';
@@ -18,6 +19,8 @@ import { trackEvent } from '@/lib/analytics';
 import { type GeoCoords, requestCurrentLocation } from '@/lib/geo';
 import { getDistrictsByRegion, REGIONS } from '@/lib/locations';
 import { pickAndUploadImage } from '@/lib/media';
+import { getCategoryLabel } from '@/lib/mockData';
+import { openPhoneCall } from '@/lib/phone';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 import type { DistrictKey, Provider } from '@/lib/types';
@@ -30,10 +33,11 @@ interface BookingModalProps {
 }
 
 export function BookingModal({ visible, provider, onClose, onSuccess }: BookingModalProps) {
+  const router = useRouter();
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
-  const { createRequest } = useAppData();
+  const { createRequest, requests, session } = useAppData();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -65,6 +69,43 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
       if (url) setIssuePhotoUrl(url);
     } finally {
       setUploadingPhoto(false);
+    }
+  };
+
+  const handleQuickChat = async () => {
+    setSubmitting(true);
+    try {
+      const existing = requests.find(
+        (r) =>
+          r.providerId === provider.id &&
+          (r.clientId === session.id || session.isDemo) &&
+          r.status !== 'cancelled' &&
+          r.status !== 'completed'
+      );
+      if (existing) {
+        onClose();
+        router.push(`/requests?chatId=${existing.id}` as Href);
+        return;
+      }
+      const created = await createRequest({
+        providerId: provider.id,
+        providerName: provider.fullName,
+        category: provider.category,
+        title: `${getCategoryLabel(provider.category, t)} — ${provider.fullName}`,
+        description: '',
+        district: provider.district,
+        address: '-',
+        clientPhone: session.email || '-',
+        preferredDate: 'Chat',
+      });
+      onClose();
+      if (created) {
+        router.push(`/requests?chatId=${created.id}` as Href);
+      } else {
+        router.push('/requests' as Href);
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -136,6 +177,52 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
       }
     >
       <ScrollView contentContainerStyle={styles.form} showsVerticalScrollIndicator={false}>
+            <View style={{ gap: 8, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.line }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Pressable
+                  onPress={handleQuickChat}
+                  disabled={submitting}
+                  style={{
+                    flex: 1,
+                    backgroundColor: colors.accent,
+                    borderRadius: 9999,
+                    paddingVertical: 11,
+                    paddingHorizontal: 14,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.accentInk} />
+                  <Text style={{ color: colors.accentInk, fontSize: 13.5, fontWeight: '700' }}>
+                    {t('brand.quickChat')}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => openPhoneCall(provider.phone)}
+                  style={{
+                    backgroundColor: colors.well,
+                    borderRadius: 9999,
+                    paddingVertical: 11,
+                    paddingHorizontal: 14,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Ionicons name="call-outline" size={16} color={colors.ink} />
+                  <Text style={{ color: colors.ink, fontSize: 13.5, fontWeight: '700' }}>
+                    {t('common.call')}
+                  </Text>
+                </Pressable>
+              </View>
+              <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center' }}>
+                {t('brand.quickOrForm')}
+              </Text>
+            </View>
+
             <View style={styles.field}>
               <Text style={[styles.label, { color: colors.ink }]}>{t('booking.issueTitle')} *</Text>
               <TextInput

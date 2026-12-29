@@ -275,7 +275,10 @@
     "faq2A": "Each profile shows a starting hourly rate. Final pricing is agreed directly in the order chat.",
     "faq3Q": "How are specialists verified?",
     "faq3A": "Specialists submit an ID or certificate for admin review before receiving the verified badge.",
-    "footerDesc": "Local services and verified home-help marketplace across Uzbekistan."
+    "footerDesc": "Local services and verified home-help marketplace across Uzbekistan.",
+    "quickChat": "Chat without filling form",
+    "quickOrForm": "or submit detailed booking",
+    "uploadAvatar": "Upload photo"
   }
 }
 

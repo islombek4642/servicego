@@ -275,7 +275,10 @@
     "faq2A": "Har bir usta profilida boshlang‘ich soatlik narx ko‘rsatilgan. Yakuniy narx buyurtma chatida kelishiladi.",
     "faq3Q": "Ustalar qanday tasdiqlanadi?",
     "faq3A": "Ustalar shaxsini tasdiqlovchi hujjat yuklaydi va admin tekshiruvidan o‘tgach tasdiqlangan belgisini oladi.",
-    "footerDesc": "O‘zbekiston bo‘ylab mahalliy ustalar va uy xizmatlari platformasi."
+    "footerDesc": "O‘zbekiston bo‘ylab mahalliy ustalar va uy xizmatlari platformasi.",
+    "quickChat": "Formasiz chatda yozish",
+    "quickOrForm": "yoki batafsil buyurtma qoldiring",
+    "uploadAvatar": "Rasm yuklash"
   }
 }
 

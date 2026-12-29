@@ -102,6 +102,7 @@ export interface UserSession {
   id: string;
   email: string;
   fullName: string;
+  avatarUrl?: string;
   role?: UserRole;
   isDemo: boolean;
 }

@@ -139,8 +139,27 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
-  const [accentPreset, setAccentPresetState] = useState<AccentPreset>('cobalt');
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+      } catch {
+        return 'light';
+      }
+    }
+    return 'light';
+  });
+  const [accentPreset, setAccentPresetState] = useState<AccentPreset>(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem(ACCENT_STORAGE_KEY);
+        if (saved === 'cobalt' || saved === 'amber' || saved === 'mono') return saved;
+      } catch {
+        return 'cobalt';
+      }
+    }
+    return 'cobalt';
+  });
 
   useEffect(() => {
     storage
@@ -339,10 +358,14 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
         gaInline.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(gaId)});`;
         document.head.appendChild(gaInline);
       }
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        document.documentElement.dataset.theme = colors.mode;
+        document.documentElement.style.backgroundColor = colors.bg;
+      }
       document.body.style.backgroundColor = colors.bg;
       document.body.style.color = colors.ink;
     }
-  }, [colors.bg, colors.ink]);
+  }, [colors.bg, colors.ink, colors.mode]);
 
   return (
     <ThemeContext.Provider value={{ mode, accentPreset, colors, toggleTheme, setAccentPreset }}>

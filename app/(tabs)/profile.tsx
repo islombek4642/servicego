@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { FlagIcon } from '@/components/FlagIcon';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { pickAndUploadImage } from '@/lib/media';
 import { useAppData } from '@/lib/store';
 import { ACCENT_PRESETS, type AccentPreset, useThemeMode } from '@/lib/theme';
 import type { LanguageCode } from '@/lib/types';
@@ -28,7 +29,18 @@ export default function ProfileScreen() {
   const { isDesktop } = useResponsive();
   const { mode: themeMode, accentPreset, colors, toggleTheme, setAccentPreset } = useThemeMode();
   const router = useRouter();
-  const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut } = useAppData();
+  const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut, updateProfileAvatar } = useAppData();
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  const handleUploadAvatar = async () => {
+    setUploadingAvatar(true);
+    try {
+      const url = await pickAndUploadImage('avatars');
+      if (url) await updateProfileAvatar(url);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
   const myPro = providers.find((p) => p.id === myProviderId);
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -251,9 +263,68 @@ export default function ProfileScreen() {
 
             {!session.isDemo ? (
               <View style={styles.signedWrap}>
-                <Text style={[styles.signedLabel, { color: colors.muted }]}>{t('profile.signedInAs')}</Text>
-                <Text style={[styles.signedName, { color: colors.ink }]}>{session.fullName}</Text>
-                <Text style={[styles.signedEmail, { color: colors.muted }]}>{session.email}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                  <Pressable onPress={handleUploadAvatar} style={{ position: 'relative' }}>
+                    {session.avatarUrl ? (
+                      <Image
+                        source={{ uri: session.avatarUrl }}
+                        style={{
+                          width: 60,
+                          height: 60,
+                          borderRadius: 9999,
+                          backgroundColor: colors.well,
+                        }}
+                      />
+                    ) : (
+                      <View
+                        style={{
+                          width: 60,
+                          height: 60,
+                          borderRadius: 9999,
+                          backgroundColor: colors.accent,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Text style={{ fontSize: 20, fontWeight: '800', color: colors.accentInk }}>
+                          {session.fullName
+                            .split(' ')
+                            .slice(0, 2)
+                            .map((p) => p[0])
+                            .join('')
+                            .toUpperCase()}
+                        </Text>
+                      </View>
+                    )}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        right: -2,
+                        bottom: -2,
+                        width: 24,
+                        height: 24,
+                        borderRadius: 9999,
+                        backgroundColor: colors.card,
+                        borderColor: colors.line,
+                        borderWidth: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons name="camera-outline" size={13} color={colors.ink} />
+                    </View>
+                  </Pressable>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[styles.signedLabel, { color: colors.muted }]}>{t('profile.signedInAs')}</Text>
+                    <Text style={[styles.signedName, { color: colors.ink }]}>{session.fullName}</Text>
+                    <Text style={[styles.signedEmail, { color: colors.muted }]}>{session.email}</Text>
+                    <Pressable onPress={handleUploadAvatar} disabled={uploadingAvatar}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '600', color: colors.accent, marginTop: 2 }}>
+                        {uploadingAvatar ? t('common.loading') : t('brand.uploadAvatar')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
                 <Pressable
                   onPress={() => setConfirmSignOut(true)}
                   style={[styles.signOutBtn, { backgroundColor: colors.downSoft }]}
