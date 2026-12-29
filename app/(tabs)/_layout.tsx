@@ -177,7 +177,10 @@ export default function TabLayout() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Tabs
         tabBar={(props) => <FloatingTabBar {...(props as unknown as FloatingTabBarProps)} />}
-        screenOptions={{ headerShown: false }}
+        screenOptions={{
+          headerShown: false,
+          sceneStyle: { backgroundColor: colors.bg },
+        }}
       >
         <Tabs.Screen name="index" options={{ title: t('tabs.explore') }} />
         <Tabs.Screen name="requests" options={{ title: t('tabs.requests') }} />

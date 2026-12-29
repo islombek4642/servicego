@@ -95,7 +95,7 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-html[data-theme="dark"], html[data-theme="dark"] body {
+html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] #root {
   background-color: #0d0d0d !important;
   color: #e0e0e0;
 }
