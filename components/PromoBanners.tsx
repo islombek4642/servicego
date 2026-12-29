@@ -1,5 +1,5 @@
 import React from 'react';
-import { ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -54,37 +54,45 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       style={({ pressed }) => [
         styles.cardWrap,
         mobile ? styles.cardMobile : styles.cardDesktop,
-        { borderColor: colors.line },
+        {
+          borderColor: colors.line,
+          backgroundColor: b.darkLeftPhoto ? '#081326' : '#111111',
+        },
         Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
         pressed && { opacity: 0.92 },
       ]}
     >
-      <ImageBackground
-        source={b.image}
-        style={styles.bgImage}
-        imageStyle={[
-          styles.bgImageInner,
-          Platform.OS === 'web' && b.darkLeftPhoto
-            ? ({ objectPosition: 'right center' } as object)
-            : undefined,
-        ]}
-        resizeMode="cover"
-      >
-        <View style={[styles.scrim, b.darkLeftPhoto && styles.scrimClear]}>
-          <View style={{ gap: 4, maxWidth: b.darkLeftPhoto ? '56%' : '88%' }}>
-            <Text style={styles.title} numberOfLines={2}>
-              {b.title}
-            </Text>
-            <Text style={styles.sub} numberOfLines={2}>
-              {b.sub}
-            </Text>
-          </View>
-          <View style={[styles.ctaPill, { backgroundColor: b.ctaBg }]}>
-            <Text style={[styles.ctaText, { color: b.ctaFg }]}>{b.cta}</Text>
-            <Ionicons name="arrow-forward" size={13} color={b.ctaFg} />
-          </View>
+      {b.darkLeftPhoto ? (
+        <Image
+          source={b.image}
+          resizeMode="contain"
+          style={
+            Platform.OS === 'web'
+              ? ([
+                  styles.rightFitImg,
+                  { objectFit: 'contain', objectPosition: 'right center' },
+                ] as unknown as object)
+              : styles.rightFitImg
+          }
+        />
+      ) : (
+        <Image source={b.image} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      )}
+
+      <View style={[styles.scrim, b.darkLeftPhoto && styles.scrimClear]}>
+        <View style={{ gap: 4, maxWidth: b.darkLeftPhoto ? '58%' : '88%' }}>
+          <Text style={styles.title} numberOfLines={2}>
+            {b.title}
+          </Text>
+          <Text style={styles.sub} numberOfLines={2}>
+            {b.sub}
+          </Text>
         </View>
-      </ImageBackground>
+        <View style={[styles.ctaPill, { backgroundColor: b.ctaBg }]}>
+          <Text style={[styles.ctaText, { color: b.ctaFg }]}>{b.cta}</Text>
+          <Ionicons name="arrow-forward" size={13} color={b.ctaFg} />
+        </View>
+      </View>
     </Pressable>
   );
 
@@ -116,31 +124,34 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     overflow: 'hidden',
-    height: 196,
+    height: 156,
+    position: 'relative',
   },
   cardDesktop: {
     flex: 1,
-    height: 210,
+    height: 156,
   },
   cardMobile: {
-    width: 320,
-    height: 180,
+    width: 300,
+    height: 144,
   },
-  bgImage: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  bgImageInner: {
-    borderRadius: 22,
+  rightFitImg: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: '65%',
+    height: '100%',
   },
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 12, 0.56)',
+    backgroundColor: 'rgba(10, 10, 12, 0.54)',
     padding: 16,
     justifyContent: 'space-between',
+    zIndex: 1,
   },
   scrimClear: {
-    backgroundColor: 'rgba(10, 10, 12, 0.08)',
+    backgroundColor: 'rgba(8, 19, 38, 0.14)',
   },
   title: {
     fontSize: 16,
