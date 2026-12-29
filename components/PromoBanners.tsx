@@ -62,7 +62,12 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       <ImageBackground
         source={b.image}
         style={styles.bgImage}
-        imageStyle={styles.bgImageInner}
+        imageStyle={[
+          styles.bgImageInner,
+          Platform.OS === 'web' && b.darkLeftPhoto
+            ? ({ objectPosition: 'right center' } as object)
+            : undefined,
+        ]}
         resizeMode="cover"
       >
         <View style={[styles.scrim, b.darkLeftPhoto && styles.scrimClear]}>
@@ -111,14 +116,15 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     overflow: 'hidden',
-    height: 162,
+    height: 196,
   },
   cardDesktop: {
     flex: 1,
+    height: 210,
   },
   cardMobile: {
-    width: 312,
-    height: 146,
+    width: 320,
+    height: 180,
   },
   bgImage: {
     flex: 1,
