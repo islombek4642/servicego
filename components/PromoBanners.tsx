@@ -6,7 +6,7 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useThemeMode } from '@/lib/theme';
 
-const PROMO_PRO_IMG = require('@/assets/images/promo-pro.jpg');
+const HERO_BANNER_IMG = require('@/assets/images/hero-banner.jpg');
 const PROMO_CHAT_IMG = require('@/assets/images/promo-chat.jpg');
 
 interface PromoBannersProps {
@@ -25,7 +25,8 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       title: t('brand.promo1Title'),
       sub: t('brand.promo1Sub'),
       cta: t('brand.promo1Cta'),
-      image: PROMO_PRO_IMG,
+      image: HERO_BANNER_IMG,
+      lightLeft: true,
       ctaBg: colors.accent,
       ctaFg: colors.accentInk,
       onPress: () => router.push('/become-pro' as Href),
@@ -36,6 +37,7 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       sub: t('brand.promo2Sub'),
       cta: t('brand.promo2Cta'),
       image: PROMO_CHAT_IMG,
+      lightLeft: false,
       ctaBg: '#FFFFFF',
       ctaFg: '#111111',
       onPress: () => {
@@ -63,12 +65,15 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
         imageStyle={styles.bgImageInner}
         resizeMode="cover"
       >
-        <View style={styles.scrim}>
-          <View style={{ gap: 4, maxWidth: '88%' }}>
-            <Text style={styles.title} numberOfLines={1}>
+        <View style={[styles.scrim, b.lightLeft && styles.scrimLightLeft]}>
+          <View style={{ gap: 4, maxWidth: b.lightLeft ? '58%' : '88%' }}>
+            <Text style={[styles.title, b.lightLeft && { color: '#0a0a0a' }]} numberOfLines={2}>
               {b.title}
             </Text>
-            <Text style={styles.sub} numberOfLines={2}>
+            <Text
+              style={[styles.sub, b.lightLeft && { color: '#3f3f46' }]}
+              numberOfLines={2}
+            >
               {b.sub}
             </Text>
           </View>
@@ -109,14 +114,14 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     overflow: 'hidden',
-    height: 146,
+    height: 162,
   },
   cardDesktop: {
     flex: 1,
   },
   cardMobile: {
-    width: 300,
-    height: 136,
+    width: 312,
+    height: 146,
   },
   bgImage: {
     flex: 1,
@@ -130,6 +135,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(10, 10, 12, 0.56)',
     padding: 16,
     justifyContent: 'space-between',
+  },
+  scrimLightLeft: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   title: {
     fontSize: 16,
