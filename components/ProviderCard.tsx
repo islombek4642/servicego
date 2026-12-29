@@ -56,7 +56,7 @@ export function ProviderCard({ provider, distanceKm, onPress, onBook }: Provider
                 {provider.fullName}
               </Text>
               {(provider.isVerified || provider.verificationStatus === 'verified') && (
-                <Ionicons name="checkmark-circle" size={16} color={colors.ink} />
+                <Ionicons name="checkmark-circle" size={16} color={colors.accent} />
               )}
               {provider.isFeatured && (
                 <View style={[styles.topBadge, { backgroundColor: colors.accent }]}>

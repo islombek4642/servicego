@@ -3,6 +3,32 @@ import { Platform } from 'react-native';
 import { storage } from '@/lib/storage';
 
 export type ThemeMode = 'light' | 'dark';
+export type AccentPreset = 'cobalt' | 'amber' | 'mono';
+
+export const ACCENT_PRESETS: Record<
+  AccentPreset,
+  {
+    light: { accent: string; accentInk: string };
+    dark: { accent: string; accentInk: string };
+    swatch: string;
+  }
+> = {
+  cobalt: {
+    light: { accent: '#2563EB', accentInk: '#FFFFFF' },
+    dark: { accent: '#3B82F6', accentInk: '#FFFFFF' },
+    swatch: '#2563EB',
+  },
+  amber: {
+    light: { accent: '#D97706', accentInk: '#FFFFFF' },
+    dark: { accent: '#F59E0B', accentInk: '#0A0A0A' },
+    swatch: '#D97706',
+  },
+  mono: {
+    light: { accent: '#0a0a0a', accentInk: '#fafafa' },
+    dark: { accent: '#e0e0e0', accentInk: '#0a0a0a' },
+    swatch: '#0a0a0a',
+  },
+};
 
 export interface TalmoPalette {
   mode: ThemeMode;
@@ -95,6 +121,7 @@ const DARK_PALETTE: TalmoPalette = {
 };
 
 const THEME_STORAGE_KEY = 'service_go_theme_v1';
+const ACCENT_STORAGE_KEY = 'service_go_accent_v1';
 
 interface ThemeOrigin {
   x: number;
@@ -103,14 +130,17 @@ interface ThemeOrigin {
 
 interface ThemeContextValue {
   mode: ThemeMode;
+  accentPreset: AccentPreset;
   colors: TalmoPalette;
   toggleTheme: (origin?: ThemeOrigin) => void;
+  setAccentPreset: (preset: AccentPreset) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
+  const [accentPreset, setAccentPresetState] = useState<AccentPreset>('cobalt');
 
   useEffect(() => {
     storage
@@ -119,6 +149,19 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
         if (saved === 'light' || saved === 'dark') setMode(saved);
       })
       .catch(() => {});
+    storage
+      .getItem(ACCENT_STORAGE_KEY)
+      .then((saved) => {
+        if (saved === 'cobalt' || saved === 'amber' || saved === 'mono') {
+          setAccentPresetState(saved);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const setAccentPreset = useCallback((preset: AccentPreset) => {
+    setAccentPresetState(preset);
+    storage.setItem(ACCENT_STORAGE_KEY, preset).catch(() => {});
   }, []);
 
   const toggleTheme = useCallback((origin?: ThemeOrigin) => {
@@ -176,7 +219,13 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
     applyNext();
   }, []);
 
-  const colors = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+  const baseColors = mode === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+  const presetColors = ACCENT_PRESETS[accentPreset][mode];
+  const colors: TalmoPalette = {
+    ...baseColors,
+    accent: presetColors.accent,
+    accentInk: presetColors.accentInk,
+  };
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
@@ -296,7 +345,7 @@ export function ThemeModeProvider({ children }: { children: React.ReactNode }) {
   }, [colors.bg, colors.ink]);
 
   return (
-    <ThemeContext.Provider value={{ mode, colors, toggleTheme }}>
+    <ThemeContext.Provider value={{ mode, accentPreset, colors, toggleTheme, setAccentPreset }}>
       {children}
     </ThemeContext.Provider>
   );

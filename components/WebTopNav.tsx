@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { BrandMark } from '@/components/BrandMark';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
@@ -93,9 +94,7 @@ export function WebTopNav() {
     <View style={[styles.outer, { backgroundColor: colors.bg }]}>
       <View style={styles.bar}>
         <Pressable onPress={() => router.push('/')} style={styles.brand}>
-          <View style={[styles.logoMark, { backgroundColor: colors.accent }]}>
-            <Ionicons name="flash" size={16} color={colors.accentInk} />
-          </View>
+          <BrandMark size={32} />
           <View>
             <Text style={[styles.brandText, { color: colors.ink }]}>{t('app.name')}</Text>
             <Text style={[styles.brandSub, { color: colors.muted }]}>Uzbekistan</Text>

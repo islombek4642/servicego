@@ -8,7 +8,7 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useAppData } from '@/lib/store';
-import { useThemeMode } from '@/lib/theme';
+import { ACCENT_PRESETS, type AccentPreset, useThemeMode } from '@/lib/theme';
 import type { LanguageCode } from '@/lib/types';
 
 const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
@@ -17,10 +17,16 @@ const LANG_OPTIONS: { code: LanguageCode; label: string }[] = [
   { code: 'en', label: 'En' },
 ];
 
+const ACCENT_OPTIONS: { key: AccentPreset; labelKey: string }[] = [
+  { key: 'cobalt', labelKey: 'brand.accentCobalt' },
+  { key: 'amber', labelKey: 'brand.accentAmber' },
+  { key: 'mono', labelKey: 'brand.accentMono' },
+];
+
 export default function ProfileScreen() {
   const { lang, setLang, t } = useI18n();
   const { isDesktop } = useResponsive();
-  const { mode: themeMode, colors, toggleTheme } = useThemeMode();
+  const { mode: themeMode, accentPreset, colors, toggleTheme, setAccentPreset } = useThemeMode();
   const router = useRouter();
   const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut } = useAppData();
   const myPro = providers.find((p) => p.id === myProviderId);
@@ -163,6 +169,53 @@ export default function ProfileScreen() {
                         ]}
                       >
                         {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.line }]} />
+
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>
+                {t('brand.accentLabel')}
+              </Text>
+              <View
+                style={[
+                  styles.langRow,
+                  { backgroundColor: colors.segBg, borderColor: colors.line },
+                ]}
+              >
+                {ACCENT_OPTIONS.map((item) => {
+                  const active = accentPreset === item.key;
+                  return (
+                    <Pressable
+                      key={item.key}
+                      onPress={() => setAccentPreset(item.key)}
+                      style={[
+                        styles.langChip,
+                        active && { backgroundColor: colors.accent },
+                      ]}
+                    >
+                      <View
+                        style={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: 9999,
+                          backgroundColor: ACCENT_PRESETS[item.key].swatch,
+                          borderWidth: active ? 1.5 : 0,
+                          borderColor: colors.accentInk,
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.langChipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
+                        {t(item.labelKey)}
                       </Text>
                     </Pressable>
                   );

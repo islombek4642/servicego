@@ -250,6 +250,15 @@
     "agreeNote": "By signing up, you agree to our Terms of Service and Privacy Policy.",
     "privacyBody": "Service Go stores your name, phone number, district, and booking details solely to connect clients with local specialists and maintain service quality. Data is secured via Supabase and never sold to third parties. Contact support@servicego.uz to request data deletion.",
     "termsBody": "Service Go is a free lead-generation marketplace connecting clients with local service specialists. Final pricing, timelines, and warranties are agreed directly between client and specialist. Fraudulent listings or abuse may result in account suspension."
+  },
+  "brand": {
+    "accentLabel": "Brand accent",
+    "accentCobalt": "Cobalt",
+    "accentAmber": "Amber",
+    "accentMono": "Mono",
+    "trustVerified": "verified pros",
+    "trustFree": "0% commission",
+    "trustFast": "~15 min reply"
   }
 }
 

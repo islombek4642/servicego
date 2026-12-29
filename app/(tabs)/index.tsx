@@ -14,10 +14,12 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthModal } from '@/components/AuthModal';
 import { BookingModal } from '@/components/BookingModal';
+import { BrandMark } from '@/components/BrandMark';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
+import { SkeletonCard } from '@/components/SkeletonCard';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -37,7 +39,7 @@ import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 
 export default function ExploreScreen() {
   const { lang, t } = useI18n();
-  const { providers, reviews, isSupabaseLive, session } = useAppData();
+  const { providers, reviews, loading, isSupabaseLive, session } = useAppData();
   const { isDesktop, columns } = useResponsive();
   const { mode, colors, toggleTheme } = useThemeMode();
   const router = useRouter();
@@ -183,9 +185,7 @@ export default function ExploreScreen() {
           {!isDesktop && (
             <View style={styles.topBar}>
               <View style={styles.brandWrap}>
-                <View style={[styles.logoMark, { backgroundColor: colors.accent }]}>
-                  <Ionicons name="flash" size={16} color={colors.accentInk} />
-                </View>
+                <BrandMark size={34} />
                 <View>
                   <Text style={[styles.brandName, { color: colors.ink }]}>{t('app.name')}</Text>
                   <Text style={[styles.statusSub, { color: colors.muted }]}>
@@ -231,6 +231,62 @@ export default function ExploreScreen() {
                 {t('home.heroTitle')}
               </Text>
               <Text style={[styles.heroSub, { color: colors.muted }]}>{t('home.heroSubtitle')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    backgroundColor: colors.raised,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    borderRadius: 9999,
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                  }}
+                >
+                  <Ionicons name="shield-checkmark" size={13} color={colors.accent} />
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                    {providers.filter((p) => p.isVerified || p.verificationStatus === 'verified').length} {t('brand.trustVerified')}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    backgroundColor: colors.raised,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    borderRadius: 9999,
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                  }}
+                >
+                  <Ionicons name="sparkles" size={13} color={colors.up} />
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                    {t('brand.trustFree')}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 5,
+                    backgroundColor: colors.raised,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    borderRadius: 9999,
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                  }}
+                >
+                  <Ionicons name="time-outline" size={13} color={colors.muted} />
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                    {t('brand.trustFast')}
+                  </Text>
+                </View>
+              </View>
             </View>
             <View
               style={[
@@ -460,7 +516,15 @@ export default function ExploreScreen() {
           </View>
 
           {/* Provider List / Responsive Grid */}
-          {filtered.length === 0 ? (
+          {loading ? (
+            <View style={columns > 1 ? styles.grid : styles.list}>
+              {[0, 1, 2, 3].map((idx) => (
+                <View key={idx} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
+                  <SkeletonCard />
+                </View>
+              ))}
+            </View>
+          ) : filtered.length === 0 ? (
             <View
               style={[
                 styles.emptyCard,
