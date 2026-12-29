@@ -794,7 +794,7 @@ export default function ExploreScreen() {
       <Modal
         visible={mobileFiltersOpen}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setMobileFiltersOpen(false)}
       >
         <Pressable

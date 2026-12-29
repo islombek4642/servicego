@@ -13,6 +13,7 @@ interface FloatingTabBarProps {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
+import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
 
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -141,22 +142,24 @@ function FloatingTabBar({ state, descriptors }: FloatingTabBarProps) {
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              style={styles.tabBtn}
+              style={[styles.tabBtn, { flex: focused ? 1.45 : 0.85 }]}
             >
               <Ionicons
                 name={iconName}
                 size={19}
                 color={focused ? colors.accentInk : colors.muted}
               />
-              <Text
-                style={[
-                  styles.tabLabel,
-                  { color: focused ? colors.accentInk : colors.muted },
-                ]}
-                numberOfLines={1}
-              >
-                {label}
-              </Text>
+              {focused && (
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    { color: colors.accentInk },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {label}
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -168,6 +171,7 @@ function FloatingTabBar({ state, descriptors }: FloatingTabBarProps) {
 export default function TabLayout() {
   const { t } = useI18n();
   const { colors } = useThemeMode();
+  const { myProviderId } = useAppData();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -177,6 +181,10 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" options={{ title: t('tabs.explore') }} />
         <Tabs.Screen name="requests" options={{ title: t('tabs.requests') }} />
+        <Tabs.Screen
+          name="provider"
+          options={{ title: myProviderId ? t('tabs.proProfile') : t('tabs.provider') }}
+        />
         <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
       </Tabs>
     </View>

@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthModal } from '@/components/AuthModal';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -33,6 +33,7 @@ export default function BecomeProScreen() {
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
   const router = useRouter();
+  const pathname = usePathname();
   const {
     providers,
     requests,
@@ -196,7 +197,7 @@ export default function BecomeProScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          {!isDesktop && (
+          {!isDesktop && pathname === '/become-pro' && (
             <Pressable
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
               accessibilityRole="button"
