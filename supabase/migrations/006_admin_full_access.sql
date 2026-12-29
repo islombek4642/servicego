@@ -24,3 +24,4 @@ create policy "Admins can update any profile role"
       where pr.id = (select auth.uid()) and pr.role = 'admin'
     )
   );
+

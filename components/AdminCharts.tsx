@@ -230,3 +230,4 @@ const styles = StyleSheet.create({
   legendDot: { width: 9, height: 9, borderRadius: 9999 },
   legendText: { fontSize: 12.5 },
 });
+
