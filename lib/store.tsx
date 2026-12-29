@@ -211,6 +211,16 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
             if (!active) return;
 
+            if (!profileRow) {
+              await supabase.from('profiles').upsert({
+                id: authData.user.id,
+                full_name:
+                  (authData.user.user_metadata?.full_name as string) ||
+                  authData.user.email ||
+                  'User',
+              });
+            }
+
             setSession({
               id: authData.user.id,
               email: authData.user.email ?? '',
@@ -578,6 +588,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         .select('role, avatar_url')
         .eq('id', data.user.id)
         .maybeSingle();
+
+      if (!profileRow) {
+        await supabase.from('profiles').upsert({
+          id: data.user.id,
+          full_name:
+            (data.user.user_metadata?.full_name as string) || email.split('@')[0],
+        });
+      }
 
       setSession({
         id: data.user.id,
