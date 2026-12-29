@@ -16,6 +16,7 @@ import { AuthModal } from '@/components/AuthModal';
 import { BookingModal } from '@/components/BookingModal';
 import { BrandMark } from '@/components/BrandMark';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { PromoBanners } from '@/components/PromoBanners';
 import { ProviderCard } from '@/components/ProviderCard';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
@@ -577,6 +578,9 @@ export default function ExploreScreen() {
             </View>
             )}
           </View>
+
+          {/* Promo Banners */}
+          <PromoBanners onBrowsePros={() => setAvailableOnly(false)} />
 
           {/* Section Header */}
           <View style={styles.sectionHeader}>

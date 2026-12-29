@@ -283,7 +283,13 @@
     "chatQuick2": "Xizmat narxi qancha bo‘ladi?",
     "chatQuick3": "Bugun kela olasizmi?",
     "selectChat": "Yozishish uchun chapdan chatni tanlang",
-    "contactPro": "Bog‘lanish"
+    "contactPro": "Bog‘lanish",
+    "promo1Title": "Ustalar uchun 0% komissiya",
+    "promo1Sub": "Bepul profil oching va tumaningizdan to‘g‘ridan-to‘g‘ri mijoz oling",
+    "promo1Cta": "Usta bo‘lish",
+    "promo2Title": "Tezkor chat va aniq narx",
+    "promo2Sub": "Muammo rasmini chatda yuboring — narxni oldindan kelishing",
+    "promo2Cta": "Ustalarni ko‘rish"
   }
 }
 
