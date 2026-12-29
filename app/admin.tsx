@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -21,8 +22,10 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { useWebPullRefresh } from '@/hooks/useWebPullRefresh';
 import { useI18n } from '@/lib/i18n';
 import { getCategoryLabel } from '@/lib/mockData';
+import { openPhoneCall } from '@/lib/phone';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
+import type { AdminUserProfile } from '@/lib/types';
 
 type AdminTab = 'overview' | 'users' | 'pros' | 'orders' | 'reports';
 
@@ -46,6 +49,7 @@ export default function AdminScreen() {
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedUser, setSelectedUser] = useState<AdminUserProfile | null>(null);
   const [page, setPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
   const PAGE_SIZE = 8;
@@ -231,24 +235,29 @@ export default function AdminScreen() {
                 const nextRole = u.role === 'admin' ? 'client' : 'admin';
                 return (
                   <View key={u.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
-                    {u.avatarUrl ? (
-                      <Image source={{ uri: u.avatarUrl }} style={styles.userAvatar} />
-                    ) : (
-                      <View style={[styles.userAvatar, { backgroundColor: colors.accent }]}>
-                        <Text style={{ color: colors.accentInk, fontSize: 12, fontWeight: '700' }}>
-                          {u.fullName.slice(0, 2).toUpperCase()}
+                    <Pressable
+                      onPress={() => setSelectedUser(u)}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}
+                    >
+                      {u.avatarUrl ? (
+                        <Image source={{ uri: u.avatarUrl }} style={styles.userAvatar} />
+                      ) : (
+                        <View style={[styles.userAvatar, { backgroundColor: colors.accent }]}>
+                          <Text style={{ color: colors.accentInk, fontSize: 12, fontWeight: '700' }}>
+                            {u.fullName.slice(0, 2).toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
+                          {u.fullName}
+                        </Text>
+                        <Text style={[styles.itemSub, { color: colors.muted }]} numberOfLines={1}>
+                          {u.role.toUpperCase()} · {u.preferredLanguage.toUpperCase()}
+                          {u.phone ? ` · ${u.phone}` : ''}
                         </Text>
                       </View>
-                    )}
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
-                        {u.fullName}
-                      </Text>
-                      <Text style={[styles.itemSub, { color: colors.muted }]} numberOfLines={1}>
-                        {u.role.toUpperCase()} · {u.preferredLanguage.toUpperCase()}
-                        {u.phone ? ` · ${u.phone}` : ''}
-                      </Text>
-                    </View>
+                    </Pressable>
                     {!isSelf && (
                       <Pressable
                         onPress={() => updateUserRole(u.id, nextRole)}
@@ -471,6 +480,130 @@ export default function AdminScreen() {
           )}
         </ResponsiveContainer>
       </ScrollView>
+      {/* User Profile Detail Modal */}
+      <Modal
+        visible={Boolean(selectedUser)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedUser(null)}
+      >
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setSelectedUser(null)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.modalCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            {selectedUser && (() => {
+              const linkedPro = providers.find((p) => p.userId === selectedUser.id);
+              const userOrders = requests.filter((r) => r.clientId === selectedUser.id);
+              const isSelf = selectedUser.id === session.id;
+              const nextRole = selectedUser.role === 'admin' ? 'client' : 'admin';
+
+              return (
+                <>
+                  <View style={styles.modalHeader}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                      {selectedUser.avatarUrl ? (
+                        <Image source={{ uri: selectedUser.avatarUrl }} style={styles.modalAvatar} />
+                      ) : (
+                        <View style={[styles.modalAvatar, { backgroundColor: colors.accent }]}>
+                          <Text style={{ color: colors.accentInk, fontSize: 18, fontWeight: '800' }}>
+                            {selectedUser.fullName.slice(0, 2).toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.modalName, { color: colors.ink }]} numberOfLines={1}>
+                          {selectedUser.fullName}
+                        </Text>
+                        <Text style={[styles.itemSub, { color: colors.muted }]}>
+                          {selectedUser.role.toUpperCase()} · {selectedUser.preferredLanguage.toUpperCase()}
+                        </Text>
+                      </View>
+                    </View>
+                    <Pressable
+                      onPress={() => setSelectedUser(null)}
+                      style={[styles.refreshBtn, { backgroundColor: colors.well, borderColor: colors.line }]}
+                    >
+                      <Ionicons name="close" size={18} color={colors.ink} />
+                    </Pressable>
+                  </View>
+
+                  <View style={[styles.detailBox, { backgroundColor: colors.raised, borderColor: colors.line }]}>
+                    <Text style={[styles.itemSub, { color: colors.muted }]}>
+                      ID: {selectedUser.id}
+                    </Text>
+                    <Text style={[styles.itemSub, { color: colors.muted }]}>
+                      {selectedUser.createdAt.slice(0, 10)}
+                    </Text>
+                    {Boolean(selectedUser.phone) && (
+                      <Pressable
+                        onPress={() => openPhoneCall(selectedUser.phone!)}
+                        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}
+                      >
+                        <Ionicons name="call-outline" size={14} color={colors.accent} />
+                        <Text style={{ fontSize: 13.5, fontWeight: '600', color: colors.accent }}>
+                          {selectedUser.phone}
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+
+                  <View style={[styles.detailBox, { backgroundColor: colors.raised, borderColor: colors.line }]}>
+                    <Text style={[styles.itemTitle, { color: colors.ink }]}>
+                      {t('admin.tabOrders')}: {userOrders.length}
+                    </Text>
+                    {linkedPro && (
+                      <Pressable
+                        onPress={() => {
+                          setSelectedUser(null);
+                          router.push(`/provider/${linkedPro.id}`);
+                        }}
+                        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}
+                      >
+                        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.accent }}>
+                          {t('tabs.proProfile')}: {linkedPro.fullName} (★ {linkedPro.ratingAvg.toFixed(1)})
+                        </Text>
+                        <Ionicons name="chevron-forward" size={15} color={colors.accent} />
+                      </Pressable>
+                    )}
+                  </View>
+
+                  {!isSelf && (
+                    <Pressable
+                      onPress={async () => {
+                        await updateUserRole(selectedUser.id, nextRole);
+                        setSelectedUser({ ...selectedUser, role: nextRole });
+                      }}
+                      style={[
+                        styles.pillBtn,
+                        {
+                          backgroundColor: selectedUser.role === 'admin' ? colors.well : colors.accent,
+                          alignItems: 'center',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.pillBtnText,
+                          { color: selectedUser.role === 'admin' ? colors.ink : colors.accentInk },
+                        ]}
+                      >
+                        {selectedUser.role === 'admin' ? t('admin.makeClient') : t('admin.makeAdmin')}
+                      </Text>
+                    </Pressable>
+                  )}
+                </>
+              );
+            })()}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -542,4 +675,39 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   actionBtn: { borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 7 },
   actionText: { fontSize: 12, fontWeight: '600' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.48)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 18,
+    gap: 12,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  modalAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalName: { fontSize: 17, fontWeight: '800' },
+  detailBox: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 12,
+    gap: 4,
+  },
 });
