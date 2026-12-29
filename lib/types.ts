@@ -14,6 +14,22 @@ export type RequestStatus =
 
 export type VerificationStatus = 'unverified' | 'pending' | 'verified';
 
+export type UserRole = 'client' | 'provider' | 'both' | 'admin';
+
+export type ReportStatus = 'open' | 'resolved' | 'dismissed';
+
+export interface Report {
+  id: string;
+  reporterId: string;
+  providerId: string;
+  providerName?: string;
+  requestId?: string;
+  reason: string;
+  details: string;
+  status: ReportStatus;
+  createdAt: string;
+}
+
 export interface Provider {
   id: string;
   userId: string | null;
@@ -86,5 +102,6 @@ export interface UserSession {
   id: string;
   email: string;
   fullName: string;
+  role?: UserRole;
   isDemo: boolean;
 }

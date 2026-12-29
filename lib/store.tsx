@@ -2,14 +2,18 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { storage } from '@/lib/storage';
 import { INITIAL_PROVIDERS, INITIAL_REQUESTS, INITIAL_REVIEWS } from '@/lib/mockData';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { notifyLocal, requestNotificationPermissions } from '@/lib/notifications';
 import type {
   DistrictKey,
   OrderMessage,
   Provider,
+  Report,
+  ReportStatus,
   RequestStatus,
   Review,
   ServiceCategory,
   ServiceRequest,
+  UserRole,
   UserSession,
   VerificationStatus,
 } from '@/lib/types';
@@ -58,6 +62,7 @@ interface AppDataContextValue {
   providers: Provider[];
   requests: ServiceRequest[];
   reviews: Review[];
+  reports: Report[];
   orderMessages: Record<string, OrderMessage[]>;
   session: UserSession;
   myProviderId: string | null;
@@ -67,6 +72,9 @@ interface AppDataContextValue {
   updateRequestStatus: (id: string, status: RequestStatus) => Promise<void>;
   upsertProviderProfile: (input: UpsertProviderInput) => Promise<void>;
   addReview: (input: AddReviewInput) => Promise<void>;
+  submitReport: (input: { providerId: string; requestId?: string; reason: string; details?: string }) => Promise<void>;
+  verifyProvider: (providerId: string, status: VerificationStatus) => Promise<void>;
+  resolveReport: (reportId: string, status: ReportStatus) => Promise<void>;
   loadOrderMessages: (requestId: string) => Promise<void>;
   sendOrderMessage: (requestId: string, text?: string, imageUrl?: string) => Promise<void>;
   updateAgreedPrice: (requestId: string, priceUzs: number) => Promise<void>;
@@ -80,6 +88,7 @@ const DEMO_USER: UserSession = {
   id: 'demo-client',
   email: 'demo@servicego.uz',
   fullName: 'Mehmon / Guest',
+  role: 'admin',
   isDemo: true,
 };
 
@@ -91,6 +100,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS);
   const [requests, setRequests] = useState<ServiceRequest[]>(INITIAL_REQUESTS);
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
+  const [reports, setReports] = useState<Report[]>([]);
   const [orderMessages, setOrderMessages] = useState<Record<string, OrderMessage[]>>({});
   const [session, setSession] = useState<UserSession>(DEMO_USER);
   const [myProviderId, setMyProviderId] = useState<string | null>(null);
@@ -130,10 +140,19 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           if (!active) return;
 
           if (authData.user) {
+            const { data: profileRow } = await supabase
+              .from('profiles')
+              .select('role')
+              .eq('id', authData.user.id)
+              .maybeSingle();
+
+            if (!active) return;
+
             setSession({
               id: authData.user.id,
               email: authData.user.email ?? '',
               fullName: (authData.user.user_metadata?.full_name as string) || authData.user.email || 'User',
+              role: (profileRow?.role as UserRole) ?? 'client',
               isDemo: false,
             });
           }
@@ -188,10 +207,32 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           }
 
           if (authData.user) {
-            const { data: reqRows } = await supabase
-              .from('service_requests')
-              .select('*, providers(full_name)')
-              .order('created_at', { ascending: false });
+            const [{ data: reqRows }, { data: reportRows }] = await Promise.all([
+              supabase
+                .from('service_requests')
+                .select('*, providers(full_name)')
+                .order('created_at', { ascending: false }),
+              supabase
+                .from('reports')
+                .select('*, providers(full_name)')
+                .order('created_at', { ascending: false }),
+            ]);
+
+            if (reportRows && active) {
+              setReports(
+                reportRows.map((rp) => ({
+                  id: rp.id,
+                  reporterId: rp.reporter_id ?? '',
+                  providerId: rp.provider_id ?? '',
+                  providerName: (rp.providers as { full_name?: string } | null)?.full_name ?? undefined,
+                  requestId: rp.request_id ?? undefined,
+                  reason: rp.reason,
+                  details: rp.details ?? '',
+                  status: rp.status as ReportStatus,
+                  createdAt: rp.created_at,
+                }))
+              );
+            }
 
             if (reqRows && active) {
               setRequests(
@@ -465,10 +506,17 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return error.message;
     if (data.user) {
+      const { data: profileRow } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
       setSession({
         id: data.user.id,
         email: data.user.email ?? email,
         fullName: (data.user.user_metadata?.full_name as string) || email.split('@')[0],
+        role: (profileRow?.role as UserRole) ?? 'client',
         isDemo: false,
       });
     }
@@ -618,6 +666,163 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [myProviderId, persistDemo, requests, reviews, session.isDemo]
   );
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase || session.isDemo) return;
+
+    requestNotificationPermissions().catch(() => {});
+
+    const channel = supabase
+      .channel('service-go-live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'service_requests' },
+        (payload) => {
+          const row = payload.new as Record<string, unknown> | null;
+          if (!row || typeof row.id !== 'string') return;
+
+          if (payload.eventType === 'INSERT') {
+            const prov = providers.find((p) => p.id === row.provider_id);
+            const nextReq: ServiceRequest = {
+              id: row.id,
+              clientId: String(row.client_id ?? ''),
+              providerId: String(row.provider_id ?? ''),
+              providerName: prov?.fullName ?? 'Service Pro',
+              category: String(row.category ?? 'other'),
+              title: String(row.title ?? ''),
+              description: String(row.description ?? ''),
+              district: String(row.district ?? ''),
+              address: String(row.address ?? ''),
+              clientPhone: String(row.client_phone ?? ''),
+              preferredDate: String(row.preferred_date ?? ''),
+              status: (row.status as RequestStatus) ?? 'pending',
+              latitude: typeof row.latitude === 'number' ? row.latitude : undefined,
+              longitude: typeof row.longitude === 'number' ? row.longitude : undefined,
+              issuePhotoUrl: typeof row.issue_photo_url === 'string' ? row.issue_photo_url : undefined,
+              agreedPriceUzs: typeof row.agreed_price_uzs === 'number' ? row.agreed_price_uzs : undefined,
+              createdAt: String(row.created_at ?? new Date().toISOString()),
+            };
+            setRequests((prev) => (prev.some((r) => r.id === nextReq.id) ? prev : [nextReq, ...prev]));
+            if (row.client_id !== session.id) {
+              notifyLocal('Service Go', nextReq.title || 'New service request').catch(() => {});
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            setRequests((prev) =>
+              prev.map((r) =>
+                r.id === row.id
+                  ? {
+                      ...r,
+                      status: (row.status as RequestStatus) ?? r.status,
+                      agreedPriceUzs:
+                        typeof row.agreed_price_uzs === 'number' ? row.agreed_price_uzs : r.agreedPriceUzs,
+                    }
+                  : r
+              )
+            );
+            notifyLocal('Service Go', `Status: ${String(row.status ?? '')}`).catch(() => {});
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'order_messages' },
+        (payload) => {
+          const row = payload.new as Record<string, unknown> | null;
+          if (!row || typeof row.id !== 'string' || typeof row.request_id !== 'string') return;
+          const msg: OrderMessage = {
+            id: row.id,
+            requestId: row.request_id,
+            senderId: String(row.sender_id ?? ''),
+            senderName: String(row.sender_name ?? 'User'),
+            body: String(row.body ?? ''),
+            imageUrl: typeof row.image_url === 'string' ? row.image_url : undefined,
+            createdAt: String(row.created_at ?? new Date().toISOString()),
+          };
+          setOrderMessages((prev) => {
+            const existing = prev[msg.requestId] ?? [];
+            if (existing.some((m) => m.id === msg.id)) return prev;
+            return { ...prev, [msg.requestId]: [...existing, msg] };
+          });
+          if (msg.senderId !== session.id) {
+            notifyLocal(msg.senderName, msg.body || 'New photo').catch(() => {});
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase?.removeChannel(channel);
+    };
+  }, [providers, session.id, session.isDemo]);
+
+  const submitReport = useCallback(
+    async (input: { providerId: string; requestId?: string; reason: string; details?: string }) => {
+      const prov = providers.find((p) => p.id === input.providerId);
+      const nextReport: Report = {
+        id: `rep-${Date.now()}`,
+        reporterId: session.id,
+        providerId: input.providerId,
+        providerName: prov?.fullName,
+        requestId: input.requestId,
+        reason: input.reason.trim(),
+        details: input.details?.trim() ?? '',
+        status: 'open',
+        createdAt: new Date().toISOString(),
+      };
+
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        const { data } = await supabase
+          .from('reports')
+          .insert({
+            reporter_id: session.id,
+            provider_id: input.providerId,
+            request_id: input.requestId ?? null,
+            reason: nextReport.reason,
+            details: nextReport.details,
+          })
+          .select('id, created_at')
+          .single();
+        if (data) {
+          nextReport.id = data.id;
+          nextReport.createdAt = data.created_at;
+        }
+      }
+
+      setReports((prev) => [nextReport, ...prev]);
+    },
+    [providers, session.id, session.isDemo]
+  );
+
+  const verifyProvider = useCallback(
+    async (providerId: string, status: VerificationStatus) => {
+      const isVerified = status === 'verified';
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase
+          .from('providers')
+          .update({ verification_status: status, is_verified: isVerified })
+          .eq('id', providerId);
+      }
+
+      setProviders((prev) => {
+        const updated = prev.map((p) =>
+          p.id === providerId ? { ...p, verificationStatus: status, isVerified } : p
+        );
+        if (session.isDemo) persistDemo(updated, requests, reviews, myProviderId);
+        return updated;
+      });
+    },
+    [myProviderId, persistDemo, requests, reviews, session.isDemo]
+  );
+
+  const resolveReport = useCallback(
+    async (reportId: string, status: ReportStatus) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase.from('reports').update({ status }).eq('id', reportId);
+      }
+      setReports((prev) => prev.map((r) => (r.id === reportId ? { ...r, status } : r)));
+    },
+    [session.isDemo]
+  );
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
@@ -631,6 +836,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         providers,
         requests,
         reviews,
+        reports,
         orderMessages,
         session,
         myProviderId,
@@ -640,6 +846,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         updateRequestStatus,
         upsertProviderProfile,
         addReview,
+        submitReport,
+        verifyProvider,
+        resolveReport,
         loadOrderMessages,
         sendOrderMessage,
         updateAgreedPrice,

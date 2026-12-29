@@ -1,6 +1,22 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { ReactNode } from 'react';
 
+const gaId = process.env.EXPO_PUBLIC_GA_ID?.trim() ?? '';
+const posthogKey = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim() ?? '';
+const posthogHost = process.env.EXPO_PUBLIC_POSTHOG_HOST?.trim() || 'https://us.i.posthog.com';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Service Go',
+  url: 'https://servicego.uz',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web, iOS, Android',
+  description:
+    'Find verified local plumbers, electricians, appliance repair, cleaning, and handyman specialists in Uzbekistan.',
+  inLanguage: ['uz', 'ru', 'en'],
+});
+
 export default function Root({ children }: { children: ReactNode }) {
   return (
     <html lang="uz">
@@ -8,7 +24,50 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <title>Service Go</title>
+        <title>Service Go — Mahalliy ustalar va xizmatlar</title>
+        <meta
+          name="description"
+          content="Service Go — O‘zbekistonda santexnik, elektrik, kompyuter va maishiy texnika ustalarini tez topish va buyurtma berish platformasi."
+        />
+        <meta
+          name="keywords"
+          content="Service Go, usta, santexnik, elektrik, uy ta'mirlash, Toshkent, xizmatlar, master"
+        />
+        <meta name="theme-color" content="#111111" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Service Go — Mahalliy ustalar va xizmatlar" />
+        <meta
+          property="og:description"
+          content="Tasdiqlangan mahalliy ustalar, shaffof narxlar va tezkor buyurtma — bir joyda."
+        />
+        <meta property="og:url" content="https://servicego.uz" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Service Go — Mahalliy ustalar va xizmatlar" />
+        <meta
+          name="twitter:description"
+          content="Tasdiqlangan mahalliy ustalar, shaffof narxlar va tezkor buyurtma — bir joyda."
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+        {Boolean(gaId) && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
+              }}
+            />
+          </>
+        )}
+        {Boolean(posthogKey) && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);posthog.init('${posthogKey}',{api_host:'${posthogHost}'});`,
+            }}
+          />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

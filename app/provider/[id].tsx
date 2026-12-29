@@ -1,5 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,11 +33,28 @@ export default function ProviderDetailScreen() {
   const { lang, t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
-  const { providers, reviews, isSupabaseLive, session } = useAppData();
+  const { providers, reviews, isSupabaseLive, session, submitReport } = useAppData();
 
   const [bookingOpen, setBookingOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportDetails, setReportDetails] = useState('');
   const [toast, setToast] = useState('');
+
+  const handleSendReport = async () => {
+    if (!provider || !reportReason.trim()) return;
+    await submitReport({
+      providerId: provider.id,
+      reason: reportReason.trim(),
+      details: reportDetails.trim(),
+    });
+    setReportOpen(false);
+    setReportReason('');
+    setReportDetails('');
+    setToast(t('report.sent'));
+    setTimeout(() => setToast(''), 4000);
+  };
 
   const handleRequestPress = () => {
     if (isSupabaseLive && session.isDemo) {
@@ -295,6 +322,22 @@ export default function ProviderDetailScreen() {
                   />
                 )}
               </View>
+
+              <Pressable
+                onPress={() => setReportOpen(true)}
+                style={{
+                  alignSelf: 'flex-start',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingVertical: 6,
+                }}
+              >
+                <Ionicons name="flag-outline" size={15} color={colors.muted} />
+                <Text style={{ fontSize: 13, color: colors.muted, fontWeight: '600' }}>
+                  {t('report.button')}
+                </Text>
+              </Pressable>
             </View>
 
             {isDesktop && (
@@ -379,6 +422,88 @@ export default function ProviderDetailScreen() {
           setTimeout(() => setToast(''), 4000);
         }}
       />
+
+      <Modal
+        visible={reportOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setReportOpen(false)}
+      >
+        <Pressable
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+          onPress={() => setReportOpen(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: colors.card,
+              borderColor: colors.line,
+              borderWidth: 1,
+              borderRadius: 20,
+              padding: 18,
+              gap: 10,
+              maxWidth: 440,
+              width: '100%',
+              alignSelf: 'center',
+            }}
+          >
+            <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink }}>
+              {t('report.title')}
+            </Text>
+            <TextInput
+              value={reportReason}
+              onChangeText={setReportReason}
+              placeholder={t('report.reasonPlaceholder')}
+              placeholderTextColor={colors.muted}
+              style={{
+                borderWidth: 1,
+                borderColor: colors.line,
+                backgroundColor: colors.raised,
+                color: colors.ink,
+                borderRadius: 12,
+                padding: 12,
+                fontSize: 14,
+              }}
+            />
+            <TextInput
+              value={reportDetails}
+              onChangeText={setReportDetails}
+              placeholder={t('report.detailsPlaceholder')}
+              placeholderTextColor={colors.muted}
+              multiline
+              style={{
+                borderWidth: 1,
+                borderColor: colors.line,
+                backgroundColor: colors.raised,
+                color: colors.ink,
+                borderRadius: 12,
+                padding: 12,
+                fontSize: 14,
+                minHeight: 72,
+              }}
+            />
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+              <Pressable
+                onPress={() => setReportOpen(false)}
+                style={[styles.ctaBtn, { flex: 1, backgroundColor: colors.well }]}
+              >
+                <Text style={[styles.ctaText, { color: colors.ink }]}>{t('common.cancel')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSendReport}
+                style={[styles.ctaBtn, { flex: 1, backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.ctaText, { color: colors.accentInk }]}>{t('common.submit')}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "ignoreDeprecations": "6.0",
+    "noEmit": false,
+    "noImplicitAny": false,
+    "outDir": ".test-dist",
+    "rootDir": ".",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "__tests__/**/*.ts",
+    "test-types/**/*.d.ts",
+    "lib/phone.ts",
+    "lib/geo.ts",
+    "lib/locations.ts",
+    "lib/analytics.ts",
+    "lib/types.ts"
+  ]
+}

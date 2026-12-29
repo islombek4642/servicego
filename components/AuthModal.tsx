@@ -205,6 +205,12 @@ export function AuthModal({ visible, onClose, onAuthenticated }: AuthModalProps)
               <Text style={[styles.errorText, { color: colors.down }]}>{error}</Text>
             )}
 
+            {mode === 'signup' && (
+              <Text style={{ fontSize: 12, color: colors.muted, lineHeight: 17 }}>
+                {t('legal.agreeNote')}
+              </Text>
+            )}
+
             <Pressable
               onPress={handleSubmit}
               disabled={submitting}

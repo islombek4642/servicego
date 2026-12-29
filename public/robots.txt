@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
-Sitemap: https://servicego-delta.vercel.app/sitemap.xml
+Disallow: /admin
+Disallow: /requests
+Disallow: /profile
 
+Sitemap: https://servicego.uz/sitemap.xml

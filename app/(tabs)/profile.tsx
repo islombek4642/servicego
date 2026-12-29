@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FlagIcon } from '@/components/FlagIcon';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
@@ -332,6 +332,57 @@ export default function ProfileScreen() {
                 </Pressable>
               </View>
             )}
+          </View>
+
+          {(session.role === 'admin' || session.isDemo) && (
+            <Pressable
+              onPress={() => router.push('/admin' as Href)}
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.line,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                },
+              ]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <Ionicons name="shield-checkmark-outline" size={20} color={colors.ink} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>
+                    {t('admin.title')}
+                  </Text>
+                  <Text style={{ fontSize: 12.5, color: colors.muted }}>{t('admin.subtitle')}</Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
+          )}
+
+          <View
+            style={[
+              styles.card,
+              styles.prefCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            <Pressable
+              onPress={() => router.push('/legal/privacy' as Href)}
+              style={styles.prefRow}
+            >
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('legal.privacy')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
+            <View style={[styles.divider, { backgroundColor: colors.line }]} />
+            <Pressable
+              onPress={() => router.push('/legal/terms' as Href)}
+              style={styles.prefRow}
+            >
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('legal.terms')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            </Pressable>
           </View>
         </ResponsiveContainer>
       </ScrollView>

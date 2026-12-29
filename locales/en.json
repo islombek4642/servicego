@@ -222,6 +222,34 @@
     "boostActivate": "Activate",
     "paymentMethod": "Payment method",
     "allReviews": "All reviews"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "subtitle": "Verify specialists and moderate user reports",
+    "accessDenied": "Access denied. Admins only.",
+    "pendingVerifications": "Pending Verifications",
+    "noPending": "No pending verifications",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reportsTitle": "Reports",
+    "noReports": "No open reports",
+    "resolve": "Resolve",
+    "dismiss": "Dismiss"
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report Specialist",
+    "reasonPlaceholder": "Reason (e.g. misleading price, unprofessional)",
+    "detailsPlaceholder": "Additional details...",
+    "sent": "Report submitted. An admin will review it."
+  },
+  "legal": {
+    "title": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "agreeNote": "By signing up, you agree to our Terms of Service and Privacy Policy.",
+    "privacyBody": "Service Go stores your name, phone number, district, and booking details solely to connect clients with local specialists and maintain service quality. Data is secured via Supabase and never sold to third parties. Contact support@servicego.uz to request data deletion.",
+    "termsBody": "Service Go is a free lead-generation marketplace connecting clients with local service specialists. Final pricing, timelines, and warranties are agreed directly between client and specialist. Fraudulent listings or abuse may result in account suspension."
   }
 }
 
