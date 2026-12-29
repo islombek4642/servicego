@@ -4,7 +4,9 @@ import { INITIAL_PROVIDERS, INITIAL_REQUESTS, INITIAL_REVIEWS, SAMPLE_PROVIDER_A
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { notifyLocal, requestNotificationPermissions } from '@/lib/notifications';
 import type {
+  AdminUserProfile,
   DistrictKey,
+  LanguageCode,
   OrderMessage,
   Provider,
   Report,
@@ -63,6 +65,7 @@ interface AppDataContextValue {
   requests: ServiceRequest[];
   reviews: Review[];
   reports: Report[];
+  adminUsers: AdminUserProfile[];
   orderMessages: Record<string, OrderMessage[]>;
   session: UserSession;
   myProviderId: string | null;
@@ -76,6 +79,8 @@ interface AppDataContextValue {
   refreshData: () => Promise<void>;
   submitReport: (input: { providerId: string; requestId?: string; reason: string; details?: string }) => Promise<void>;
   verifyProvider: (providerId: string, status: VerificationStatus) => Promise<void>;
+  toggleProviderFeatured: (providerId: string, isFeatured: boolean) => Promise<void>;
+  updateUserRole: (userId: string, role: UserRole) => Promise<void>;
   resolveReport: (reportId: string, status: ReportStatus) => Promise<void>;
   loadOrderMessages: (requestId: string) => Promise<void>;
   sendOrderMessage: (requestId: string, text?: string, imageUrl?: string) => Promise<void>;
@@ -103,6 +108,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [requests, setRequests] = useState<ServiceRequest[]>(INITIAL_REQUESTS);
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
   const [reports, setReports] = useState<Report[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUserProfile[]>([]);
   const [orderMessages, setOrderMessages] = useState<Record<string, OrderMessage[]>>({});
   const [session, setSession] = useState<UserSession>(DEMO_USER);
   const [myProviderId, setMyProviderId] = useState<string | null>(null);
@@ -125,7 +131,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
   const loadUserScopedData = useCallback(async (userId: string) => {
     if (!isSupabaseConfigured || !supabase) return;
-    const [{ data: reqRows }, { data: reportRows }, { data: myProvRow }] = await Promise.all([
+    const [{ data: reqRows }, { data: reportRows }, { data: myProvRow }, { data: profileRows }] = await Promise.all([
       supabase
         .from('service_requests')
         .select('*, providers(full_name)')
@@ -139,7 +145,25 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         .select('id')
         .eq('user_id', userId)
         .maybeSingle(),
+      supabase
+        .from('profiles')
+        .select('id, full_name, phone, preferred_language, role, avatar_url, created_at')
+        .order('created_at', { ascending: false }),
     ]);
+
+    if (profileRows) {
+      setAdminUsers(
+        profileRows.map((pr) => ({
+          id: pr.id,
+          fullName: pr.full_name,
+          phone: pr.phone ?? undefined,
+          preferredLanguage: (pr.preferred_language as LanguageCode) ?? 'uz',
+          role: (pr.role as UserRole) ?? 'client',
+          avatarUrl: pr.avatar_url ?? undefined,
+          createdAt: pr.created_at,
+        }))
+      );
+    }
 
     if (myProvRow?.id) setMyProviderId(myProvRow.id);
 
@@ -907,6 +931,31 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [myProviderId, persistDemo, requests, reviews, session.isDemo]
   );
 
+  const toggleProviderFeatured = useCallback(
+    async (providerId: string, isFeatured: boolean) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase
+          .from('providers')
+          .update({ is_featured: isFeatured })
+          .eq('id', providerId);
+      }
+      setProviders((prev) =>
+        prev.map((p) => (p.id === providerId ? { ...p, isFeatured } : p))
+      );
+    },
+    [session.isDemo]
+  );
+
+  const updateUserRole = useCallback(
+    async (userId: string, role: UserRole) => {
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase.from('profiles').update({ role }).eq('id', userId);
+      }
+      setAdminUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
+    },
+    [session.isDemo]
+  );
+
   const resolveReport = useCallback(
     async (reportId: string, status: ReportStatus) => {
       if (isSupabaseConfigured && supabase && !session.isDemo) {
@@ -1014,6 +1063,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         requests,
         reviews,
         reports,
+        adminUsers,
         orderMessages,
         session,
         myProviderId,
@@ -1027,6 +1077,8 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         refreshData,
         submitReport,
         verifyProvider,
+        toggleProviderFeatured,
+        updateUserRole,
         resolveReport,
         loadOrderMessages,
         sendOrderMessage,

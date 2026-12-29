@@ -1,20 +1,50 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { AdminCharts } from '@/components/AdminCharts';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useResponsive } from '@/hooks/useResponsive';
+import { useWebPullRefresh } from '@/hooks/useWebPullRefresh';
 import { useI18n } from '@/lib/i18n';
+import { getCategoryLabel } from '@/lib/mockData';
 import { useAppData } from '@/lib/store';
 import { useThemeMode } from '@/lib/theme';
+
+type AdminTab = 'overview' | 'users' | 'pros' | 'orders' | 'reports';
 
 export default function AdminScreen() {
   const router = useRouter();
   const { t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
-  const { session, providers, reports, verifyProvider, resolveReport, refreshData } = useAppData();
+  const {
+    session,
+    providers,
+    requests,
+    reports,
+    adminUsers,
+    verifyProvider,
+    toggleProviderFeatured,
+    updateUserRole,
+    resolveReport,
+    refreshData,
+  } = useAppData();
+
+  const [tab, setTab] = useState<AdminTab>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = async () => {
@@ -25,6 +55,7 @@ export default function AdminScreen() {
       setRefreshing(false);
     }
   };
+  const { pullOffset, trackScrollY, webTouchHandlers } = useWebPullRefresh(handleRefresh);
 
   const isAdmin = !session.isDemo && session.role === 'admin';
 
@@ -37,6 +68,28 @@ export default function AdminScreen() {
     () => reports.filter((r) => r.status === 'open'),
     [reports]
   );
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return adminUsers;
+    return adminUsers.filter(
+      (u) =>
+        u.fullName.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q) ||
+        (u.phone && u.phone.toLowerCase().includes(q))
+    );
+  }, [adminUsers, searchQuery]);
+
+  const filteredProviders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return providers;
+    return providers.filter(
+      (p) =>
+        p.fullName.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.district.toLowerCase().includes(q)
+    );
+  }, [providers, searchQuery]);
 
   if (!isAdmin) {
     return (
@@ -58,108 +111,330 @@ export default function AdminScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
+        onScroll={(e) => trackScrollY(e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={16}
+        {...webTouchHandlers}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            tintColor={colors.accent}
-          />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} />
         }
         contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >
-        <ResponsiveContainer narrow style={styles.inner}>
-          <Pressable
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
-            style={styles.navBack}
-            hitSlop={8}
-          >
-            <Ionicons name="arrow-back" size={20} color={colors.ink} />
-            <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
-          </Pressable>
+        <ResponsiveContainer style={styles.inner}>
+          {(pullOffset > 12 || refreshing) && (
+            <View style={{ alignItems: 'center', paddingVertical: 6 }}>
+              <ActivityIndicator size="small" color={colors.accent} />
+            </View>
+          )}
+
+          {!isDesktop && (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+              style={styles.navBack}
+              hitSlop={8}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.ink} />
+              <Text style={[styles.navBackText, { color: colors.ink }]}>{t('common.back')}</Text>
+            </Pressable>
+          )}
 
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.ink }]}>{t('admin.title')}</Text>
-            <Text style={[styles.sub, { color: colors.muted }]}>{t('admin.subtitle')}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.title, { color: colors.ink }]}>{t('admin.title')}</Text>
+              <Text style={[styles.sub, { color: colors.muted }]}>{t('admin.subtitle')}</Text>
+            </View>
+            <Pressable
+              onPress={handleRefresh}
+              style={[styles.refreshBtn, { backgroundColor: colors.card, borderColor: colors.line }]}
+            >
+              <Ionicons name="refresh" size={16} color={colors.ink} />
+            </Pressable>
           </View>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-              {t('admin.pendingVerifications')} ({pendingProviders.length})
-            </Text>
-            {pendingProviders.length === 0 ? (
-              <Text style={[styles.empty, { color: colors.muted }]}>{t('admin.noPending')}</Text>
-            ) : (
-              pendingProviders.map((prov) => (
-                <View key={prov.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[styles.itemTitle, { color: colors.ink }]}>{prov.fullName}</Text>
-                    <Text style={[styles.itemSub, { color: colors.muted }]}>
-                      {prov.category} · {prov.phone}
-                    </Text>
-                  </View>
-                  <View style={styles.actions}>
-                    <Pressable
-                      onPress={() => verifyProvider(prov.id, 'verified')}
-                      style={[styles.actionBtn, { backgroundColor: colors.accent }]}
-                    >
-                      <Text style={[styles.actionText, { color: colors.accentInk }]}>
-                        {t('admin.approve')}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => verifyProvider(prov.id, 'unverified')}
-                      style={[styles.actionBtn, { backgroundColor: colors.well }]}
-                    >
-                      <Text style={[styles.actionText, { color: colors.ink }]}>
-                        {t('admin.reject')}
-                      </Text>
-                    </Pressable>
-                  </View>
-                </View>
-              ))
-            )}
-          </View>
+          {/* Multi-Page Admin Tabs */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <SlidingSegmented
+              variant="muted"
+              value={tab}
+              onChange={(next) => {
+                setTab(next);
+                setSearchQuery('');
+              }}
+              options={[
+                { key: 'overview', label: t('admin.tabOverview') },
+                { key: 'users', label: `${t('admin.tabUsers')} (${adminUsers.length})` },
+                { key: 'pros', label: `${t('admin.tabPros')} (${providers.length})` },
+                { key: 'orders', label: `${t('admin.tabOrders')} (${requests.length})` },
+                { key: 'reports', label: `${t('admin.tabReports')} (${openReports.length})` },
+              ]}
+            />
+          </ScrollView>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
-            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-              {t('admin.reportsTitle')} ({openReports.length})
-            </Text>
-            {openReports.length === 0 ? (
-              <Text style={[styles.empty, { color: colors.muted }]}>{t('admin.noReports')}</Text>
-            ) : (
-              openReports.map((rep) => (
-                <View key={rep.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[styles.itemTitle, { color: colors.ink }]}>
-                      {rep.providerName || rep.providerId} — {rep.reason}
-                    </Text>
-                    {Boolean(rep.details) && (
-                      <Text style={[styles.itemSub, { color: colors.muted }]}>{rep.details}</Text>
+          {/* TAB 1: OVERVIEW + ANIMATED CHARTS */}
+          {tab === 'overview' && (
+            <View style={{ gap: 12 }}>
+              <View style={styles.kpiGrid}>
+                {[
+                  { label: t('admin.kpiUsers'), val: adminUsers.length, icon: 'people-outline' as const, accent: colors.accent },
+                  { label: t('admin.kpiPros'), val: providers.length, icon: 'construct-outline' as const, accent: colors.up },
+                  { label: t('admin.kpiOrders'), val: requests.length, icon: 'chatbubbles-outline' as const, accent: colors.warn },
+                  { label: t('admin.kpiReports'), val: openReports.length, icon: 'flag-outline' as const, accent: colors.down },
+                ].map((kpi) => (
+                  <View
+                    key={kpi.label}
+                    style={[
+                      styles.kpiCard,
+                      {
+                        width: isDesktop ? '24%' : '48%',
+                        backgroundColor: colors.card,
+                        borderColor: colors.line,
+                      },
+                    ]}
+                  >
+                    <View style={styles.kpiTop}>
+                      <Text style={[styles.kpiLabel, { color: colors.muted }]} numberOfLines={1}>
+                        {kpi.label}
+                      </Text>
+                      <Ionicons name={kpi.icon} size={17} color={kpi.accent} />
+                    </View>
+                    <Text style={[styles.kpiVal, { color: colors.ink }]}>{kpi.val}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <AdminCharts providers={providers} requests={requests} isDesktop={isDesktop} />
+            </View>
+          )}
+
+          {/* TAB 2: REGISTERED USERS */}
+          {tab === 'users' && (
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder={t('admin.searchUsers')}
+                placeholderTextColor={colors.muted}
+                style={[
+                  styles.searchInput,
+                  { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                ]}
+              />
+              {filteredUsers.map((u) => {
+                const isSelf = u.id === session.id;
+                const nextRole = u.role === 'admin' ? 'client' : 'admin';
+                return (
+                  <View key={u.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
+                    {u.avatarUrl ? (
+                      <Image source={{ uri: u.avatarUrl }} style={styles.userAvatar} />
+                    ) : (
+                      <View style={[styles.userAvatar, { backgroundColor: colors.accent }]}>
+                        <Text style={{ color: colors.accentInk, fontSize: 12, fontWeight: '700' }}>
+                          {u.fullName.slice(0, 2).toUpperCase()}
+                        </Text>
+                      </View>
+                    )}
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
+                        {u.fullName}
+                      </Text>
+                      <Text style={[styles.itemSub, { color: colors.muted }]} numberOfLines={1}>
+                        {u.role.toUpperCase()} · {u.preferredLanguage.toUpperCase()}
+                        {u.phone ? ` · ${u.phone}` : ''}
+                      </Text>
+                    </View>
+                    {!isSelf && (
+                      <Pressable
+                        onPress={() => updateUserRole(u.id, nextRole)}
+                        style={[
+                          styles.actionBtn,
+                          { backgroundColor: u.role === 'admin' ? colors.well : colors.accent },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.actionText,
+                            { color: u.role === 'admin' ? colors.ink : colors.accentInk },
+                          ]}
+                        >
+                          {u.role === 'admin' ? t('admin.makeClient') : t('admin.makeAdmin')}
+                        </Text>
+                      </Pressable>
                     )}
                   </View>
-                  <View style={styles.actions}>
-                    <Pressable
-                      onPress={() => resolveReport(rep.id, 'resolved')}
-                      style={[styles.actionBtn, { backgroundColor: colors.accent }]}
-                    >
-                      <Text style={[styles.actionText, { color: colors.accentInk }]}>
-                        {t('admin.resolve')}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => resolveReport(rep.id, 'dismissed')}
-                      style={[styles.actionBtn, { backgroundColor: colors.well }]}
-                    >
-                      <Text style={[styles.actionText, { color: colors.ink }]}>
-                        {t('admin.dismiss')}
-                      </Text>
-                    </Pressable>
-                  </View>
+                );
+              })}
+            </View>
+          )}
+
+          {/* TAB 3: SPECIALISTS & VERIFICATION */}
+          {tab === 'pros' && (
+            <View style={{ gap: 12 }}>
+              {pendingProviders.length > 0 && (
+                <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+                  <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                    {t('admin.pendingVerifications')} ({pendingProviders.length})
+                  </Text>
+                  {pendingProviders.map((prov) => (
+                    <View key={prov.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.itemTitle, { color: colors.ink }]}>{prov.fullName}</Text>
+                        <Text style={[styles.itemSub, { color: colors.muted }]}>
+                          {getCategoryLabel(prov.category, t)} · {prov.phone}
+                        </Text>
+                      </View>
+                      <View style={styles.actions}>
+                        <Pressable
+                          onPress={() => verifyProvider(prov.id, 'verified')}
+                          style={[styles.actionBtn, { backgroundColor: colors.accent }]}
+                        >
+                          <Text style={[styles.actionText, { color: colors.accentInk }]}>
+                            {t('admin.approve')}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => verifyProvider(prov.id, 'unverified')}
+                          style={[styles.actionBtn, { backgroundColor: colors.well }]}
+                        >
+                          <Text style={[styles.actionText, { color: colors.ink }]}>
+                            {t('admin.reject')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ))}
                 </View>
-              ))
-            )}
-          </View>
+              )}
+
+              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+                <TextInput
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder={t('common.searchPlaceholder')}
+                  placeholderTextColor={colors.muted}
+                  style={[
+                    styles.searchInput,
+                    { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+                  ]}
+                />
+                {filteredProviders.map((prov) => {
+                  const verified = prov.isVerified || prov.verificationStatus === 'verified';
+                  return (
+                    <View key={prov.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
+                          {prov.fullName} {verified ? '✓' : ''}
+                        </Text>
+                        <Text style={[styles.itemSub, { color: colors.muted }]} numberOfLines={1}>
+                          {getCategoryLabel(prov.category, t)} · ★ {prov.ratingAvg.toFixed(1)}
+                        </Text>
+                      </View>
+                      <View style={styles.actions}>
+                        <Pressable
+                          onPress={() => toggleProviderFeatured(prov.id, !prov.isFeatured)}
+                          style={[
+                            styles.actionBtn,
+                            { backgroundColor: prov.isFeatured ? colors.accent : colors.well },
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.actionText,
+                              { color: prov.isFeatured ? colors.accentInk : colors.ink },
+                            ]}
+                          >
+                            {t('admin.toggleFeatured')}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() =>
+                            verifyProvider(prov.id, verified ? 'unverified' : 'verified')
+                          }
+                          style={[styles.actionBtn, { backgroundColor: colors.well }]}
+                        >
+                          <Text style={[styles.actionText, { color: colors.ink }]}>
+                            {verified ? t('admin.reject') : t('admin.approve')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* TAB 4: PLATFORM CHATS & ORDERS */}
+          {tab === 'orders' && (
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+              <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                {t('admin.tabOrders')} ({requests.length})
+              </Text>
+              {requests.map((r) => (
+                <View key={r.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
+                      {r.title}
+                    </Text>
+                    <Text style={[styles.itemSub, { color: colors.muted }]} numberOfLines={1}>
+                      {r.providerName} · {t(`requests.status.${r.status}`)} · {r.clientPhone}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: colors.accent }}>
+                    {r.agreedPriceUzs ? `${r.agreedPriceUzs.toLocaleString()} UZS` : r.preferredDate}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* TAB 5: REPORTS */}
+          {tab === 'reports' && (
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+              <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                {t('admin.reportsTitle')} ({openReports.length})
+              </Text>
+              {reports.length === 0 ? (
+                <Text style={[styles.empty, { color: colors.muted }]}>{t('admin.noReports')}</Text>
+              ) : (
+                reports.map((rep) => (
+                  <View key={rep.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.itemTitle, { color: colors.ink }]}>
+                        {rep.providerName || rep.providerId} — {rep.reason}
+                      </Text>
+                      {Boolean(rep.details) && (
+                        <Text style={[styles.itemSub, { color: colors.muted }]}>{rep.details}</Text>
+                      )}
+                    </View>
+                    {rep.status === 'open' ? (
+                      <View style={styles.actions}>
+                        <Pressable
+                          onPress={() => resolveReport(rep.id, 'resolved')}
+                          style={[styles.actionBtn, { backgroundColor: colors.accent }]}
+                        >
+                          <Text style={[styles.actionText, { color: colors.accentInk }]}>
+                            {t('admin.resolve')}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={() => resolveReport(rep.id, 'dismissed')}
+                          style={[styles.actionBtn, { backgroundColor: colors.well }]}
+                        >
+                          <Text style={[styles.actionText, { color: colors.ink }]}>
+                            {t('admin.dismiss')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    ) : (
+                      <Text style={{ fontSize: 12, fontWeight: '600', color: colors.muted }}>
+                        {rep.status}
+                      </Text>
+                    )}
+                  </View>
+                ))
+              )}
+            </View>
+          )}
         </ResponsiveContainer>
       </ScrollView>
     </SafeAreaView>
@@ -176,11 +451,41 @@ const styles = StyleSheet.create({
   pillBtnText: { fontSize: 14, fontWeight: '700' },
   navBack: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   navBackText: { fontSize: 15, fontWeight: '600' },
-  header: { gap: 4 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   sub: { fontSize: 14 },
+  refreshBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  kpiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  kpiCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 14,
+    gap: 8,
+  },
+  kpiTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
+  kpiLabel: { fontSize: 12.5, fontWeight: '600', flex: 1 },
+  kpiVal: { fontSize: 26, fontWeight: '800' },
   card: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 10 },
   sectionTitle: { fontSize: 16, fontWeight: '700' },
+  searchInput: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
   empty: { fontSize: 13.5 },
   itemRow: {
     borderTopWidth: 1,
@@ -189,11 +494,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+    flexWrap: 'wrap',
+  },
+  userAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   itemTitle: { fontSize: 14, fontWeight: '600' },
   itemSub: { fontSize: 12.5 },
-  actions: { flexDirection: 'row', gap: 6 },
+  actions: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   actionBtn: { borderRadius: 9999, paddingHorizontal: 12, paddingVertical: 7 },
-  actionText: { fontSize: 12.5, fontWeight: '600' },
+  actionText: { fontSize: 12, fontWeight: '600' },
 });
-

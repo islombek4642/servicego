@@ -107,3 +107,13 @@ export interface UserSession {
   role?: UserRole;
   isDemo: boolean;
 }
+
+export interface AdminUserProfile {
+  id: string;
+  fullName: string;
+  phone?: string;
+  preferredLanguage: LanguageCode;
+  role: UserRole;
+  avatarUrl?: string;
+  createdAt: string;
+}
