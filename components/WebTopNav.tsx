@@ -201,19 +201,6 @@ export function WebTopNav() {
             </Animated.View>
           </Pressable>
           <LanguageSwitcher />
-          <Pressable
-            onPress={() => router.push('/become-pro')}
-            style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
-              styles.newBtn,
-              { backgroundColor: colors.accent },
-              hovered && { opacity: 0.9 },
-              pressed && { transform: [{ scale: 0.98 }] },
-            ]}
-          >
-            <Text style={[styles.newBtnText, { color: colors.accentInk }]}>
-              {myProviderId ? t('tabs.proProfile') : t('tabs.provider')}
-            </Text>
-          </Pressable>
         </View>
       </View>
     </View>

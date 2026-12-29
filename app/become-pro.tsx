@@ -196,18 +196,20 @@ export default function BecomeProScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ResponsiveContainer narrow style={styles.inner}>
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            hitSlop={8}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 }}
-          >
-            <Ionicons name="arrow-back" size={20} color={colors.ink} />
-            <Text style={{ fontSize: 15, fontWeight: '600', color: colors.ink }}>
-              {t('common.back')}
-            </Text>
-          </Pressable>
+          {!isDesktop && (
+            <Pressable
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              hitSlop={8}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4 }}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.ink} />
+              <Text style={{ fontSize: 15, fontWeight: '600', color: colors.ink }}>
+                {t('common.back')}
+              </Text>
+            </Pressable>
+          )}
 
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
