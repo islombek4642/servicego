@@ -20,7 +20,6 @@ import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
-import { getDistrictLabel } from '@/lib/locations';
 import { pickAndUploadImage } from '@/lib/media';
 import { openPhoneCall } from '@/lib/phone';
 import { getCategoryLabel } from '@/lib/mockData';
@@ -29,12 +28,13 @@ import { useThemeMode } from '@/lib/theme';
 import type { ServiceRequest } from '@/lib/types';
 
 export default function RequestsScreen() {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   const { isDesktop } = useResponsive();
   const { colors } = useThemeMode();
   const router = useRouter();
   const { chatId } = useLocalSearchParams<{ chatId?: string }>();
   const {
+    providers,
     requests,
     myProviderId,
     session,
@@ -51,55 +51,10 @@ export default function RequestsScreen() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [chatTarget, setChatTarget] = useState<ServiceRequest | null>(null);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [chatText, setChatText] = useState('');
   const [priceInput, setPriceInput] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
-
-  useEffect(() => {
-    if (!chatId) return;
-    const target = requests.find((r) => r.id === chatId);
-    if (target) {
-      setChatTarget(target);
-      setPriceInput(target.agreedPriceUzs ? String(target.agreedPriceUzs) : '');
-      loadOrderMessages(target.id).catch(() => {});
-    }
-  }, [chatId, loadOrderMessages, requests]);
-
-  const openChat = (req: ServiceRequest) => {
-    setChatTarget(req);
-    setPriceInput(req.agreedPriceUzs ? String(req.agreedPriceUzs) : '');
-    loadOrderMessages(req.id).catch(() => {});
-  };
-
-  const handleSendMessage = async () => {
-    if (!chatTarget || !chatText.trim()) return;
-    setSendingChat(true);
-    try {
-      await sendOrderMessage(chatTarget.id, chatText.trim());
-      setChatText('');
-    } finally {
-      setSendingChat(false);
-    }
-  };
-
-  const handleSendChatPhoto = async () => {
-    if (!chatTarget) return;
-    setSendingChat(true);
-    try {
-      const url = await pickAndUploadImage('chat');
-      if (url) await sendOrderMessage(chatTarget.id, undefined, url);
-    } finally {
-      setSendingChat(false);
-    }
-  };
-
-  const handleSaveAgreedPrice = async () => {
-    if (!chatTarget) return;
-    const parsed = Number(priceInput.replace(/\s+/g, ''));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    await updateAgreedPrice(chatTarget.id, parsed);
-    setChatTarget({ ...chatTarget, agreedPriceUzs: parsed });
-  };
 
   const clientRequests = useMemo(
     () => requests.filter((r) => r.clientId === session.id || session.isDemo),
@@ -117,7 +72,70 @@ export default function RequestsScreen() {
     hasMore: hasMoreRequests,
     loadMore: loadMoreRequests,
     handleScroll,
-  } = useInfiniteList(list, 10, tab);
+  } = useInfiniteList(list, 15, tab);
+
+  const openChat = (req: ServiceRequest, openModalOnMobile = true) => {
+    setChatTarget(req);
+    setPriceInput(req.agreedPriceUzs ? String(req.agreedPriceUzs) : '');
+    loadOrderMessages(req.id).catch(() => {});
+    if (!isDesktop && openModalOnMobile) {
+      setMobileChatOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    if (chatId) {
+      const target = requests.find((r) => r.id === chatId);
+      if (target) {
+        setChatTarget(target);
+        setPriceInput(target.agreedPriceUzs ? String(target.agreedPriceUzs) : '');
+        loadOrderMessages(target.id).catch(() => {});
+        if (!isDesktop) setMobileChatOpen(true);
+      }
+      return;
+    }
+    if (isDesktop && !chatTarget && list.length > 0) {
+      const first = list[0];
+      setChatTarget(first);
+      setPriceInput(first.agreedPriceUzs ? String(first.agreedPriceUzs) : '');
+      loadOrderMessages(first.id).catch(() => {});
+    }
+  }, [chatId, chatTarget, isDesktop, list, loadOrderMessages, requests]);
+
+  const activeChat = useMemo(
+    () => (chatTarget ? requests.find((r) => r.id === chatTarget.id) ?? chatTarget : null),
+    [chatTarget, requests]
+  );
+
+  const handleSendMessage = async (presetText?: string) => {
+    const body = (presetText ?? chatText).trim();
+    if (!activeChat || !body) return;
+    setSendingChat(true);
+    try {
+      await sendOrderMessage(activeChat.id, body);
+      if (!presetText) setChatText('');
+    } finally {
+      setSendingChat(false);
+    }
+  };
+
+  const handleSendChatPhoto = async () => {
+    if (!activeChat) return;
+    setSendingChat(true);
+    try {
+      const url = await pickAndUploadImage('chat');
+      if (url) await sendOrderMessage(activeChat.id, undefined, url);
+    } finally {
+      setSendingChat(false);
+    }
+  };
+
+  const handleSaveAgreedPrice = async () => {
+    if (!activeChat) return;
+    const parsed = Number(priceInput.replace(/\s+/g, ''));
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    await updateAgreedPrice(activeChat.id, parsed);
+  };
 
   const submitReview = async () => {
     if (!reviewTarget) return;
@@ -130,6 +148,251 @@ export default function RequestsScreen() {
     setReviewTarget(null);
     setRating(5);
     setComment('');
+  };
+
+  const renderChatBody = (req: ServiceRequest) => {
+    const msgs = orderMessages[req.id] ?? [];
+    const targetProvider = providers.find((p) => p.id === req.providerId);
+    const callNumber = tab === 'client' ? (targetProvider?.phone || req.clientPhone) : req.clientPhone;
+    const isDone = req.status === 'completed';
+    const isCancelled = req.status === 'cancelled';
+
+    return (
+      <View style={styles.chatPane}>
+        {/* Chat Header */}
+        <View style={[styles.chatHeader, { borderBottomColor: colors.line }]}>
+          <Pressable
+            onPress={() => router.push(`/provider/${req.providerId}`)}
+            style={{ flex: 1, gap: 2 }}
+          >
+            <Text style={[styles.chatTitle, { color: colors.ink }]} numberOfLines={1}>
+              {req.providerName}
+            </Text>
+            <Text style={[styles.chatSub, { color: colors.muted }]} numberOfLines={1}>
+              {getCategoryLabel(req.category, t)} · {t(`requests.status.${req.status}`)}
+            </Text>
+          </Pressable>
+
+          {Boolean(callNumber && callNumber !== '-') && (
+            <Pressable
+              onPress={() => openPhoneCall(callNumber).catch(() => {})}
+              style={[styles.chatHeaderBtn, { backgroundColor: colors.well }]}
+            >
+              <Ionicons name="call-outline" size={16} color={colors.ink} />
+              <Text style={[styles.chatHeaderBtnText, { color: colors.ink }]}>
+                {t('common.call')}
+              </Text>
+            </Pressable>
+          )}
+
+          {!isDesktop && (
+            <Pressable
+              onPress={() => setMobileChatOpen(false)}
+              style={[styles.closeBtn, { backgroundColor: colors.well }]}
+            >
+              <Ionicons name="close" size={20} color={colors.ink} />
+            </Pressable>
+          )}
+        </View>
+
+        {/* Status & Agreed Price Bar */}
+        <View style={[styles.dealBar, { borderBottomColor: colors.line, backgroundColor: colors.card2 }]}>
+          <View style={styles.dealActions}>
+            {tab === 'provider' && req.status === 'pending' && (
+              <Pressable
+                onPress={() => updateRequestStatus(req.id, 'accepted')}
+                style={[styles.miniBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.miniBtnText, { color: colors.accentInk }]}>
+                  {t('requests.actions.accept')}
+                </Text>
+              </Pressable>
+            )}
+            {tab === 'provider' && req.status === 'accepted' && (
+              <Pressable
+                onPress={() => updateRequestStatus(req.id, 'in_progress')}
+                style={[styles.miniBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.miniBtnText, { color: colors.accentInk }]}>
+                  {t('requests.actions.start')}
+                </Text>
+              </Pressable>
+            )}
+            {(req.status === 'accepted' || req.status === 'in_progress') && (
+              <Pressable
+                onPress={async () => {
+                  await updateRequestStatus(req.id, 'completed');
+                  if (tab === 'client' && !req.hasReview) setReviewTarget(req);
+                }}
+                style={[styles.miniBtn, { backgroundColor: colors.up }]}
+              >
+                <Text style={[styles.miniBtnText, { color: '#FFFFFF' }]}>
+                  {t('requests.actions.complete')}
+                </Text>
+              </Pressable>
+            )}
+            {(req.status === 'pending' || req.status === 'accepted') && (
+              <Pressable
+                onPress={() => updateRequestStatus(req.id, 'cancelled')}
+                style={[styles.miniBtn, { backgroundColor: colors.well }]}
+              >
+                <Text style={[styles.miniBtnText, { color: colors.ink }]}>
+                  {t('requests.actions.cancel')}
+                </Text>
+              </Pressable>
+            )}
+            {tab === 'client' && isDone && !req.hasReview && (
+              <Pressable
+                onPress={() => setReviewTarget(req)}
+                style={[styles.miniBtn, { backgroundColor: colors.accent }]}
+              >
+                <Text style={[styles.miniBtnText, { color: colors.accentInk }]}>
+                  {t('requests.actions.leaveReview')}
+                </Text>
+              </Pressable>
+            )}
+            {isCancelled && (
+              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.down }}>
+                {t('requests.status.cancelled')}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.priceInline}>
+            <TextInput
+              value={priceInput}
+              onChangeText={setPriceInput}
+              placeholder={t('v1.agreedPriceLabel')}
+              placeholderTextColor={colors.muted}
+              keyboardType="numeric"
+              style={[
+                styles.priceInput,
+                { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+              ]}
+            />
+            <Pressable
+              onPress={handleSaveAgreedPrice}
+              style={[styles.miniBtn, { backgroundColor: colors.well }]}
+            >
+              <Text style={[styles.miniBtnText, { color: colors.ink }]}>{t('v1.savePrice')}</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Messages */}
+        <ScrollView
+          style={styles.messagesScroll}
+          contentContainerStyle={styles.messagesList}
+          showsVerticalScrollIndicator={false}
+        >
+          {msgs.length === 0 ? (
+            <View style={{ gap: 10, paddingVertical: 12 }}>
+              <Text style={[styles.chatEmpty, { color: colors.muted }]}>{t('v1.chatEmpty')}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {[t('brand.chatQuick1'), t('brand.chatQuick2'), t('brand.chatQuick3')].map((q) => (
+                  <Pressable
+                    key={q}
+                    onPress={() => handleSendMessage(q)}
+                    style={{
+                      backgroundColor: colors.raised,
+                      borderColor: colors.line,
+                      borderWidth: 1,
+                      borderRadius: 9999,
+                      paddingHorizontal: 12,
+                      paddingVertical: 7,
+                    }}
+                  >
+                    <Text style={{ fontSize: 12.5, fontWeight: '600', color: colors.ink }}>{q}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : (
+            msgs.map((msg) => {
+              const mine = msg.senderId === session.id;
+              return (
+                <View
+                  key={msg.id}
+                  style={[
+                    styles.bubble,
+                    mine
+                      ? { alignSelf: 'flex-end', backgroundColor: colors.accent }
+                      : {
+                          alignSelf: 'flex-start',
+                          backgroundColor: colors.raised,
+                          borderWidth: 1,
+                          borderColor: colors.line,
+                        },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: mine ? colors.accentInk : colors.muted,
+                      opacity: 0.8,
+                    }}
+                  >
+                    {msg.senderName}
+                  </Text>
+                  {Boolean(msg.imageUrl) && (
+                    <Image
+                      source={{ uri: msg.imageUrl }}
+                      style={{ width: 190, height: 140, borderRadius: 10, marginTop: 4 }}
+                    />
+                  )}
+                  {Boolean(msg.body) && (
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: mine ? colors.accentInk : colors.ink,
+                        marginTop: 2,
+                      }}
+                    >
+                      {msg.body}
+                    </Text>
+                  )}
+                </View>
+              );
+            })
+          )}
+        </ScrollView>
+
+        {/* Composer */}
+        <View style={[styles.composerRow, { borderTopColor: colors.line }]}>
+          <Pressable
+            onPress={handleSendChatPhoto}
+            disabled={sendingChat}
+            style={[styles.photoBtn, { backgroundColor: colors.well }]}
+          >
+            <Ionicons name="image-outline" size={20} color={colors.ink} />
+          </Pressable>
+          <TextInput
+            value={chatText}
+            onChangeText={setChatText}
+            placeholder={t('v1.chatPlaceholder')}
+            placeholderTextColor={colors.muted}
+            onSubmitEditing={() => handleSendMessage()}
+            returnKeyType="send"
+            style={[
+              styles.composerInput,
+              { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+            ]}
+          />
+          <Pressable
+            onPress={() => handleSendMessage()}
+            disabled={sendingChat || !chatText.trim()}
+            style={[
+              styles.sendBtn,
+              { backgroundColor: colors.accent },
+              (!chatText.trim() || sendingChat) && { opacity: 0.5 },
+            ]}
+          >
+            <Ionicons name="send" size={16} color={colors.accentInk} />
+          </Pressable>
+        </View>
+      </View>
+    );
   };
 
   return (
@@ -154,7 +417,10 @@ export default function RequestsScreen() {
             <SlidingSegmented
               variant="muted"
               value={tab}
-              onChange={setTab}
+              onChange={(next) => {
+                setTab(next);
+                setChatTarget(null);
+              }}
               options={[
                 {
                   key: 'client',
@@ -175,7 +441,7 @@ export default function RequestsScreen() {
                 { backgroundColor: colors.card, borderColor: colors.line },
               ]}
             >
-              <Ionicons name="receipt-outline" size={32} color={colors.muted} />
+              <Ionicons name="chatbubbles-outline" size={32} color={colors.muted} />
               <Text style={[styles.emptyText, { color: colors.muted }]}>
                 {tab === 'client' ? t('requests.emptyClient') : t('requests.emptyProvider')}
               </Text>
@@ -201,207 +467,136 @@ export default function RequestsScreen() {
               )}
             </View>
           ) : (
-            <View style={isDesktop ? styles.grid : styles.list}>
-              {visibleRequests.map((req) => {
-                const isDone = req.status === 'completed';
-                const isCancelled = req.status === 'cancelled';
-                return (
-                  <View
-                    key={req.id}
-                    style={[
-                      styles.card,
-                      isDesktop && { width: '49%' },
-                      { backgroundColor: colors.card, borderColor: colors.line },
-                      Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
-                    ]}
-                  >
-                    <View style={styles.cardTop}>
-                      <Pressable
-                        onPress={() => router.push(`/provider/${req.providerId}`)}
-                        style={{ flex: 1 }}
-                      >
-                        <Text style={[styles.reqTitle, { color: colors.ink }]}>{req.title}</Text>
-                        <Text style={[styles.reqMeta, { color: colors.muted }]}>
-                          {req.providerName} · {getCategoryLabel(req.category, t)}
+            <View style={isDesktop ? styles.splitWrap : styles.list}>
+              {/* Conversation List */}
+              <View style={isDesktop ? styles.threadCol : styles.list}>
+                {visibleRequests.map((req) => {
+                  const active = isDesktop && activeChat?.id === req.id;
+                  const isDone = req.status === 'completed';
+                  const isCancelled = req.status === 'cancelled';
+                  const msgs = orderMessages[req.id] ?? [];
+                  const lastMsg = msgs[msgs.length - 1];
+                  const initials = req.providerName
+                    .split(' ')
+                    .slice(0, 2)
+                    .map((p) => p[0])
+                    .join('')
+                    .toUpperCase();
+
+                  return (
+                    <Pressable
+                      key={req.id}
+                      onPress={() => openChat(req, true)}
+                      style={[
+                        styles.threadCard,
+                        {
+                          backgroundColor: active ? colors.card2 : colors.card,
+                          borderColor: active ? colors.accent : colors.line,
+                        },
+                        Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+                      ]}
+                    >
+                      <View style={[styles.threadAvatar, { backgroundColor: colors.accent }]}>
+                        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accentInk }}>
+                          {initials}
                         </Text>
-                      </Pressable>
-                      <View
-                        style={[
-                          styles.badge,
-                          {
-                            backgroundColor: isDone
-                              ? colors.upSoft
-                              : isCancelled
-                                ? colors.downSoft
-                                : colors.well,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.badgeText,
-                            {
+                      </View>
+                      <View style={{ flex: 1, gap: 3 }}>
+                        <View style={styles.threadTopRow}>
+                          <Text style={[styles.reqTitle, { color: colors.ink }]} numberOfLines={1}>
+                            {req.providerName}
+                          </Text>
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: '700',
                               color: isDone
                                 ? colors.up
                                 : isCancelled
                                   ? colors.down
-                                  : colors.ink,
-                            },
-                          ]}
-                        >
-                          {t(`requests.status.${req.status}`)}
+                                  : colors.muted,
+                            }}
+                          >
+                            {t(`requests.status.${req.status}`)}
+                          </Text>
+                        </View>
+                        <Text style={[styles.reqMeta, { color: colors.muted }]} numberOfLines={1}>
+                          {lastMsg?.body || getCategoryLabel(req.category, t)}
                         </Text>
+                        {Boolean(req.agreedPriceUzs) && (
+                          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.accent }}>
+                            {formatUzs(req.agreedPriceUzs!)} {t('common.currency')}
+                          </Text>
+                        )}
                       </View>
-                    </View>
+                    </Pressable>
+                  );
+                })}
+                {hasMoreRequests && (
+                  <Pressable
+                    onPress={loadMoreRequests}
+                    style={[
+                      styles.loadMoreBtn,
+                      { backgroundColor: colors.card, borderColor: colors.line },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
+                      +10 ({list.length - visibleRequests.length})
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
 
-                    {Boolean(req.description) && (
-                      <Text style={[styles.desc, { color: colors.muted }]}>{req.description}</Text>
-                    )}
-
-                    <View style={[styles.infoGrid, { backgroundColor: colors.card2 }]}>
-                      <Text style={[styles.infoLine, { color: colors.muted }]}>
-                        {getDistrictLabel(req.district, lang)}, {req.address}
+              {/* Desktop Active Chat Pane */}
+              {isDesktop && (
+                <View
+                  style={[
+                    styles.desktopChatCard,
+                    { backgroundColor: colors.card, borderColor: colors.line },
+                    Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+                  ]}
+                >
+                  {activeChat ? (
+                    renderChatBody(activeChat)
+                  ) : (
+                    <View style={styles.emptyChatCenter}>
+                      <Ionicons name="chatbubble-ellipses-outline" size={30} color={colors.muted} />
+                      <Text style={{ color: colors.muted, fontSize: 14 }}>
+                        {t('brand.selectChat')}
                       </Text>
-                      <Text style={[styles.infoLine, { color: colors.muted }]}>
-                        {req.clientPhone} · {req.preferredDate}
-                      </Text>
-                      {Boolean(req.agreedPriceUzs) && (
-                        <Text style={[styles.infoLine, { color: colors.ink, fontWeight: '700' }]}>
-                          {t('v1.agreedPriceSet')}: {formatUzs(req.agreedPriceUzs!)} {t('common.currency')}
-                        </Text>
-                      )}
                     </View>
-
-                    {Boolean(req.issuePhotoUrl) && (
-                      <Image
-                        source={{ uri: req.issuePhotoUrl }}
-                        style={{
-                          width: '100%',
-                          height: 120,
-                          borderRadius: 12,
-                          backgroundColor: colors.well,
-                        }}
-                      />
-                    )}
-
-                    <View style={styles.actionsRow}>
-                      <Pressable
-                        onPress={() => openChat(req)}
-                        style={[
-                          styles.ghostBtn,
-                          {
-                            backgroundColor: colors.well,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 5,
-                          },
-                        ]}
-                      >
-                        <Ionicons name="chatbubble-outline" size={14} color={colors.ink} />
-                        <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
-                          {t('v1.chatButton')}
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={() => {
-                          openPhoneCall(req.clientPhone).catch(() => {});
-                        }}
-                        style={[styles.ghostBtn, { backgroundColor: colors.well }]}
-                      >
-                        <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
-                          {t('common.call')}
-                        </Text>
-                      </Pressable>
-                      {tab === 'provider' && req.status === 'pending' && (
-                        <Pressable
-                          onPress={() => updateRequestStatus(req.id, 'accepted')}
-                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-                        >
-                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                            {t('requests.actions.accept')}
-                          </Text>
-                        </Pressable>
-                      )}
-                      {tab === 'provider' && req.status === 'accepted' && (
-                        <Pressable
-                          onPress={() => updateRequestStatus(req.id, 'in_progress')}
-                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-                        >
-                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                            {t('requests.actions.start')}
-                          </Text>
-                        </Pressable>
-                      )}
-                      {(req.status === 'accepted' || req.status === 'in_progress') && (
-                        <Pressable
-                          onPress={async () => {
-                            await updateRequestStatus(req.id, 'completed');
-                            if (tab === 'client' && !req.hasReview) {
-                              setReviewTarget(req);
-                            }
-                          }}
-                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-                        >
-                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                            {t('requests.actions.complete')}
-                          </Text>
-                        </Pressable>
-                      )}
-                      {(req.status === 'pending' || req.status === 'accepted') && (
-                        <Pressable
-                          onPress={() => updateRequestStatus(req.id, 'cancelled')}
-                          style={[styles.ghostBtn, { backgroundColor: colors.well }]}
-                        >
-                          <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
-                            {t('requests.actions.cancel')}
-                          </Text>
-                        </Pressable>
-                      )}
-                      {tab === 'client' && req.status === 'completed' && !req.hasReview && (
-                        <Pressable
-                          onPress={() => setReviewTarget(req)}
-                          style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-                        >
-                          <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                            {t('requests.actions.leaveReview')}
-                          </Text>
-                        </Pressable>
-                      )}
-                    </View>
-                  </View>
-                );
-              })}
+                  )}
+                </View>
+              )}
             </View>
-          )}
-          {hasMoreRequests && (
-            <Pressable
-              onPress={loadMoreRequests}
-              style={{
-                alignSelf: 'center',
-                paddingHorizontal: 18,
-                paddingVertical: 10,
-                borderRadius: 9999,
-                backgroundColor: colors.card,
-                borderWidth: 1,
-                borderColor: colors.line,
-              }}
-            >
-              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
-                +10 ({list.length - visibleRequests.length})
-              </Text>
-            </Pressable>
           )}
         </ResponsiveContainer>
       </ScrollView>
 
+      {/* Mobile Full Chat Modal */}
+      <Modal
+        visible={!isDesktop && mobileChatOpen && Boolean(activeChat)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMobileChatOpen(false)}
+      >
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.bg }]}>
+          <SafeAreaView style={{ flex: 1 }}>
+            {activeChat && renderChatBody(activeChat)}
+          </SafeAreaView>
+        </View>
+      </Modal>
+
+      {/* Review Modal */}
       <Modal
         visible={Boolean(reviewTarget)}
         transparent
         animationType="fade"
         onRequestClose={() => setReviewTarget(null)}
       >
-        <View style={styles.modalBackdrop}>
-          <View
+        <Pressable style={styles.reviewBackdrop} onPress={() => setReviewTarget(null)}>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
             style={[
               styles.modalCard,
               { backgroundColor: colors.card, borderColor: colors.line },
@@ -412,17 +607,11 @@ export default function RequestsScreen() {
             </Text>
             <View style={styles.starsRow}>
               {[1, 2, 3, 4, 5].map((star) => (
-                <Pressable
-                  key={star}
-                  onPress={() => setRating(star)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${star} ★`}
-                  hitSlop={8}
-                >
+                <Pressable key={star} onPress={() => setRating(star)}>
                   <Ionicons
                     name={star <= rating ? 'star' : 'star-outline'}
                     size={28}
-                    color={colors.ink}
+                    color={star <= rating ? colors.warn : colors.muted}
                   />
                 </Pressable>
               ))}
@@ -434,201 +623,26 @@ export default function RequestsScreen() {
               placeholderTextColor={colors.muted}
               multiline
               style={[
-                styles.reviewInput,
+                styles.commentInput,
                 { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
               ]}
             />
             <View style={styles.modalActions}>
               <Pressable
                 onPress={() => setReviewTarget(null)}
-                style={[styles.ghostBtn, { backgroundColor: colors.well }]}
+                style={[styles.ghostBtn, { flex: 1, alignItems: 'center', backgroundColor: colors.well }]}
               >
-                <Text style={[styles.ghostBtnText, { color: colors.ink }]}>
-                  {t('common.cancel')}
-                </Text>
+                <Text style={[styles.ghostBtnText, { color: colors.ink }]}>{t('common.cancel')}</Text>
               </Pressable>
               <Pressable
                 onPress={submitReview}
-                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
+                style={[styles.primaryBtn, { flex: 1, alignItems: 'center', backgroundColor: colors.accent }]}
               >
-                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                  {t('common.submit')}
-                </Text>
+                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>{t('common.submit')}</Text>
               </Pressable>
             </View>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        visible={Boolean(chatTarget)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setChatTarget(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View
-            style={[
-              styles.modalCard,
-              {
-                maxWidth: 500,
-                maxHeight: '85%',
-                backgroundColor: colors.card,
-                borderColor: colors.line,
-              },
-            ]}
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                borderBottomWidth: 1,
-                borderBottomColor: colors.line,
-                paddingBottom: 10,
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.modalTitle, { color: colors.ink }]} numberOfLines={1}>
-                  {t('v1.chatTitle')}
-                </Text>
-                <Text style={{ fontSize: 12.5, color: colors.muted }} numberOfLines={1}>
-                  {chatTarget?.title} · {chatTarget?.providerName}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setChatTarget(null)}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.cancel')}
-                hitSlop={10}
-              >
-                <Ionicons name="close" size={20} color={colors.muted} />
-              </Pressable>
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextInput
-                value={priceInput}
-                onChangeText={setPriceInput}
-                placeholder={t('v1.agreedPriceLabel')}
-                placeholderTextColor={colors.muted}
-                keyboardType="numeric"
-                style={{
-                  flex: 1,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  backgroundColor: colors.raised,
-                  color: colors.ink,
-                  borderRadius: 12,
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  fontSize: 13.5,
-                }}
-              />
-              <Pressable
-                onPress={handleSaveAgreedPrice}
-                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-              >
-                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                  {t('v1.savePrice')}
-                </Text>
-              </Pressable>
-            </View>
-
-            <ScrollView style={{ maxHeight: 280 }} contentContainerStyle={{ gap: 8 }}>
-              {(chatTarget ? orderMessages[chatTarget.id] ?? [] : []).length === 0 ? (
-                <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center', paddingVertical: 20 }}>
-                  {t('v1.chatEmpty')}
-                </Text>
-              ) : (
-                (chatTarget ? orderMessages[chatTarget.id] ?? [] : []).map((msg) => {
-                  const mine = msg.senderId === session.id;
-                  return (
-                    <View
-                      key={msg.id}
-                      style={{
-                        alignSelf: mine ? 'flex-end' : 'flex-start',
-                        maxWidth: '82%',
-                        backgroundColor: mine ? colors.accent : colors.card2,
-                        borderRadius: 14,
-                        padding: 10,
-                        gap: 6,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 11,
-                          fontWeight: '600',
-                          color: mine ? colors.accentInk : colors.muted,
-                          opacity: 0.8,
-                        }}
-                      >
-                        {msg.senderName}
-                      </Text>
-                      {Boolean(msg.imageUrl) && (
-                        <Image
-                          source={{ uri: msg.imageUrl }}
-                          style={{ width: 180, height: 130, borderRadius: 10 }}
-                        />
-                      )}
-                      {Boolean(msg.body) && (
-                        <Text
-                          style={{
-                            fontSize: 13.5,
-                            color: mine ? colors.accentInk : colors.ink,
-                          }}
-                        >
-                          {msg.body}
-                        </Text>
-                      )}
-                    </View>
-                  );
-                })
-              )}
-            </ScrollView>
-
-            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <Pressable
-                onPress={handleSendChatPhoto}
-                disabled={sendingChat}
-                accessibilityRole="button"
-                accessibilityLabel={t('v1.addIssuePhoto')}
-                hitSlop={6}
-                style={[styles.ghostBtn, { backgroundColor: colors.well, paddingHorizontal: 12 }]}
-              >
-                <Ionicons name="image-outline" size={18} color={colors.ink} />
-              </Pressable>
-              <TextInput
-                value={chatText}
-                onChangeText={setChatText}
-                placeholder={t('v1.chatPlaceholder')}
-                placeholderTextColor={colors.muted}
-                returnKeyType="send"
-                onSubmitEditing={handleSendMessage}
-                style={{
-                  flex: 1,
-                  borderWidth: 1,
-                  borderColor: colors.line,
-                  backgroundColor: colors.raised,
-                  color: colors.ink,
-                  borderRadius: 9999,
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                  fontSize: 13.5,
-                }}
-              />
-              <Pressable
-                onPress={handleSendMessage}
-                disabled={sendingChat}
-                style={[styles.primaryBtn, { backgroundColor: colors.accent }]}
-              >
-                <Text style={[styles.primaryBtnText, { color: colors.accentInk }]}>
-                  {t('v1.send')}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </SafeAreaView>
   );
@@ -637,72 +651,216 @@ export default function RequestsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 96 },
-  inner: { gap: 16 },
-  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
+  inner: { gap: 14 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 30, fontWeight: '600', letterSpacing: -0.6 },
-  segment: {
+  splitWrap: {
     flexDirection: 'row',
-    borderRadius: 9999,
-    padding: 4,
-    borderWidth: 1,
-    alignSelf: 'flex-start',
-    gap: 4,
+    alignItems: 'flex-start',
+    gap: 14,
   },
-  segBtn: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 9999, alignItems: 'center' },
-  segText: { fontSize: 13, fontWeight: '600' },
+  threadCol: {
+    width: 350,
+    gap: 8,
+  },
+  list: { gap: 8 },
+  threadCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  threadAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  threadTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  reqTitle: { fontSize: 14.5, fontWeight: '700', flex: 1 },
+  reqMeta: { fontSize: 12.5 },
+  desktopChatCard: {
+    flex: 1,
+    height: 580,
+    borderRadius: 22,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  emptyChatCenter: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  chatPane: {
+    flex: 1,
+  },
+  chatHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
+  chatTitle: { fontSize: 16, fontWeight: '700' },
+  chatSub: { fontSize: 12.5 },
+  chatHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 9999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  chatHeaderBtnText: { fontSize: 12.5, fontWeight: '700' },
+  closeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  dealBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  dealActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    alignItems: 'center',
+  },
+  priceInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  priceInput: {
+    width: 135,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 12.5,
+  },
+  miniBtn: {
+    borderRadius: 9999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  miniBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  messagesScroll: {
+    flex: 1,
+  },
+  messagesList: {
+    padding: 16,
+    gap: 10,
+  },
+  chatEmpty: {
+    fontSize: 13.5,
+    lineHeight: 20,
+  },
+  bubble: {
+    maxWidth: '80%',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  composerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+  },
+  photoBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  composerInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 9999,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    fontSize: 14,
+  },
+  sendBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   emptyCard: {
     borderRadius: 24,
-    padding: 36,
+    padding: 28,
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
   },
   emptyText: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
-  list: { gap: 14 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  card: {
-    borderRadius: 24,
-    padding: 18,
+  loadMoreBtn: {
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 9999,
     borderWidth: 1,
-    gap: 12,
+    marginTop: 4,
   },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  reqTitle: { fontSize: 16, fontWeight: '700' },
-  reqMeta: { fontSize: 13, marginTop: 2 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9999 },
-  badgeText: { fontSize: 11.5, fontWeight: '700' },
-  desc: { fontSize: 13.5, lineHeight: 19 },
-  infoGrid: { borderRadius: 12, padding: 12, gap: 4 },
-  infoLine: { fontSize: 12.5 },
-  actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
-  primaryBtn: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 9999 },
-  primaryBtnText: { fontSize: 13, fontWeight: '600' },
-  ghostBtn: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 9999 },
-  ghostBtnText: { fontSize: 13, fontWeight: '600' },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  reviewBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'center',
-    alignItems: 'center',
     padding: 20,
   },
   modalCard: {
-    width: '100%',
-    maxWidth: 420,
     borderRadius: 24,
-    borderWidth: 1,
     padding: 20,
     gap: 14,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '700' },
-  starsRow: { flexDirection: 'row', gap: 10 },
-  reviewInput: {
+    maxWidth: 440,
+    width: '100%',
+    alignSelf: 'center',
     borderWidth: 1,
+  },
+  modalTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
+  commentInput: {
     borderRadius: 14,
     padding: 12,
-    minHeight: 84,
+    minHeight: 88,
     textAlignVertical: 'top',
-    fontSize: 14,
+    fontSize: 14.5,
+    borderWidth: 1,
   },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  modalActions: { flexDirection: 'row', gap: 10 },
+  primaryBtn: { borderRadius: 9999, paddingVertical: 10, paddingHorizontal: 16 },
+  primaryBtnText: { fontWeight: '600', fontSize: 13.5 },
+  ghostBtn: { borderRadius: 9999, paddingVertical: 10, paddingHorizontal: 14 },
+  ghostBtnText: { fontWeight: '600', fontSize: 13.5 },
 });

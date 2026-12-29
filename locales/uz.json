@@ -5,7 +5,7 @@
   },
   "tabs": {
     "explore": "Xizmatlar",
-    "requests": "Buyurtmalar",
+    "requests": "Chatlar",
     "reports": "Hisobotlar",
     "provider": "Usta bo‘lish",
     "proProfile": "Usta profilim",
@@ -102,9 +102,9 @@
     "submitError": "Iltimos, barcha majburiy maydonlarni to‘ldiring."
   },
   "requests": {
-    "title": "Buyurtmalar",
-    "myBookings": "Mening buyurtmalarim",
-    "incomingJobs": "Kelgan buyurtmalar",
+    "title": "Chatlar",
+    "myBookings": "Mening chatlarim",
+    "incomingJobs": "Mijozlardan",
     "emptyClient": "Hozircha buyurtmalaringiz yo‘q. Xizmatlar bo‘limidan usta tanlang.",
     "emptyProvider": "Hozircha sizga yangi buyurtma kelmagan.",
     "status": {
@@ -278,7 +278,12 @@
     "footerDesc": "O‘zbekiston bo‘ylab mahalliy ustalar va uy xizmatlari platformasi.",
     "quickChat": "Formasiz chatda yozish",
     "quickOrForm": "yoki batafsil buyurtma qoldiring",
-    "uploadAvatar": "Rasm yuklash"
+    "uploadAvatar": "Rasm yuklash",
+    "chatQuick1": "Salom, hozir bo‘shmisiz?",
+    "chatQuick2": "Xizmat narxi qancha bo‘ladi?",
+    "chatQuick3": "Bugun kela olasizmi?",
+    "selectChat": "Yozishish uchun chapdan chatni tanlang",
+    "contactPro": "Bog‘lanish"
   }
 }
 

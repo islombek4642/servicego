@@ -5,7 +5,7 @@
   },
   "tabs": {
     "explore": "Services",
-    "requests": "Orders",
+    "requests": "Chats",
     "reports": "Reports",
     "provider": "Become a Pro",
     "proProfile": "Pro Profile",
@@ -102,9 +102,9 @@
     "submitError": "Please fill in all required fields."
   },
   "requests": {
-    "title": "Orders",
-    "myBookings": "My Bookings",
-    "incomingJobs": "Incoming Jobs",
+    "title": "Chats",
+    "myBookings": "My Chats",
+    "incomingJobs": "Client Chats",
     "emptyClient": "No orders yet. Pick a specialist from the Services tab.",
     "emptyProvider": "No incoming jobs yet.",
     "status": {
@@ -278,7 +278,12 @@
     "footerDesc": "Local services and verified home-help marketplace across Uzbekistan.",
     "quickChat": "Chat without filling form",
     "quickOrForm": "or submit detailed booking",
-    "uploadAvatar": "Upload photo"
+    "uploadAvatar": "Upload photo",
+    "chatQuick1": "Hi, are you available now?",
+    "chatQuick2": "How much would this cost?",
+    "chatQuick3": "Can you come today?",
+    "selectChat": "Select a conversation on the left",
+    "contactPro": "Contact"
   }
 }
 
