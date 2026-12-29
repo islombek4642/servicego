@@ -1,10 +1,13 @@
 import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
 import { useThemeMode } from '@/lib/theme';
+
+const PROMO_PRO_IMG = require('@/assets/images/promo-pro.jpg');
+const PROMO_CHAT_IMG = require('@/assets/images/promo-chat.jpg');
 
 interface PromoBannersProps {
   onBrowsePros?: () => void;
@@ -22,12 +25,9 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       title: t('brand.promo1Title'),
       sub: t('brand.promo1Sub'),
       cta: t('brand.promo1Cta'),
-      icon: 'flash' as const,
-      bg: colors.accent,
-      fg: colors.accentInk,
-      subFg: colors.accentInk,
-      ctaBg: colors.accentInk,
-      ctaFg: colors.accent,
+      image: PROMO_PRO_IMG,
+      ctaBg: colors.accent,
+      ctaFg: colors.accentInk,
       onPress: () => router.push('/become-pro' as Href),
     },
     {
@@ -35,48 +35,54 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       title: t('brand.promo2Title'),
       sub: t('brand.promo2Sub'),
       cta: t('brand.promo2Cta'),
-      icon: 'chatbubbles' as const,
-      bg: colors.card,
-      fg: colors.ink,
-      subFg: colors.muted,
-      ctaBg: colors.well,
-      ctaFg: colors.ink,
-      onPress: () => onBrowsePros?.(),
+      image: PROMO_CHAT_IMG,
+      ctaBg: '#FFFFFF',
+      ctaFg: '#111111',
+      onPress: () => {
+        onBrowsePros?.();
+        router.push('/requests' as Href);
+      },
     },
   ];
 
+  const renderCard = (b: (typeof banners)[number], mobile: boolean) => (
+    <Pressable
+      key={b.id}
+      onPress={b.onPress}
+      style={({ pressed }) => [
+        styles.cardWrap,
+        mobile ? styles.cardMobile : styles.cardDesktop,
+        { borderColor: colors.line },
+        Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+        pressed && { opacity: 0.92 },
+      ]}
+    >
+      <ImageBackground
+        source={b.image}
+        style={styles.bgImage}
+        imageStyle={styles.bgImageInner}
+        resizeMode="cover"
+      >
+        <View style={styles.scrim}>
+          <View style={{ gap: 4, maxWidth: '88%' }}>
+            <Text style={styles.title} numberOfLines={1}>
+              {b.title}
+            </Text>
+            <Text style={styles.sub} numberOfLines={2}>
+              {b.sub}
+            </Text>
+          </View>
+          <View style={[styles.ctaPill, { backgroundColor: b.ctaBg }]}>
+            <Text style={[styles.ctaText, { color: b.ctaFg }]}>{b.cta}</Text>
+            <Ionicons name="arrow-forward" size={13} color={b.ctaFg} />
+          </View>
+        </View>
+      </ImageBackground>
+    </Pressable>
+  );
+
   if (isDesktop) {
-    return (
-      <View style={styles.desktopRow}>
-        {banners.map((b) => (
-          <Pressable
-            key={b.id}
-            onPress={b.onPress}
-            style={({ pressed }) => [
-              styles.card,
-              styles.cardDesktop,
-              { backgroundColor: b.bg, borderColor: colors.line },
-              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
-              pressed && { opacity: 0.92 },
-            ]}
-          >
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[styles.title, { color: b.fg }]}>{b.title}</Text>
-              <Text style={[styles.sub, { color: b.subFg, opacity: 0.88 }]} numberOfLines={2}>
-                {b.sub}
-              </Text>
-              <View style={[styles.ctaPill, { backgroundColor: b.ctaBg }]}>
-                <Text style={[styles.ctaText, { color: b.ctaFg }]}>{b.cta}</Text>
-                <Ionicons name="arrow-forward" size={13} color={b.ctaFg} />
-              </View>
-            </View>
-            <View style={[styles.artCircle, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
-              <Ionicons name={b.icon} size={28} color={b.fg} />
-            </View>
-          </Pressable>
-        ))}
-      </View>
-    );
+    return <View style={styles.desktopRow}>{banners.map((b) => renderCard(b, false))}</View>;
   }
 
   return (
@@ -85,33 +91,7 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.mobileTrack}
     >
-      {banners.map((b) => (
-        <Pressable
-          key={b.id}
-          onPress={b.onPress}
-          style={[
-            styles.card,
-            styles.cardMobile,
-            { backgroundColor: b.bg, borderColor: colors.line },
-          ]}
-        >
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[styles.title, { color: b.fg }]} numberOfLines={1}>
-              {b.title}
-            </Text>
-            <Text style={[styles.sub, { color: b.subFg, opacity: 0.88 }]} numberOfLines={2}>
-              {b.sub}
-            </Text>
-            <View style={[styles.ctaPill, { backgroundColor: b.ctaBg }]}>
-              <Text style={[styles.ctaText, { color: b.ctaFg }]}>{b.cta}</Text>
-              <Ionicons name="arrow-forward" size={12} color={b.ctaFg} />
-            </View>
-          </View>
-          <View style={[styles.artCircleSmall, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
-            <Ionicons name={b.icon} size={22} color={b.fg} />
-          </View>
-        </Pressable>
-      ))}
+      {banners.map((b) => renderCard(b, true))}
     </ScrollView>
   );
 }
@@ -125,35 +105,47 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingRight: 4,
   },
-  card: {
+  cardWrap: {
     borderRadius: 22,
     borderWidth: 1,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
+    overflow: 'hidden',
+    height: 146,
   },
   cardDesktop: {
     flex: 1,
   },
   cardMobile: {
-    width: 288,
-    padding: 14,
+    width: 300,
+    height: 136,
+  },
+  bgImage: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  bgImageInner: {
+    borderRadius: 22,
+  },
+  scrim: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 10, 12, 0.56)',
+    padding: 16,
+    justifyContent: 'space-between',
   },
   title: {
-    fontSize: 15.5,
+    fontSize: 16,
     fontWeight: '800',
+    color: '#FFFFFF',
   },
   sub: {
     fontSize: 12.5,
     lineHeight: 17.5,
+    color: 'rgba(255, 255, 255, 0.88)',
   },
   ctaPill: {
     alignSelf: 'flex-start',
-    marginTop: 6,
     borderRadius: 9999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -161,19 +153,5 @@ const styles = StyleSheet.create({
   ctaText: {
     fontSize: 12,
     fontWeight: '700',
-  },
-  artCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  artCircleSmall: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });

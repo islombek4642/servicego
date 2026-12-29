@@ -54,6 +54,7 @@ export default function RequestsScreen() {
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [chatText, setChatText] = useState('');
   const [priceInput, setPriceInput] = useState('');
+  const [priceFeedback, setPriceFeedback] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
 
   const clientRequests = useMemo(
@@ -132,9 +133,15 @@ export default function RequestsScreen() {
 
   const handleSaveAgreedPrice = async () => {
     if (!activeChat) return;
-    const parsed = Number(priceInput.replace(/\s+/g, ''));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    const parsed = Number(priceInput.replace(/[^\d]/g, ''));
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setPriceFeedback('!');
+      setTimeout(() => setPriceFeedback(''), 2000);
+      return;
+    }
     await updateAgreedPrice(activeChat.id, parsed);
+    setPriceFeedback(`✓ ${formatUzs(parsed)} ${t('common.currency')}`);
+    setTimeout(() => setPriceFeedback(''), 3000);
   };
 
   const submitReview = async () => {
@@ -170,6 +177,7 @@ export default function RequestsScreen() {
             </Text>
             <Text style={[styles.chatSub, { color: colors.muted }]} numberOfLines={1}>
               {getCategoryLabel(req.category, t)} · {t(`requests.status.${req.status}`)}
+              {req.agreedPriceUzs ? ` · ${formatUzs(req.agreedPriceUzs)} ${t('common.currency')}` : ''}
             </Text>
           </Pressable>
 
@@ -272,9 +280,11 @@ export default function RequestsScreen() {
             />
             <Pressable
               onPress={handleSaveAgreedPrice}
-              style={[styles.miniBtn, { backgroundColor: colors.well }]}
+              style={[styles.miniBtn, { backgroundColor: colors.accent }]}
             >
-              <Text style={[styles.miniBtnText, { color: colors.ink }]}>{t('v1.savePrice')}</Text>
+              <Text style={[styles.miniBtnText, { color: colors.accentInk }]}>
+                {priceFeedback || t('v1.savePrice')}
+              </Text>
             </Pressable>
           </View>
         </View>
