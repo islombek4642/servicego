@@ -1,6 +1,7 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { BrandMark } from '@/components/BrandMark';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useI18n } from '@/lib/i18n';
@@ -26,6 +27,22 @@ export function WebFooter() {
           <Text style={[styles.copy, { color: colors.muted }]}>
             support@servicego.uz · © {new Date().getFullYear()} Service Go
           </Text>
+          <View style={styles.socialRow}>
+            <Pressable
+              onPress={() => Linking.openURL('https://t.me/xamidullayev_i')}
+              style={[styles.socialBtn, { backgroundColor: colors.card, borderColor: colors.line }]}
+            >
+              <FontAwesome5 name="telegram-plane" size={14} color="#229ED9" />
+              <Text style={[styles.socialText, { color: colors.ink }]}>@xamidullayev_i</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => Linking.openURL('https://instagram.com/xamidullayev.i')}
+              style={[styles.socialBtn, { backgroundColor: colors.card, borderColor: colors.line }]}
+            >
+              <Ionicons name="logo-instagram" size={15} color="#E4405F" />
+              <Text style={[styles.socialText, { color: colors.ink }]}>@xamidullayev.i</Text>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.linksCol}>
@@ -87,6 +104,25 @@ const styles = StyleSheet.create({
   copy: {
     fontSize: 12,
     marginTop: 4,
+  },
+  socialRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+  },
+  socialBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 9999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  socialText: {
+    fontSize: 12.5,
+    fontWeight: '600',
   },
   linksCol: {
     flexDirection: 'row',
