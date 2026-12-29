@@ -110,6 +110,28 @@ export function ProviderCard({ provider, distanceKm, onPress, onBook }: Provider
         <Text style={[styles.bio, { color: colors.muted }]} numberOfLines={2}>
           {bioText}
         </Text>
+
+        {provider.skills.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {provider.skills.slice(0, 2).map((skill) => (
+              <View
+                key={skill}
+                style={{
+                  backgroundColor: colors.raised,
+                  borderColor: colors.line,
+                  borderWidth: 1,
+                  borderRadius: 9999,
+                  paddingHorizontal: 9,
+                  paddingVertical: 3,
+                }}
+              >
+                <Text style={{ fontSize: 11.5, fontWeight: '600', color: colors.muted }}>
+                  {skill}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
       </Pressable>
 
       <View style={[styles.footerRow, { borderTopColor: colors.line }]}>

@@ -15,7 +15,7 @@ export function formatReviewDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${pad(d.getFullYear())}`;
 }
 
 export function ReviewCarousel({
@@ -48,50 +48,60 @@ export function ReviewCarousel({
             style={[
               styles.card,
               {
-                backgroundColor: cardBackground ?? colors.card,
+                backgroundColor: cardBackground ?? colors.raised,
                 borderColor: colors.line,
+                borderLeftColor: colors.accent,
               },
               Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
             ]}
           >
-            <View style={styles.header}>
-              {rev.authorAvatarUrl ? (
-                <Image
-                  source={{ uri: rev.authorAvatarUrl }}
-                  style={[styles.avatar, { backgroundColor: colors.well }]}
-                />
-              ) : (
-                <View style={[styles.avatarFallback, { backgroundColor: colors.accent }]}>
-                  <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
-                </View>
-              )}
-
-              <View style={styles.authorMeta}>
-                <Text style={[styles.authorName, { color: colors.ink }]} numberOfLines={1}>
-                  {rev.authorName}
-                </Text>
-                <Text style={[styles.dateText, { color: colors.muted }]}>{dateLabel}</Text>
+            {/* Quote + Stars Top Row */}
+            <View style={styles.quoteTop}>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Ionicons
+                    key={star}
+                    name={star <= rev.rating ? 'star' : 'star-outline'}
+                    size={13}
+                    color={star <= rev.rating ? colors.warn : colors.muted}
+                  />
+                ))}
               </View>
-
-              <View style={[styles.ratingPill, { backgroundColor: colors.well }]}>
-                <Ionicons name="star" size={12} color={colors.ink} />
-                <Text style={[styles.ratingText, { color: colors.ink }]}>{rev.rating}.0</Text>
-              </View>
+              <Text style={[styles.dateText, { color: colors.muted }]}>{dateLabel}</Text>
             </View>
 
-            <Text style={[styles.comment, { color: colors.muted }]} numberOfLines={4}>
+            {/* Quote Body */}
+            <Text style={[styles.comment, { color: colors.ink }]} numberOfLines={4}>
               “{rev.comment}”
             </Text>
 
-            {provider && (
-              <View style={[styles.providerRow, { borderTopColor: colors.line }]}>
-                <Ionicons name="person-outline" size={13} color={colors.muted} />
-                <Text style={[styles.providerName, { color: colors.ink }]} numberOfLines={1}>
-                  {provider.fullName}
+            {/* Compact Client Author + Target Pro */}
+            <View style={[styles.footer, { borderTopColor: colors.line }]}>
+              <View style={styles.authorRow}>
+                {rev.authorAvatarUrl ? (
+                  <Image
+                    source={{ uri: rev.authorAvatarUrl }}
+                    style={[styles.avatar, { backgroundColor: colors.well }]}
+                  />
+                ) : (
+                  <View style={[styles.avatarFallback, { backgroundColor: colors.well }]}>
+                    <Text style={[styles.avatarText, { color: colors.ink }]}>{initials}</Text>
+                  </View>
+                )}
+                <Text style={[styles.authorName, { color: colors.ink }]} numberOfLines={1}>
+                  {rev.authorName}
                 </Text>
-                <Ionicons name="chevron-forward" size={13} color={colors.muted} />
               </View>
-            )}
+
+              {provider && (
+                <View style={[styles.providerChip, { backgroundColor: colors.card2 }]}>
+                  <Text style={[styles.providerName, { color: colors.muted }]} numberOfLines={1}>
+                    {provider.fullName}
+                  </Text>
+                  <Ionicons name="arrow-forward" size={11} color={colors.accent} />
+                </View>
+              )}
+            </View>
           </View>
         );
 
@@ -120,74 +130,81 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   card: {
-    width: 288,
-    borderRadius: 20,
+    width: 296,
+    borderRadius: 16,
     borderWidth: 1,
-    padding: 16,
-    gap: 12,
+    borderLeftWidth: 3,
+    padding: 15,
+    gap: 10,
     justifyContent: 'space-between',
   },
-  header: {
+  quoteTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'space-between',
+  },
+  starsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  dateText: {
+    fontSize: 11.5,
+    fontWeight: '500',
+  },
+  comment: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    fontWeight: '500',
+    flex: 1,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 10,
+    borderTopWidth: 1,
+  },
+  authorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 28,
+    height: 28,
+    borderRadius: 9999,
   },
   avatarFallback: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 28,
+    height: 28,
+    borderRadius: 9999,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '700',
-  },
-  authorMeta: {
-    flex: 1,
-    gap: 1,
   },
   authorName: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
+    flex: 1,
   },
-  dateText: {
-    fontSize: 11.5,
-  },
-  ratingPill: {
+  providerChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 9999,
-  },
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
-  comment: {
-    fontSize: 13.5,
-    lineHeight: 19,
-    minHeight: 57,
-  },
-  providerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
+    maxWidth: 120,
   },
   providerName: {
-    flex: 1,
-    fontSize: 12.5,
+    fontSize: 11.5,
     fontWeight: '600',
+    flexShrink: 1,
   },
 });
-
