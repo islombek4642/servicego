@@ -4,6 +4,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -44,7 +45,18 @@ export default function RequestsScreen() {
     loadOrderMessages,
     sendOrderMessage,
     updateAgreedPrice,
+    refreshData,
   } = useAppData();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshData();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
   const [reviewTarget, setReviewTarget] = useState<ServiceRequest | null>(null);
@@ -410,6 +422,13 @@ export default function RequestsScreen() {
       <ScrollView
         onScroll={handleScroll}
         scrollEventThrottle={200}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent}
+          />
+        }
         contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >

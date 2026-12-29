@@ -3,6 +3,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -41,7 +42,17 @@ import type { DistrictKey, Provider, ServiceCategory } from '@/lib/types';
 
 export default function ExploreScreen() {
   const { lang, t } = useI18n();
-  const { providers, reviews, loading, isSupabaseLive, session } = useAppData();
+  const { providers, reviews, loading, isSupabaseLive, session, refreshData } = useAppData();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshData();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const { isDesktop, columns } = useResponsive();
   const { mode, colors, toggleTheme } = useThemeMode();
   const router = useRouter();
@@ -192,6 +203,13 @@ export default function ExploreScreen() {
       <ScrollView
         onScroll={handleScroll}
         scrollEventThrottle={200}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent}
+          />
+        }
         contentContainerStyle={[styles.scroll, isDesktop && styles.scrollDesktop]}
         showsVerticalScrollIndicator={false}
       >

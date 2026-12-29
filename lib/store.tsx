@@ -73,6 +73,7 @@ interface AppDataContextValue {
   upsertProviderProfile: (input: UpsertProviderInput) => Promise<void>;
   addReview: (input: AddReviewInput) => Promise<void>;
   updateProfileAvatar: (avatarUrl: string) => Promise<void>;
+  refreshData: () => Promise<void>;
   submitReport: (input: { providerId: string; requestId?: string; reason: string; details?: string }) => Promise<void>;
   verifyProvider: (providerId: string, status: VerificationStatus) => Promise<void>;
   resolveReport: (reportId: string, status: ReportStatus) => Promise<void>;
@@ -922,6 +923,73 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [session.id, session.isDemo]
   );
 
+  const refreshData = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const [{ data: provRows }, { data: revRows }] = await Promise.all([
+        supabase
+          .from('providers')
+          .select('*')
+          .order('is_featured', { ascending: false })
+          .order('rating_avg', { ascending: false }),
+        supabase.from('reviews').select('*').order('created_at', { ascending: false }),
+      ]);
+
+      if (provRows && provRows.length > 0) {
+        setProviders(
+          provRows.map((r, idx) => ({
+            id: r.id,
+            userId: r.user_id,
+            fullName: r.full_name,
+            category: r.category,
+            district: r.district,
+            phone: r.phone,
+            hourlyRateUzs: r.hourly_rate_uzs,
+            bio: r.bio,
+            skills: Array.isArray(r.skills) ? r.skills : [],
+            responseMinutes: r.response_minutes ?? 15,
+            completedJobs: r.completed_jobs ?? 0,
+            ratingAvg: Number(r.rating_avg ?? 5),
+            reviewsCount: r.reviews_count ?? 0,
+            isVerified: Boolean(r.is_verified),
+            verificationStatus:
+              (r.verification_status as VerificationStatus) ??
+              (r.is_verified ? 'verified' : 'unverified'),
+            verificationDocUrl: r.verification_doc_url ?? undefined,
+            portfolioUrls: Array.isArray(r.portfolio_urls) ? r.portfolio_urls : [],
+            latitude: typeof r.latitude === 'number' ? r.latitude : undefined,
+            longitude: typeof r.longitude === 'number' ? r.longitude : undefined,
+            isFeatured: Boolean(r.is_featured),
+            featuredUntil: r.featured_until ?? undefined,
+            isAvailable: Boolean(r.is_available),
+            avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
+          }))
+        );
+      }
+
+      if (revRows && revRows.length > 0) {
+        setReviews(
+          revRows.map((r) => ({
+            id: r.id,
+            requestId: r.request_id ?? undefined,
+            providerId: r.provider_id,
+            authorName: r.author_name,
+            authorAvatarUrl: r.author_avatar_url ?? undefined,
+            rating: r.rating,
+            comment: r.comment,
+            createdAt: r.created_at,
+          }))
+        );
+      }
+
+      if (!session.isDemo && session.id) {
+        await loadUserScopedData(session.id);
+      }
+    } catch {
+      // Ignore transient network errors during pull-to-refresh
+    }
+  }, [loadUserScopedData, session.id, session.isDemo]);
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
@@ -948,6 +1016,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         upsertProviderProfile,
         addReview,
         updateProfileAvatar,
+        refreshData,
         submitReport,
         verifyProvider,
         resolveReport,
