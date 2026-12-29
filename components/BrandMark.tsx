@@ -1,56 +1,28 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useThemeMode } from '@/lib/theme';
+import { Image, StyleSheet, View } from 'react-native';
+
+const BRAND_LOGO = require('@/assets/images/brand-logo.png');
 
 interface BrandMarkProps {
   size?: number;
 }
 
 export function BrandMark({ size = 34 }: BrandMarkProps) {
-  const { colors } = useThemeMode();
-  const radius = Math.round(size * 0.32);
+  const radius = Math.round(size * 0.26);
 
   return (
-    <View
-      style={[
-        styles.badge,
-        {
-          width: size,
-          height: size,
-          borderRadius: radius,
-          backgroundColor: colors.accent,
-        },
-      ]}
-    >
-      <Ionicons name="construct" size={Math.round(size * 0.48)} color={colors.accentInk} />
-      <View
-        style={[
-          styles.dot,
-          {
-            backgroundColor: colors.up,
-            borderColor: colors.bg,
-          },
-        ]}
+    <View style={[styles.wrap, { width: size, height: size, borderRadius: radius }]}>
+      <Image
+        source={BRAND_LOGO}
+        style={{ width: size, height: size, borderRadius: radius }}
+        resizeMode="cover"
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  dot: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 10,
-    height: 10,
-    borderRadius: 9999,
-    borderWidth: 2,
+  wrap: {
+    overflow: 'hidden',
   },
 });
-
