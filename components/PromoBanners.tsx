@@ -26,7 +26,7 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       sub: t('brand.promo1Sub'),
       cta: t('brand.promo1Cta'),
       image: HERO_BANNER_IMG,
-      lightLeft: true,
+      darkLeftPhoto: true,
       ctaBg: colors.accent,
       ctaFg: colors.accentInk,
       onPress: () => router.push('/become-pro' as Href),
@@ -37,7 +37,7 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
       sub: t('brand.promo2Sub'),
       cta: t('brand.promo2Cta'),
       image: PROMO_CHAT_IMG,
-      lightLeft: false,
+      darkLeftPhoto: false,
       ctaBg: '#FFFFFF',
       ctaFg: '#111111',
       onPress: () => {
@@ -65,15 +65,12 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
         imageStyle={styles.bgImageInner}
         resizeMode="cover"
       >
-        <View style={[styles.scrim, b.lightLeft && styles.scrimLightLeft]}>
-          <View style={{ gap: 4, maxWidth: b.lightLeft ? '58%' : '88%' }}>
-            <Text style={[styles.title, b.lightLeft && { color: '#0a0a0a' }]} numberOfLines={2}>
+        <View style={[styles.scrim, b.darkLeftPhoto && styles.scrimClear]}>
+          <View style={{ gap: 4, maxWidth: b.darkLeftPhoto ? '56%' : '88%' }}>
+            <Text style={styles.title} numberOfLines={2}>
               {b.title}
             </Text>
-            <Text
-              style={[styles.sub, b.lightLeft && { color: '#3f3f46' }]}
-              numberOfLines={2}
-            >
+            <Text style={styles.sub} numberOfLines={2}>
               {b.sub}
             </Text>
           </View>
@@ -136,8 +133,8 @@ const styles = StyleSheet.create({
     padding: 16,
     justifyContent: 'space-between',
   },
-  scrimLightLeft: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  scrimClear: {
+    backgroundColor: 'rgba(10, 10, 12, 0.08)',
   },
   title: {
     fontSize: 16,
