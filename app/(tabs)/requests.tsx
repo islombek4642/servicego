@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Modal,
   Platform,
@@ -20,6 +21,7 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
+import { useWebPullRefresh } from '@/hooks/useWebPullRefresh';
 import { useI18n } from '@/lib/i18n';
 import { pickAndUploadImage } from '@/lib/media';
 import { openPhoneCall } from '@/lib/phone';
@@ -57,6 +59,7 @@ export default function RequestsScreen() {
       setRefreshing(false);
     }
   };
+  const { pullOffset, trackScrollY, webTouchHandlers } = useWebPullRefresh(handleRefresh);
 
   const [tab, setTab] = useState<'client' | 'provider'>('client');
   const [reviewTarget, setReviewTarget] = useState<ServiceRequest | null>(null);
@@ -420,8 +423,12 @@ export default function RequestsScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
-        onScroll={handleScroll}
-        scrollEventThrottle={200}
+        onScroll={(e) => {
+          trackScrollY(e.nativeEvent.contentOffset.y);
+          handleScroll(e);
+        }}
+        scrollEventThrottle={16}
+        {...webTouchHandlers}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -432,6 +439,11 @@ export default function RequestsScreen() {
         contentContainerStyle={[styles.scroll, isDesktop && { paddingHorizontal: 28, paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
       >
+        {(pullOffset > 12 || refreshing) && (
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <ActivityIndicator size="small" color={colors.accent} />
+          </View>
+        )}
         <ResponsiveContainer style={styles.inner}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.ink }]}>{t('requests.title')}</Text>

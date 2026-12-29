@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Modal,
   Platform,
   Pressable,
@@ -27,6 +28,7 @@ import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { WebFooter } from '@/components/WebFooter';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
+import { useWebPullRefresh } from '@/hooks/useWebPullRefresh';
 import { type GeoCoords, getDistanceKm, requestCurrentLocation } from '@/lib/geo';
 import { useI18n } from '@/lib/i18n';
 import {
@@ -54,6 +56,7 @@ export default function ExploreScreen() {
       setRefreshing(false);
     }
   };
+  const { pullOffset, trackScrollY, webTouchHandlers } = useWebPullRefresh(handleRefresh);
   const { isDesktop, columns } = useResponsive();
   const { mode, colors, toggleTheme } = useThemeMode();
   const router = useRouter();
@@ -166,7 +169,7 @@ export default function ExploreScreen() {
     (nearbySort ? 1 : 0);
 
   const gridCols = isDesktop ? columns : 2;
-  const cardWidthPercent = gridCols === 3 ? '32.2%' : '48.6%';
+  const cardWidthPercent = gridCols === 3 ? '32.2%' : isDesktop ? '48.6%' : '48%';
 
   const regionLabel =
     selectedRegion === 'all' ? t('common.allRegions') : getRegionLabel(selectedRegion, lang);
@@ -204,8 +207,12 @@ export default function ExploreScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={isDesktop ? [] : ['top']}>
       <ScrollView
-        onScroll={handleScroll}
-        scrollEventThrottle={200}
+        onScroll={(e) => {
+          trackScrollY(e.nativeEvent.contentOffset.y);
+          handleScroll(e);
+        }}
+        scrollEventThrottle={16}
+        {...webTouchHandlers}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -216,6 +223,11 @@ export default function ExploreScreen() {
         contentContainerStyle={[styles.scroll, isDesktop && styles.scrollDesktop]}
         showsVerticalScrollIndicator={false}
       >
+        {(pullOffset > 12 || refreshing) && (
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <ActivityIndicator size="small" color={colors.accent} />
+          </View>
+        )}
         <ResponsiveContainer style={styles.inner}>
           {/* Mobile Top Bar only */}
           {!isDesktop && (
@@ -613,7 +625,7 @@ export default function ExploreScreen() {
 
           {/* Provider List / Responsive Grid */}
           {loading ? (
-            <View style={styles.grid}>
+            <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
               {[0, 1, 2, 3].map((idx) => (
                 <View key={idx} style={{ width: cardWidthPercent }}>
                   <SkeletonCard />
@@ -653,7 +665,7 @@ export default function ExploreScreen() {
               </Pressable>
             </View>
           ) : (
-            <View style={styles.grid}>
+            <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
               {visibleProviders.map((item) => {
                 const dist =
                   userCoords && item.latitude != null && item.longitude != null
@@ -1235,6 +1247,7 @@ const styles = StyleSheet.create({
   resultsCount: { fontSize: 13, fontWeight: '500' },
   list: { gap: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  gridMobile: { gap: 10, justifyContent: 'space-between' },
   emptyCard: {
     borderRadius: 24,
     padding: 36,
