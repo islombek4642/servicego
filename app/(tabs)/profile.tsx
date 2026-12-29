@@ -78,8 +78,8 @@ export default function ProfileScreen() {
             style={[
               styles.card,
               {
-                backgroundColor: colors.inkCard,
-                borderColor: colors.line,
+                backgroundColor: colors.accent,
+                borderColor: colors.accent,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -88,10 +88,10 @@ export default function ProfileScreen() {
             ]}
           >
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.inkCardText }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.accentInk }}>
                 {myPro ? myPro.fullName : t('tabs.provider')}
               </Text>
-              <Text style={{ fontSize: 13, color: colors.inkCardMuted }}>
+              <Text style={{ fontSize: 13, color: colors.accentInk, opacity: 0.85 }}>
                 {myPro
                   ? `★ ${myPro.ratingAvg.toFixed(1)} · ${myPro.isAvailable ? t('common.available') : t('common.busy')}`
                   : t('providerHub.subtitle')}
@@ -102,12 +102,12 @@ export default function ProfileScreen() {
                 width: 36,
                 height: 36,
                 borderRadius: 9999,
-                backgroundColor: colors.inkCardText,
+                backgroundColor: colors.accentInk,
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
             >
-              <Ionicons name="arrow-forward" size={18} color={colors.inkCard} />
+              <Ionicons name="arrow-forward" size={18} color={colors.accent} />
             </View>
           </Pressable>
 
