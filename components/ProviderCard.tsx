@@ -10,6 +10,7 @@ import type { Provider } from '@/lib/types';
 interface ProviderCardProps {
   provider: Provider;
   distanceKm?: number | null;
+  compact?: boolean;
   onPress: () => void;
   onBook: () => void;
 }
@@ -18,7 +19,7 @@ export function formatUzs(amount: number): string {
   return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-export function ProviderCard({ provider, distanceKm, onPress, onBook }: ProviderCardProps) {
+export function ProviderCard({ provider, distanceKm, compact, onPress, onBook }: ProviderCardProps) {
   const { lang, t } = useI18n();
   const { colors } = useThemeMode();
   const initials = provider.fullName
@@ -32,6 +33,74 @@ export function ProviderCard({ provider, distanceKm, onPress, onBook }: Provider
     typeof provider.bio === 'string'
       ? provider.bio
       : provider.bio[lang] ?? provider.bio.uz;
+
+  if (compact) {
+    return (
+      <View
+        style={[
+          styles.compactCard,
+          { backgroundColor: colors.card, borderColor: colors.line },
+          Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+        ]}
+      >
+        <Pressable
+          onPress={onPress}
+          style={({ pressed }) => [styles.compactBody, pressed && styles.cardPressed]}
+        >
+          <View style={styles.compactAvatarWrap}>
+            <View style={[styles.compactAvatar, { backgroundColor: colors.accent }]}>
+              <Text style={[styles.compactAvatarText, { color: colors.accentInk }]}>{initials}</Text>
+            </View>
+            <View
+              style={[
+                styles.compactAvailDot,
+                {
+                  backgroundColor: provider.isAvailable ? colors.up : colors.muted,
+                  borderColor: colors.card,
+                },
+              ]}
+            />
+          </View>
+
+          <View style={styles.compactNameRow}>
+            <Text style={[styles.compactName, { color: colors.ink }]} numberOfLines={1}>
+              {provider.fullName}
+            </Text>
+            {(provider.isVerified || provider.verificationStatus === 'verified') && (
+              <Ionicons name="checkmark-circle" size={14} color={colors.accent} />
+            )}
+          </View>
+
+          <Text style={[styles.compactMeta, { color: colors.muted }]} numberOfLines={1}>
+            {getCategoryLabel(provider.category, t)} · {getDistrictLabel(provider.district, lang)}
+          </Text>
+
+          <View style={styles.compactStatsRow}>
+            <Ionicons name="star" size={12} color={colors.warn} />
+            <Text style={[styles.compactRating, styles.tabular, { color: colors.ink }]}>
+              {provider.ratingAvg.toFixed(1)}
+            </Text>
+            <Text style={[styles.compactPrice, styles.tabular, { color: colors.muted }]} numberOfLines={1}>
+              · {formatUzs(provider.hourlyRateUzs)} {t('common.currency')}
+            </Text>
+          </View>
+        </Pressable>
+
+        <Pressable
+          onPress={onBook}
+          style={({ pressed }) => [
+            styles.compactBookBtn,
+            { backgroundColor: colors.accent },
+            pressed && { opacity: 0.9 },
+          ]}
+        >
+          <Text style={[styles.compactBookText, { color: colors.accentInk }]} numberOfLines={1}>
+            {t('brand.contactPro')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -288,5 +357,82 @@ const styles = StyleSheet.create({
   bookBtnText: {
     fontSize: 13.5,
     fontWeight: '600',
+  },
+  compactCard: {
+    borderRadius: 20,
+    padding: 12,
+    borderWidth: 1,
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  compactBody: {
+    alignItems: 'center',
+    gap: 5,
+  },
+  compactAvatarWrap: {
+    position: 'relative',
+    marginBottom: 2,
+  },
+  compactAvatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 9999,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  compactAvatarText: {
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  compactAvailDot: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 9999,
+    borderWidth: 2,
+  },
+  compactNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    maxWidth: '100%',
+  },
+  compactName: {
+    fontSize: 14,
+    fontWeight: '700',
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+  compactMeta: {
+    fontSize: 11.5,
+    textAlign: 'center',
+  },
+  compactStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    marginTop: 1,
+  },
+  compactRating: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  compactPrice: {
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  compactBookBtn: {
+    borderRadius: 9999,
+    paddingVertical: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compactBookText: {
+    fontSize: 12.5,
+    fontWeight: '700',
   },
 });

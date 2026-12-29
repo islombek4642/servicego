@@ -19,6 +19,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { PromoBanners } from '@/components/PromoBanners';
 import { ProviderCard } from '@/components/ProviderCard';
+import { ProviderDetailDrawer } from '@/components/ProviderDetailDrawer';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { SkeletonCard } from '@/components/SkeletonCard';
@@ -68,6 +69,7 @@ export default function ExploreScreen() {
   const [pickerKind, setPickerKind] = useState<'region' | 'district' | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [detailTarget, setDetailTarget] = useState<Provider | null>(null);
   const [bookingTarget, setBookingTarget] = useState<Provider | null>(null);
   const [pendingBooking, setPendingBooking] = useState<Provider | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -163,7 +165,8 @@ export default function ExploreScreen() {
     (availableOnly ? 1 : 0) +
     (nearbySort ? 1 : 0);
 
-  const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
+  const gridCols = isDesktop ? columns : 2;
+  const cardWidthPercent = gridCols === 3 ? '32.2%' : '48.6%';
 
   const regionLabel =
     selectedRegion === 'all' ? t('common.allRegions') : getRegionLabel(selectedRegion, lang);
@@ -610,9 +613,9 @@ export default function ExploreScreen() {
 
           {/* Provider List / Responsive Grid */}
           {loading ? (
-            <View style={columns > 1 ? styles.grid : styles.list}>
+            <View style={styles.grid}>
               {[0, 1, 2, 3].map((idx) => (
-                <View key={idx} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
+                <View key={idx} style={{ width: cardWidthPercent }}>
                   <SkeletonCard />
                 </View>
               ))}
@@ -650,7 +653,7 @@ export default function ExploreScreen() {
               </Pressable>
             </View>
           ) : (
-            <View style={columns > 1 ? styles.grid : styles.list}>
+            <View style={styles.grid}>
               {visibleProviders.map((item) => {
                 const dist =
                   userCoords && item.latitude != null && item.longitude != null
@@ -662,11 +665,18 @@ export default function ExploreScreen() {
                       )
                     : null;
                 return (
-                  <View key={item.id} style={columns > 1 ? { width: cardWidthPercent } : undefined}>
+                  <View key={item.id} style={{ width: cardWidthPercent }}>
                     <ProviderCard
                       provider={item}
                       distanceKm={dist}
-                      onPress={() => router.push(`/provider/${item.id}`)}
+                      compact={!isDesktop}
+                      onPress={() => {
+                        if (isDesktop) {
+                          router.push(`/provider/${item.id}`);
+                        } else {
+                          setDetailTarget(item);
+                        }
+                      }}
                       onBook={() => handleBookPress(item)}
                     />
                   </View>
@@ -1067,6 +1077,13 @@ export default function ExploreScreen() {
             setPendingBooking(null);
           }
         }}
+      />
+
+      <ProviderDetailDrawer
+        visible={Boolean(detailTarget)}
+        provider={detailTarget}
+        onClose={() => setDetailTarget(null)}
+        onContact={(item) => handleBookPress(item)}
       />
 
       <BookingModal
