@@ -1,41 +1,25 @@
-# Product Marketing Context — Service Go
+# Service Go — Product Marketing Context
 
-**Document version:** 1.0.0  
-**Last updated:** 2026-12-22
+**Updated:** 2026-12-29  
+**Product:** Service Go (`https://servicego.uz` / Expo Web, iOS, Android)  
+**Stage:** Production-ready Free Lead-Gen Launch (0% commission)  
+**Languages:** Uzbek (`uz`), Russian (`ru`), English (`en`)
 
-## Changelog
-- `1.0.0` (2026-12-22): Initial context drafted from codebase (`app/`, `locales/`, `data/regions.json`, `supabase/`).
+## 1. Value Proposition
+Service Go connects homeowners and renters in Uzbekistan with verified local specialists (plumbing, electrical, computer repair, cleaning, appliance repair, handyman) across 14 regions — with transparent starting hourly rates in UZS, real client reviews, direct phone/in-app booking, and order chat.
 
----
+## 2. Two-Sided ICP
+- **Demand (Clients):** Urban homeowners, renters, and small offices in Tashkent and regional centers (ages 22–50) who need a reliable specialist today without guessing prices or calling 10 dead numbers on classifieds.
+- **Supply (Specialists):** Independent plumbers, electricians, IT technicians, appliance repair pros, and cleaners looking for steady local leads without paying upfront listing fees or per-lead commissions at launch.
 
-## 1. Product Overview
-- **One-line description:** Service Go connects clients in Uzbekistan with verified local home and IT service specialists in minutes.
-- **What it does:** A mobile-first web and Expo (Android/iOS) marketplace where clients search specialists by category, region (all 14 regions of Uzbekistan), and district, compare transparent starting hourly rates in UZS and reviews, call directly (`tel:`), or submit a booking request. Local specialists can register in under a minute, pick standard or custom specialties, toggle availability, and manage incoming jobs.
-- **Product category:** Local Home & On-Demand Services Marketplace.
-- **Product type:** Two-sided marketplace (Web + Expo mobile app, backed by Supabase & Vercel).
-- **Languages:** Uzbek (`uz`), Russian (`ru`), English (`en`).
+## 3. Core Differentiators (Observed in Product)
+- District-level filtering across Uzbekistan (`data/regions.json`) + GPS distance sorting (`nearbySort`).
+- Verified specialist badge workflow (`verification_status` + `/admin` moderation).
+- Order-scoped chat + photo attachment + agreed price tracking (`order_messages`, `agreed_price_uzs`).
+- 3-language UI (`uz`, `ru`, `en`) with instant switching and dark/light + brand accent themes.
 
-## 2. Target Audience & ICP
-- **Demand side (Clients):** Urban & regional homeowners, renters, and small offices across Uzbekistan needing urgent or scheduled repairs (plumbing, electrical, laptop/Wi-Fi, cleaning, appliance repair, handyman, or custom local services).
-- **Supply side (Specialists / Ustalar):** Independent tradespeople and technicians looking for steady local leads without complex onboarding.
-- **Primary Jobs-to-be-Done:**
-  1. Find a nearby, available specialist with clear starting pricing in UZS (`so‘m / soat`).
-  2. Book or call directly without middleman delays.
-  3. Track order status (`Kutilmoqda → Qabul qilindi → Jarayonda → Bajarildi`) and leave a verified review.
+## 4. Brand Voice
+Direct, practical, respectful, local. Avoids hype and corporate fluff. Speaks in clear Uzbek and Russian everyday terms (*usta, tuman, soatlik narx, kafolat*).
 
-## 3. Core Problems & Pain Points
-- Finding reliable local tradespeople relies on scattered Telegram groups or word of mouth.
-- No upfront price expectations, no verified ratings, and no structured order tracking.
-- Specialists lack a clean, free profile page showing their district, skills, and availability.
-
-## 4. Positioning & Differentiation
-- **Fastest local discovery:** Filter by 14 regions + every district in Uzbekistan, category, and live availability (`Faqat bo‘shlar`).
-- **Transparent pricing:** Hourly starting rates shown upfront in UZS (`so‘m`).
-- **Bilingual/Trilingual native UX:** Full `uz`, `ru`, `en` support across UI, categories, and region/district names.
-- **Direct contact + structured booking:** Clients can either call (`tel:`) immediately or submit a tracked order.
-
-## 5. Customer Language (Observed in UI)
-- **Uzbek:** *"Ishonchli ustani daqiqalar ichida toping"*, *"Santexnik, elektrik, kompyuter ustasi va uy tozalash"*, *"Bo‘sh / Band"*, *"Buyurtma berish"*.
-- **Russian:** *"Найдите надёжного мастера за минуты"*, *"Сантехники, электрики, IT-мастера и клининг рядом с вами"*.
-- **English:** *"Find a trusted local pro in minutes"*, *"Local pros and home services in one place"*.
-
+## 5. Tracked Funnel Events (`lib/analytics.ts`)
+`search_used`, `filter_applied`, `provider_viewed`, `call_tapped`, `booking_submitted`, `pro_registered`, `review_submitted`.
