@@ -203,7 +203,7 @@ export default function ExploreScreen() {
                 <View>
                   <Text style={[styles.brandName, { color: colors.ink }]}>{t('app.name')}</Text>
                   <Text style={[styles.statusSub, { color: colors.muted }]}>
-                    {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
+                    {isSupabaseLive ? 'Uzbekistan' : t('common.demoMode')}
                   </Text>
                 </View>
               </View>

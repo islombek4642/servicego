@@ -239,17 +239,14 @@ export default function ProfileScreen() {
           >
             <View style={styles.accountTop}>
               <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
-              <View style={styles.statusRow}>
-                <View
-                  style={[
-                    styles.dot,
-                    { backgroundColor: isSupabaseLive ? colors.up : colors.warn },
-                  ]}
-                />
-                <Text style={[styles.statusText, { color: colors.muted }]}>
-                  {isSupabaseLive ? t('common.supabaseConnected') : t('common.demoMode')}
-                </Text>
-              </View>
+              {!isSupabaseLive && (
+                <View style={styles.statusRow}>
+                  <View style={[styles.dot, { backgroundColor: colors.warn }]} />
+                  <Text style={[styles.statusText, { color: colors.muted }]}>
+                    {t('common.demoMode')}
+                  </Text>
+                </View>
+              )}
             </View>
 
             {!session.isDemo ? (
