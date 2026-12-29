@@ -53,6 +53,7 @@ export interface Provider {
   isFeatured?: boolean;
   featuredUntil?: string;
   isAvailable: boolean;
+  avatarUrl?: string;
   avatarColor: string;
 }
 

@@ -628,7 +628,7 @@ export default function ExploreScreen() {
             <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
               {[0, 1, 2, 3].map((idx) => (
                 <View key={idx} style={{ width: cardWidthPercent }}>
-                  <SkeletonCard />
+                  <SkeletonCard compact={!isDesktop} />
                 </View>
               ))}
             </View>
@@ -733,7 +733,7 @@ export default function ExploreScreen() {
                 </Pressable>
               </View>
               <ReviewCarousel
-                reviews={reviews}
+                reviews={reviews.slice(0, 4)}
                 providers={providers}
                 onPressProvider={(id) => router.push(`/provider/${id}`)}
               />

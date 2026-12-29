@@ -201,9 +201,16 @@ export function ProviderDetailDrawer({
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.profileHero}>
-              <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-                <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
-              </View>
+              {provider.avatarUrl ? (
+                <Image
+                  source={{ uri: provider.avatarUrl }}
+                  style={[styles.avatar, { backgroundColor: colors.well }]}
+                />
+              ) : (
+                <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+                  <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
+                </View>
+              )}
               <View style={styles.nameRow}>
                 <Text style={[styles.name, { color: colors.ink }]}>{provider.fullName}</Text>
                 {(provider.isVerified || provider.verificationStatus === 'verified') && (

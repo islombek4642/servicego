@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useI18n } from '@/lib/i18n';
 import { getDistrictLabel } from '@/lib/locations';
@@ -48,9 +48,16 @@ export function ProviderCard({ provider, distanceKm, compact, onPress, onBook }:
           style={({ pressed }) => [styles.compactBody, pressed && styles.cardPressed]}
         >
           <View style={styles.compactAvatarWrap}>
-            <View style={[styles.compactAvatar, { backgroundColor: colors.accent }]}>
-              <Text style={[styles.compactAvatarText, { color: colors.accentInk }]}>{initials}</Text>
-            </View>
+            {provider.avatarUrl ? (
+              <Image
+                source={{ uri: provider.avatarUrl }}
+                style={[styles.compactAvatar, { backgroundColor: colors.well }]}
+              />
+            ) : (
+              <View style={[styles.compactAvatar, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.compactAvatarText, { color: colors.accentInk }]}>{initials}</Text>
+              </View>
+            )}
             <View
               style={[
                 styles.compactAvailDot,
@@ -115,9 +122,16 @@ export function ProviderCard({ provider, distanceKm, compact, onPress, onBook }:
         style={({ pressed }) => [styles.cardBody, pressed && styles.cardPressed]}
       >
         <View style={styles.topRow}>
-          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-            <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
-          </View>
+          {provider.avatarUrl ? (
+            <Image
+              source={{ uri: provider.avatarUrl }}
+              style={[styles.avatar, { backgroundColor: colors.well }]}
+            />
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+              <Text style={[styles.avatarText, { color: colors.accentInk }]}>{initials}</Text>
+            </View>
+          )}
 
           <View style={styles.mainInfo}>
             <View style={styles.nameRow}>

@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { storage } from '@/lib/storage';
-import { INITIAL_PROVIDERS, INITIAL_REQUESTS, INITIAL_REVIEWS } from '@/lib/mockData';
+import { INITIAL_PROVIDERS, INITIAL_REQUESTS, INITIAL_REVIEWS, SAMPLE_PROVIDER_AVATARS } from '@/lib/mockData';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { notifyLocal, requestNotificationPermissions } from '@/lib/notifications';
 import type {
@@ -256,6 +256,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
               isFeatured: Boolean(r.is_featured),
               featuredUntil: r.featured_until ?? undefined,
               isAvailable: Boolean(r.is_available),
+              avatarUrl:
+                typeof r.avatar_url === 'string' && r.avatar_url
+                  ? r.avatar_url
+                  : SAMPLE_PROVIDER_AVATARS[idx % SAMPLE_PROVIDER_AVATARS.length],
               avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
             }));
             setProviders(mapped);
@@ -962,6 +966,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
             isFeatured: Boolean(r.is_featured),
             featuredUntil: r.featured_until ?? undefined,
             isAvailable: Boolean(r.is_available),
+            avatarUrl:
+              typeof r.avatar_url === 'string' && r.avatar_url
+                ? r.avatar_url
+                : SAMPLE_PROVIDER_AVATARS[idx % SAMPLE_PROVIDER_AVATARS.length],
             avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
           }))
         );
