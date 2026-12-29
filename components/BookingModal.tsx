@@ -34,13 +34,12 @@ export function BookingModal({ visible, provider, onClose, onSuccess }: BookingM
   const startChat = async (initialMessage?: string) => {
     setSubmitting(true);
     try {
-      let targetId = requests.find(
-        (r) =>
-          r.providerId === provider.id &&
-          (r.clientId === session.id || session.isDemo) &&
-          r.status !== 'cancelled' &&
-          r.status !== 'completed'
-      )?.id;
+      const userThreads = requests.filter(
+        (r) => r.providerId === provider.id && (r.clientId === session.id || session.isDemo)
+      );
+      let targetId: string | undefined =
+        userThreads.find((r) => r.status !== 'cancelled' && r.status !== 'completed')?.id ??
+        userThreads[0]?.id;
 
       if (!targetId) {
         const created = await createRequest({
