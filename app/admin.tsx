@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminCharts } from '@/components/AdminCharts';
+import { PaginationBar } from '@/components/PaginationBar';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -45,7 +46,9 @@ export default function AdminScreen() {
 
   const [tab, setTab] = useState<AdminTab>('overview');
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
   const [refreshing, setRefreshing] = useState(false);
+  const PAGE_SIZE = 8;
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -159,6 +162,7 @@ export default function AdminScreen() {
               onChange={(next) => {
                 setTab(next);
                 setSearchQuery('');
+                setPage(1);
               }}
               options={[
                 { key: 'overview', label: t('admin.tabOverview') },
@@ -211,7 +215,10 @@ export default function AdminScreen() {
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
               <TextInput
                 value={searchQuery}
-                onChangeText={setSearchQuery}
+                onChangeText={(v) => {
+                  setSearchQuery(v);
+                  setPage(1);
+                }}
                 placeholder={t('admin.searchUsers')}
                 placeholderTextColor={colors.muted}
                 style={[
@@ -219,7 +226,7 @@ export default function AdminScreen() {
                   { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
                 ]}
               />
-              {filteredUsers.map((u) => {
+              {filteredUsers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((u) => {
                 const isSelf = u.id === session.id;
                 const nextRole = u.role === 'admin' ? 'client' : 'admin';
                 return (
@@ -263,6 +270,12 @@ export default function AdminScreen() {
                   </View>
                 );
               })}
+              <PaginationBar
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalItems={filteredUsers.length}
+                onPageChange={setPage}
+              />
             </View>
           )}
 
@@ -308,7 +321,10 @@ export default function AdminScreen() {
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
                 <TextInput
                   value={searchQuery}
-                  onChangeText={setSearchQuery}
+                  onChangeText={(v) => {
+                    setSearchQuery(v);
+                    setPage(1);
+                  }}
                   placeholder={t('common.searchPlaceholder')}
                   placeholderTextColor={colors.muted}
                   style={[
@@ -316,7 +332,7 @@ export default function AdminScreen() {
                     { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
                   ]}
                 />
-                {filteredProviders.map((prov) => {
+                {filteredProviders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((prov) => {
                   const verified = prov.isVerified || prov.verificationStatus === 'verified';
                   return (
                     <View key={prov.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
@@ -359,6 +375,12 @@ export default function AdminScreen() {
                     </View>
                   );
                 })}
+                <PaginationBar
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  totalItems={filteredProviders.length}
+                  onPageChange={setPage}
+                />
               </View>
             </View>
           )}
@@ -369,7 +391,7 @@ export default function AdminScreen() {
               <Text style={[styles.sectionTitle, { color: colors.ink }]}>
                 {t('admin.tabOrders')} ({requests.length})
               </Text>
-              {requests.map((r) => (
+              {requests.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => (
                 <View key={r.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[styles.itemTitle, { color: colors.ink }]} numberOfLines={1}>
@@ -384,6 +406,12 @@ export default function AdminScreen() {
                   </Text>
                 </View>
               ))}
+              <PaginationBar
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalItems={requests.length}
+                onPageChange={setPage}
+              />
             </View>
           )}
 
@@ -396,7 +424,7 @@ export default function AdminScreen() {
               {reports.length === 0 ? (
                 <Text style={[styles.empty, { color: colors.muted }]}>{t('admin.noReports')}</Text>
               ) : (
-                reports.map((rep) => (
+                reports.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((rep) => (
                   <View key={rep.id} style={[styles.itemRow, { borderTopColor: colors.line }]}>
                     <View style={{ flex: 1, gap: 2 }}>
                       <Text style={[styles.itemTitle, { color: colors.ink }]}>
@@ -433,6 +461,12 @@ export default function AdminScreen() {
                   </View>
                 ))
               )}
+              <PaginationBar
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalItems={reports.length}
+                onPageChange={setPage}
+              />
             </View>
           )}
         </ResponsiveContainer>
