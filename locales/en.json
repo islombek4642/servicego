@@ -259,7 +259,23 @@
     "accentMono": "Mono",
     "trustVerified": "verified pros",
     "trustFree": "0% commission",
-    "trustFast": "~15 min reply"
+    "trustFast": "~15 min reply",
+    "filtersBtn": "Filters",
+    "howTitle": "How it works",
+    "howStep1Title": "1. Pick a pro",
+    "howStep1Desc": "Filter verified specialists by district, category, and rating.",
+    "howStep2Title": "2. Send a request",
+    "howStep2Desc": "Describe the issue and choose your preferred time.",
+    "howStep3Title": "3. Agree in chat",
+    "howStep3Desc": "Confirm details and final price directly with the specialist.",
+    "faqTitle": "Frequently Asked Questions",
+    "faq1Q": "Is Service Go free to use?",
+    "faq1A": "Yes. Both clients and specialists can use the platform with 0% commission.",
+    "faq2Q": "How is pricing decided?",
+    "faq2A": "Each profile shows a starting hourly rate. Final pricing is agreed directly in the order chat.",
+    "faq3Q": "How are specialists verified?",
+    "faq3A": "Specialists submit an ID or certificate for admin review before receiving the verified badge.",
+    "footerDesc": "Local services and verified home-help marketplace across Uzbekistan."
   }
 }
 

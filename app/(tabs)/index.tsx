@@ -21,6 +21,7 @@ import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { SkeletonCard } from '@/components/SkeletonCard';
 import { SlidingSegmented } from '@/components/SlidingSegmented';
+import { WebFooter } from '@/components/WebFooter';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
 import { type GeoCoords, getDistanceKm, requestCurrentLocation } from '@/lib/geo';
@@ -53,6 +54,8 @@ export default function ExploreScreen() {
   const [locating, setLocating] = useState(false);
   const [userCoords, setUserCoords] = useState<GeoCoords | null>(null);
   const [pickerKind, setPickerKind] = useState<'region' | 'district' | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [bookingTarget, setBookingTarget] = useState<Provider | null>(null);
   const [pendingBooking, setPendingBooking] = useState<Provider | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -136,6 +139,17 @@ export default function ExploreScreen() {
       return b.ratingAvg - a.ratingAvg;
     });
   }, [availableOnly, lang, nearbySort, providers, query, selectedCategory, selectedDistrict, selectedRegion, t, userCoords]);
+
+  const verifiedCount = useMemo(
+    () => providers.filter((p) => p.isVerified || p.verificationStatus === 'verified').length,
+    [providers]
+  );
+
+  const activeFilterCount =
+    (selectedRegion !== 'all' ? 1 : 0) +
+    (selectedDistrict !== 'all' ? 1 : 0) +
+    (availableOnly ? 1 : 0) +
+    (nearbySort ? 1 : 0);
 
   const cardWidthPercent = columns === 3 ? '32.2%' : columns === 2 ? '48.9%' : '100%';
 
@@ -230,63 +244,71 @@ export default function ExploreScreen() {
               <Text style={[styles.heroTitle, isDesktop && styles.heroTitleDesktop, { color: colors.ink }]}>
                 {t('home.heroTitle')}
               </Text>
-              <Text style={[styles.heroSub, { color: colors.muted }]}>{t('home.heroSubtitle')}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    backgroundColor: colors.raised,
-                    borderColor: colors.line,
-                    borderWidth: 1,
-                    borderRadius: 9999,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                  }}
-                >
-                  <Ionicons name="shield-checkmark" size={13} color={colors.accent} />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
-                    {providers.filter((p) => p.isVerified || p.verificationStatus === 'verified').length} {t('brand.trustVerified')}
-                  </Text>
+              {isDesktop && (
+                <Text style={[styles.heroSub, { color: colors.muted }]}>{t('home.heroSubtitle')}</Text>
+              )}
+              {isDesktop ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      backgroundColor: colors.raised,
+                      borderColor: colors.line,
+                      borderWidth: 1,
+                      borderRadius: 9999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                    }}
+                  >
+                    <Ionicons name="shield-checkmark" size={13} color={colors.accent} />
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                      {verifiedCount} {t('brand.trustVerified')}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      backgroundColor: colors.raised,
+                      borderColor: colors.line,
+                      borderWidth: 1,
+                      borderRadius: 9999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                    }}
+                  >
+                    <Ionicons name="sparkles" size={13} color={colors.up} />
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                      {t('brand.trustFree')}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 5,
+                      backgroundColor: colors.raised,
+                      borderColor: colors.line,
+                      borderWidth: 1,
+                      borderRadius: 9999,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                    }}
+                  >
+                    <Ionicons name="time-outline" size={13} color={colors.muted} />
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
+                      {t('brand.trustFast')}
+                    </Text>
+                  </View>
                 </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    backgroundColor: colors.raised,
-                    borderColor: colors.line,
-                    borderWidth: 1,
-                    borderRadius: 9999,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                  }}
-                >
-                  <Ionicons name="sparkles" size={13} color={colors.up} />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
-                    {t('brand.trustFree')}
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 5,
-                    backgroundColor: colors.raised,
-                    borderColor: colors.line,
-                    borderWidth: 1,
-                    borderRadius: 9999,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                  }}
-                >
-                  <Ionicons name="time-outline" size={13} color={colors.muted} />
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.ink }}>
-                    {t('brand.trustFast')}
-                  </Text>
-                </View>
-              </View>
+              ) : (
+                <Text style={{ fontSize: 12.5, color: colors.muted, fontWeight: '500' }}>
+                  {verifiedCount} {t('brand.trustVerified')} · {t('brand.trustFree')} · {t('brand.trustFast')}
+                </Text>
+              )}
             </View>
             <View
               style={[
@@ -360,7 +382,55 @@ export default function ExploreScreen() {
               </ScrollView>
             </View>
 
-            <View style={styles.locationGroup}>
+            {!isDesktop ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Pressable
+                  onPress={() => setMobileFiltersOpen(true)}
+                  style={[
+                    styles.selectPill,
+                    {
+                      backgroundColor: activeFilterCount > 0 ? colors.accent : colors.card,
+                      borderColor: activeFilterCount > 0 ? colors.accent : colors.line,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name="options-outline"
+                    size={15}
+                    color={activeFilterCount > 0 ? colors.accentInk : colors.ink}
+                  />
+                  <Text
+                    style={[
+                      styles.selectPillText,
+                      { color: activeFilterCount > 0 ? colors.accentInk : colors.ink },
+                    ]}
+                  >
+                    {t('brand.filtersBtn')}
+                    {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                  </Text>
+                </Pressable>
+
+                {(activeFilterCount > 0 || selectedCategory !== 'all' || query.length > 0) && (
+                  <Pressable
+                    onPress={() => {
+                      setSelectedRegion('all');
+                      setSelectedDistrict('all');
+                      setSelectedCategory('all');
+                      setAvailableOnly(false);
+                      setNearbySort(false);
+                      setQuery('');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.resetFilters')}
+                    hitSlop={10}
+                    style={[styles.resetPill, { backgroundColor: colors.well }]}
+                  >
+                    <Ionicons name="close" size={14} color={colors.ink} />
+                  </Pressable>
+                )}
+              </View>
+            ) : (
+              <View style={styles.locationGroup}>
               <Pressable
                 onPress={() => setPickerKind('region')}
                 style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
@@ -505,6 +575,7 @@ export default function ExploreScreen() {
                 </Pressable>
               )}
             </View>
+            )}
           </View>
 
           {/* Section Header */}
@@ -624,8 +695,211 @@ export default function ExploreScreen() {
               />
             </View>
           )}
+
+          {/* How It Works (3 Steps) */}
+          <View style={{ gap: 10, marginTop: 12 }}>
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+              {t('brand.howTitle')}
+            </Text>
+            <View style={{ flexDirection: isDesktop ? 'row' : 'column', gap: 10 }}>
+              {[
+                { icon: 'search-outline' as const, title: t('brand.howStep1Title'), desc: t('brand.howStep1Desc') },
+                { icon: 'calendar-outline' as const, title: t('brand.howStep2Title'), desc: t('brand.howStep2Desc') },
+                { icon: 'chatbubbles-outline' as const, title: t('brand.howStep3Title'), desc: t('brand.howStep3Desc') },
+              ].map((step) => (
+                <View
+                  key={step.title}
+                  style={{
+                    flex: isDesktop ? 1 : undefined,
+                    backgroundColor: colors.card,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    borderRadius: 20,
+                    padding: 16,
+                    gap: 6,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 10,
+                      backgroundColor: colors.well,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Ionicons name={step.icon} size={17} color={colors.accent} />
+                  </View>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>
+                    {step.title}
+                  </Text>
+                  <Text style={{ fontSize: 13, lineHeight: 19, color: colors.muted }}>
+                    {step.desc}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          {/* FAQ */}
+          <View style={{ gap: 8, marginTop: 10 }}>
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+              {t('brand.faqTitle')}
+            </Text>
+            {[
+              { q: t('brand.faq1Q'), a: t('brand.faq1A') },
+              { q: t('brand.faq2Q'), a: t('brand.faq2A') },
+              { q: t('brand.faq3Q'), a: t('brand.faq3A') },
+            ].map((item, idx) => {
+              const open = openFaqIdx === idx;
+              return (
+                <Pressable
+                  key={item.q}
+                  onPress={() => setOpenFaqIdx(open ? null : idx)}
+                  style={{
+                    backgroundColor: colors.card,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    borderRadius: 16,
+                    padding: 14,
+                    gap: 6,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                    <Text style={{ flex: 1, fontSize: 14.5, fontWeight: '700', color: colors.ink }}>
+                      {item.q}
+                    </Text>
+                    <Ionicons
+                      name={open ? 'chevron-up' : 'chevron-down'}
+                      size={16}
+                      color={colors.muted}
+                    />
+                  </View>
+                  {open && (
+                    <Text style={{ fontSize: 13.5, lineHeight: 20, color: colors.muted }}>
+                      {item.a}
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <WebFooter />
         </ResponsiveContainer>
       </ScrollView>
+
+      {/* Mobile Filter Drawer Modal */}
+      <Modal
+        visible={mobileFiltersOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setMobileFiltersOpen(false)}
+      >
+        <Pressable
+          style={styles.pickerBackdrop}
+          onPress={() => setMobileFiltersOpen(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.pickerCard,
+              { backgroundColor: colors.card, borderColor: colors.line, gap: 10 },
+            ]}
+          >
+            <View style={[styles.pickerHeader, { borderBottomColor: colors.line }]}>
+              <Text style={[styles.pickerTitle, { color: colors.ink }]}>
+                {t('brand.filtersBtn')}
+              </Text>
+              <Pressable onPress={() => setMobileFiltersOpen(false)} hitSlop={10}>
+                <Ionicons name="close" size={20} color={colors.muted} />
+              </Pressable>
+            </View>
+
+            <Pressable
+              onPress={() => {
+                setMobileFiltersOpen(false);
+                setPickerKind('region');
+              }}
+              style={[styles.pickerOption, { backgroundColor: colors.raised, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
+            >
+              <Text style={[styles.pickerOptionText, { color: colors.ink }]}>{regionLabel}</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setMobileFiltersOpen(false);
+                setPickerKind('district');
+              }}
+              style={[styles.pickerOption, { backgroundColor: colors.raised, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
+            >
+              <Text style={[styles.pickerOptionText, { color: colors.ink }]}>{districtLabel}</Text>
+              <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+            </Pressable>
+
+            <Pressable
+              onPress={() => setAvailableOnly((prev) => !prev)}
+              style={[
+                styles.pickerOption,
+                {
+                  backgroundColor: availableOnly ? colors.accent : colors.raised,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <Text style={[styles.pickerOptionText, { color: availableOnly ? colors.accentInk : colors.ink }]}>
+                {t('common.availableOnly')}
+              </Text>
+              <Ionicons
+                name={availableOnly ? 'checkmark-circle' : 'ellipse-outline'}
+                size={18}
+                color={availableOnly ? colors.accentInk : colors.muted}
+              />
+            </Pressable>
+
+            <Pressable
+              onPress={handleNearbyToggle}
+              style={[
+                styles.pickerOption,
+                {
+                  backgroundColor: nearbySort ? colors.accent : colors.raised,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <Text style={[styles.pickerOptionText, { color: nearbySort ? colors.accentInk : colors.ink }]}>
+                {locating ? t('v1.locating') : t('v1.nearbySort')}
+              </Text>
+              <Ionicons
+                name="navigate-outline"
+                size={18}
+                color={nearbySort ? colors.accentInk : colors.muted}
+              />
+            </Pressable>
+
+            <Pressable
+              onPress={() => setMobileFiltersOpen(false)}
+              style={{
+                backgroundColor: colors.accent,
+                borderRadius: 9999,
+                paddingVertical: 12,
+                alignItems: 'center',
+                marginTop: 4,
+              }}
+            >
+              <Text style={{ color: colors.accentInk, fontSize: 14, fontWeight: '700' }}>
+                {t('home.resultsCount', { count: filtered.length })}
+              </Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {/* Clean Region / District Picker Modal */}
       <Modal

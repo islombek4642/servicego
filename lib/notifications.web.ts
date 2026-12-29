@@ -23,3 +23,4 @@ export async function notifyLocal(title: string, body: string): Promise<void> {
     }
   }
 }
+

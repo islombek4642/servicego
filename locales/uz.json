@@ -259,7 +259,23 @@
     "accentMono": "Monoxrom",
     "trustVerified": "tasdiqlangan usta",
     "trustFree": "0% komissiya",
-    "trustFast": "~15 daq javob"
+    "trustFast": "~15 daq javob",
+    "filtersBtn": "Filtrlar",
+    "howTitle": "Qanday ishlaydi?",
+    "howStep1Title": "1. Usta tanlang",
+    "howStep1Desc": "Tuman, yo‘nalish va reyting bo‘yicha mos mutaxassisni toping.",
+    "howStep2Title": "2. Buyurtma bering",
+    "howStep2Desc": "Muammoni qisqa yozing va qulay vaqtni belgilang.",
+    "howStep3Title": "3. Chatda kelishing",
+    "howStep3Desc": "Usta bilan to‘g‘ridan-to‘g‘ri bog‘lanib narxni kelishing.",
+    "faqTitle": "Ko‘p beriladigan savollar",
+    "faq1Q": "Platformadan foydalanish pullikmi?",
+    "faq1A": "Yo‘q. Hozir mijozlar uchun ham, ustalar uchun ham buyurtma va e’lonlar 0% komissiya bilan bepul.",
+    "faq2Q": "Xizmat narxi qanday belgilanadi?",
+    "faq2A": "Har bir usta profilida boshlang‘ich soatlik narx ko‘rsatilgan. Yakuniy narx buyurtma chatida kelishiladi.",
+    "faq3Q": "Ustalar qanday tasdiqlanadi?",
+    "faq3A": "Ustalar shaxsini tasdiqlovchi hujjat yuklaydi va admin tekshiruvidan o‘tgach tasdiqlangan belgisini oladi.",
+    "footerDesc": "O‘zbekiston bo‘ylab mahalliy ustalar va uy xizmatlari platformasi."
   }
 }
 

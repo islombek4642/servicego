@@ -17,15 +17,20 @@ export function WebTopNav() {
 
   const navItems: {
     label: string;
-    href: '/' | '/requests' | '/profile';
+    href: '/' | '/requests' | '/become-pro' | '/profile';
     match: string[];
   }[] = [
     { label: t('tabs.explore'), href: '/', match: ['/', '/index'] },
     { label: t('tabs.requests'), href: '/requests', match: ['/requests'] },
     {
+      label: myProviderId ? t('tabs.proProfile') : t('tabs.provider'),
+      href: '/become-pro',
+      match: ['/become-pro'],
+    },
+    {
       label: t('tabs.profile'),
       href: '/profile',
-      match: ['/profile', '/become-pro', '/admin', '/legal/privacy', '/legal/terms'],
+      match: ['/profile', '/admin', '/legal/privacy', '/legal/terms'],
     },
   ];
 
