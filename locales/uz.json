@@ -305,7 +305,10 @@
     "promo1Cta": "Usta bo‘lish",
     "promo2Title": "Tezkor chat va aniq narx",
     "promo2Sub": "Muammo rasmini chatda yuboring — narxni oldindan kelishing",
-    "promo2Cta": "Chatlarga o‘tish"
+    "promo2Cta": "Chatlarga o‘tish",
+    "whatService": "Qanday xizmat kerak?",
+    "allProsCount": "Barcha ustalar ({{count}})",
+    "prosCountUnit": "{{count}} ta usta"
   }
 }
 

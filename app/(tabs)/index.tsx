@@ -24,7 +24,6 @@ import { ProviderDetailDrawer } from '@/components/ProviderDetailDrawer';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { SkeletonCard } from '@/components/SkeletonCard';
-import { SlidingSegmented } from '@/components/SlidingSegmented';
 import { WebFooter } from '@/components/WebFooter';
 import { useInfiniteList } from '@/hooks/useInfiniteList';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -176,22 +175,14 @@ export default function ExploreScreen() {
   const districtLabel =
     selectedDistrict === 'all' ? t('common.allDistricts') : getDistrictLabel(selectedDistrict, lang);
 
-  const categoryOptions = useMemo(
-    () => [
-      { key: 'all' as const, label: t('categories.all') },
-      ...CATEGORIES.map((c) => ({
-        key: c.key,
-        label: t(`categories.${c.key}`),
-        icon: c.icon as keyof typeof Ionicons.glyphMap,
-      })),
-      {
-        key: 'other',
-        label: t('categories.other'),
-        icon: 'ellipsis-horizontal-circle-outline' as keyof typeof Ionicons.glyphMap,
-      },
-    ],
-    [t]
-  );
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const c of CATEGORIES) counts[c.key] = 0;
+    for (const p of providers) {
+      if (counts[p.category] != null) counts[p.category] += 1;
+    }
+    return counts;
+  }, [providers]);
 
   const {
     visibleItems: visibleProviders,
@@ -394,27 +385,71 @@ export default function ExploreScreen() {
             </View>
           )}
 
-          {/* Organized Filter Toolbar: Categories + Compact Location Selectors */}
-          <View style={isDesktop ? styles.filterRowDesktop : styles.filterColMobile}>
-            <View
-              style={[
-                styles.catOuterCapsule,
-                { backgroundColor: colors.card, borderColor: colors.line },
-              ]}
-            >
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipsRow}
+          {/* Category Cards Grid ("Qanday xizmat kerak?") */}
+          <View style={styles.catSection}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.ink }]}>
+                {t('brand.whatService')}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  setSelectedCategory('all');
+                  setQuery('');
+                }}
               >
-                <SlidingSegmented
-                  embedded
-                  value={selectedCategory}
-                  onChange={setSelectedCategory}
-                  options={categoryOptions}
-                />
-              </ScrollView>
+                <Text style={[styles.allProsLink, { color: colors.accent }]}>
+                  {t('brand.allProsCount', { count: providers.length })}
+                </Text>
+              </Pressable>
             </View>
+
+            <View style={styles.catGrid}>
+              {CATEGORIES.map((cat) => {
+                const active = selectedCategory === cat.key;
+                const count = categoryCounts[cat.key] ?? 0;
+                return (
+                  <Pressable
+                    key={cat.key}
+                    onPress={() => setSelectedCategory(active ? 'all' : cat.key)}
+                    style={({ pressed }) => [
+                      styles.catCard,
+                      {
+                        width: isDesktop ? '32.4%' : '48.4%',
+                        backgroundColor: active ? colors.card2 : colors.card,
+                        borderColor: active ? colors.accent : colors.line,
+                      },
+                      Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+                      pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.catIconBox,
+                        { backgroundColor: `${cat.color}1A` },
+                      ]}
+                    >
+                      <Ionicons
+                        name={cat.icon as keyof typeof Ionicons.glyphMap}
+                        size={20}
+                        color={cat.color}
+                      />
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.catCardTitle, { color: colors.ink }]} numberOfLines={1}>
+                        {t(`categories.${cat.key}`)}
+                      </Text>
+                      <Text style={[styles.catCardSub, { color: colors.muted }]} numberOfLines={1}>
+                        {t('brand.prosCountUnit', { count })}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Compact Location & Filter Toolbar */}
+          <View style={isDesktop ? styles.filterRowDesktop : styles.filterColMobile}>
 
             {!isDesktop ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -1245,6 +1280,31 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 17, fontWeight: '700' },
   resultsCount: { fontSize: 13, fontWeight: '500' },
+  catSection: { gap: 10 },
+  allProsLink: { fontSize: 13.5, fontWeight: '700' },
+  catGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  catCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  catIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  catCardTitle: { fontSize: 14, fontWeight: '700' },
+  catCardSub: { fontSize: 12 },
   list: { gap: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   gridMobile: { gap: 10, justifyContent: 'space-between' },
