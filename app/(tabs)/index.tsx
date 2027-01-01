@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthModal } from '@/components/AuthModal';
 import { BookingModal } from '@/components/BookingModal';
@@ -392,10 +392,7 @@ export default function ExploreScreen() {
                 {t('brand.whatService')}
               </Text>
               <Pressable
-                onPress={() => {
-                  setSelectedCategory('all');
-                  setQuery('');
-                }}
+                onPress={() => router.push('/category/all' as Href)}
               >
                 <Text style={[styles.allProsLink, { color: colors.accent }]}>
                   {t('brand.allProsCount', { count: providers.length })}
@@ -405,18 +402,17 @@ export default function ExploreScreen() {
 
             <View style={styles.catGrid}>
               {CATEGORIES.map((cat) => {
-                const active = selectedCategory === cat.key;
                 const count = categoryCounts[cat.key] ?? 0;
                 return (
                   <Pressable
                     key={cat.key}
-                    onPress={() => setSelectedCategory(active ? 'all' : cat.key)}
+                    onPress={() => router.push(`/category/${cat.key}` as Href)}
                     style={({ pressed }) => [
                       styles.catCard,
                       {
                         width: isDesktop ? '32.4%' : '48.4%',
-                        backgroundColor: active ? colors.card2 : colors.card,
-                        borderColor: active ? colors.accent : colors.line,
+                        backgroundColor: colors.card,
+                        borderColor: colors.line,
                       },
                       Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
                       pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },

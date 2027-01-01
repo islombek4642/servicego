@@ -39,7 +39,8 @@ export function WebTopNav() {
     navItems.findIndex(
       (item) =>
         item.match.includes(pathname) ||
-        (item.href === '/' && pathname.startsWith('/provider/'))
+        (item.href === '/' &&
+          (pathname.startsWith('/provider/') || pathname.startsWith('/category/')))
     )
   );
 
