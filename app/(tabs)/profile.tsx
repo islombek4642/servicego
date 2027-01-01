@@ -29,8 +29,11 @@ export default function ProfileScreen() {
   const { isDesktop } = useResponsive();
   const { mode: themeMode, accentPreset, colors, toggleTheme, setAccentPreset } = useThemeMode();
   const router = useRouter();
-  const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut, updateProfileAvatar } = useAppData();
+  const { session, providers, myProviderId, isSupabaseLive, signIn, signUp, signOut, updateProfileAvatar, updateProfile } = useAppData();
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const handleUploadAvatar = async () => {
     setUploadingAvatar(true);
@@ -39,6 +42,22 @@ export default function ProfileScreen() {
       if (url) await updateProfileAvatar(url);
     } finally {
       setUploadingAvatar(false);
+    }
+  };
+
+  const openEditProfile = () => {
+    setEditName(session.fullName);
+    setEditProfileOpen(true);
+  };
+
+  const handleSaveProfile = async () => {
+    if (!editName.trim()) return;
+    setSavingProfile(true);
+    try {
+      await updateProfile({ fullName: editName.trim() });
+      setEditProfileOpen(false);
+    } finally {
+      setSavingProfile(false);
     }
   };
   const myPro = providers.find((p) => p.id === myProviderId);
@@ -92,91 +111,75 @@ export default function ProfileScreen() {
               Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
             ]}
           >
-            <View style={styles.accountTop}>
-              <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
-              {!isSupabaseLive && (
-                <View style={styles.statusRow}>
-                  <View style={[styles.dot, { backgroundColor: colors.warn }]} />
-                  <Text style={[styles.statusText, { color: colors.muted }]}>
-                    {t('common.demoMode')}
-                  </Text>
-                </View>
-              )}
-            </View>
-
             {!session.isDemo ? (
-              <View style={styles.signedWrap}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <Pressable onPress={handleUploadAvatar} style={{ position: 'relative' }}>
-                    {session.avatarUrl ? (
-                      <Image
-                        source={{ uri: session.avatarUrl }}
-                        style={{
-                          width: 60,
-                          height: 60,
-                          borderRadius: 9999,
-                          backgroundColor: colors.well,
-                        }}
-                      />
-                    ) : (
-                      <View
-                        style={{
-                          width: 60,
-                          height: 60,
-                          borderRadius: 9999,
-                          backgroundColor: colors.accent,
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <Text style={{ fontSize: 20, fontWeight: '800', color: colors.accentInk }}>
-                          {session.fullName
-                            .split(' ')
-                            .slice(0, 2)
-                            .map((p) => p[0])
-                            .join('')
-                            .toUpperCase()}
-                        </Text>
-                      </View>
-                    )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Pressable onPress={openEditProfile}>
+                  {session.avatarUrl ? (
+                    <Image
+                      source={{ uri: session.avatarUrl }}
+                      style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: 9999,
+                        backgroundColor: colors.well,
+                      }}
+                    />
+                  ) : (
                     <View
                       style={{
-                        position: 'absolute',
-                        right: -2,
-                        bottom: -2,
-                        width: 24,
-                        height: 24,
+                        width: 56,
+                        height: 56,
                         borderRadius: 9999,
-                        backgroundColor: colors.card,
-                        borderColor: colors.line,
-                        borderWidth: 1,
+                        backgroundColor: colors.accent,
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}
                     >
-                      <Ionicons name="camera-outline" size={13} color={colors.ink} />
-                    </View>
-                  </Pressable>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={[styles.signedLabel, { color: colors.muted }]}>{t('profile.signedInAs')}</Text>
-                    <Text style={[styles.signedName, { color: colors.ink }]}>{session.fullName}</Text>
-                    <Text style={[styles.signedEmail, { color: colors.muted }]}>{session.email}</Text>
-                    <Pressable onPress={handleUploadAvatar} disabled={uploadingAvatar}>
-                      <Text style={{ fontSize: 12.5, fontWeight: '600', color: colors.accent, marginTop: 2 }}>
-                        {uploadingAvatar ? t('common.loading') : t('brand.uploadAvatar')}
+                      <Text style={{ fontSize: 18, fontWeight: '800', color: colors.accentInk }}>
+                        {session.fullName
+                          .split(' ')
+                          .slice(0, 2)
+                          .map((p) => p[0])
+                          .join('')
+                          .toUpperCase()}
                       </Text>
-                    </Pressable>
-                  </View>
+                    </View>
+                  )}
+                </Pressable>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.signedName, { color: colors.ink }]} numberOfLines={1}>
+                    {session.fullName}
+                  </Text>
+                  <Text style={[styles.signedEmail, { color: colors.muted }]} numberOfLines={1}>
+                    {session.email}
+                  </Text>
                 </View>
                 <Pressable
-                  onPress={() => setConfirmSignOut(true)}
-                  style={[styles.signOutBtn, { backgroundColor: colors.downSoft }]}
+                  onPress={openEditProfile}
+                  style={[
+                    styles.compactPill,
+                    { backgroundColor: colors.raised, borderColor: colors.line },
+                  ]}
                 >
-                  <Text style={[styles.signOutText, { color: colors.down }]}>{t('profile.signOut')}</Text>
+                  <Ionicons name="create-outline" size={15} color={colors.ink} />
+                  <Text style={[styles.compactPillText, { color: colors.ink }]}>
+                    {t('common.edit')}
+                  </Text>
                 </Pressable>
               </View>
             ) : (
               <View style={styles.authForm}>
+                <View style={styles.accountTop}>
+                  <Text style={[styles.cardTitle, { color: colors.ink }]}>{t('profile.account')}</Text>
+                  {!isSupabaseLive && (
+                    <View style={styles.statusRow}>
+                      <View style={[styles.dot, { backgroundColor: colors.warn }]} />
+                      <Text style={[styles.statusText, { color: colors.muted }]}>
+                        {t('common.demoMode')}
+                      </Text>
+                    </View>
+                  )}
+                </View>
                 <View style={styles.modeTabs}>
                   <Pressable
                     onPress={() => setMode('signin')}
@@ -541,8 +544,144 @@ export default function ProfileScreen() {
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Pressable>
           </View>
+
+          {!session.isDemo && (
+            <Pressable
+              onPress={() => setConfirmSignOut(true)}
+              style={[
+                styles.signOutBtn,
+                {
+                  backgroundColor: colors.downSoft,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  gap: 8,
+                  marginTop: 4,
+                  paddingVertical: 14,
+                },
+              ]}
+            >
+              <Ionicons name="log-out-outline" size={18} color={colors.down} />
+              <Text style={[styles.signOutText, { color: colors.down }]}>{t('profile.signOut')}</Text>
+            </Pressable>
+          )}
         </ResponsiveContainer>
       </ScrollView>
+
+      <Modal
+        visible={editProfileOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditProfileOpen(false)}
+      >
+        <Pressable style={styles.confirmBackdrop} onPress={() => setEditProfileOpen(false)}>
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.confirmCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+            ]}
+          >
+            <Text style={[styles.confirmTitle, { color: colors.ink }]}>
+              {t('common.edit')}
+            </Text>
+
+            <View style={{ alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+              <Pressable onPress={handleUploadAvatar} disabled={uploadingAvatar} style={{ position: 'relative' }}>
+                {session.avatarUrl ? (
+                  <Image
+                    source={{ uri: session.avatarUrl }}
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: 9999,
+                      backgroundColor: colors.well,
+                    }}
+                  />
+                ) : (
+                  <View
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: 9999,
+                      backgroundColor: colors.accent,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ fontSize: 22, fontWeight: '800', color: colors.accentInk }}>
+                      {session.fullName
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((p) => p[0])
+                        .join('')
+                        .toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <View
+                  style={{
+                    position: 'absolute',
+                    right: -2,
+                    bottom: -2,
+                    width: 26,
+                    height: 26,
+                    borderRadius: 9999,
+                    backgroundColor: colors.card,
+                    borderColor: colors.line,
+                    borderWidth: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Ionicons name="camera-outline" size={14} color={colors.ink} />
+                </View>
+              </Pressable>
+              <Pressable onPress={handleUploadAvatar} disabled={uploadingAvatar}>
+                <Text style={{ fontSize: 12.5, fontWeight: '600', color: colors.accent }}>
+                  {uploadingAvatar ? t('common.loading') : t('brand.uploadAvatar')}
+                </Text>
+              </Pressable>
+            </View>
+
+            <TextInput
+              value={editName}
+              onChangeText={setEditName}
+              placeholder={t('profile.fullName')}
+              placeholderTextColor={colors.muted}
+              returnKeyType="done"
+              onSubmitEditing={handleSaveProfile}
+              style={[
+                styles.input,
+                { backgroundColor: colors.raised, borderColor: colors.line, color: colors.ink },
+              ]}
+            />
+
+            <View style={styles.confirmActions}>
+              <Pressable
+                onPress={() => setEditProfileOpen(false)}
+                style={[styles.confirmBtn, { backgroundColor: colors.well }]}
+              >
+                <Text style={[styles.confirmBtnText, { color: colors.ink }]}>
+                  {t('common.cancel')}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSaveProfile}
+                disabled={savingProfile || !editName.trim()}
+                style={[
+                  styles.confirmBtn,
+                  { backgroundColor: colors.accent },
+                  (savingProfile || !editName.trim()) && { opacity: 0.6 },
+                ]}
+              >
+                <Text style={[styles.confirmBtnText, { color: colors.accentInk }]}>
+                  {savingProfile ? t('common.loading') : t('common.save')}
+                </Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <Modal
         visible={confirmSignOut}

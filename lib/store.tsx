@@ -76,6 +76,7 @@ interface AppDataContextValue {
   upsertProviderProfile: (input: UpsertProviderInput) => Promise<void>;
   addReview: (input: AddReviewInput) => Promise<void>;
   updateProfileAvatar: (avatarUrl: string) => Promise<void>;
+  updateProfile: (input: { fullName?: string; avatarUrl?: string }) => Promise<void>;
   refreshData: () => Promise<void>;
   submitReport: (input: { providerId: string; requestId?: string; reason: string; details?: string }) => Promise<void>;
   verifyProvider: (providerId: string, status: VerificationStatus) => Promise<void>;
@@ -976,6 +977,28 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [session.id, session.isDemo]
   );
 
+  const updateProfile = useCallback(
+    async (input: { fullName?: string; avatarUrl?: string }) => {
+      const patch: Record<string, string> = {};
+      if (typeof input.fullName === 'string' && input.fullName.trim()) {
+        patch.full_name = input.fullName.trim();
+      }
+      if (typeof input.avatarUrl === 'string') {
+        patch.avatar_url = input.avatarUrl;
+      }
+      if (Object.keys(patch).length === 0) return;
+      if (isSupabaseConfigured && supabase && !session.isDemo) {
+        await supabase.from('profiles').update(patch).eq('id', session.id);
+      }
+      setSession((prev) => ({
+        ...prev,
+        fullName: patch.full_name ?? prev.fullName,
+        avatarUrl: patch.avatar_url ?? prev.avatarUrl,
+      }));
+    },
+    [session.id, session.isDemo]
+  );
+
   const refreshData = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
     try {
@@ -1074,6 +1097,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         upsertProviderProfile,
         addReview,
         updateProfileAvatar,
+        updateProfile,
         refreshData,
         submitReport,
         verifyProvider,
