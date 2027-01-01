@@ -444,307 +444,105 @@ export default function ExploreScreen() {
             </View>
           </View>
 
-          {/* Compact Location & Filter Toolbar */}
-          <View style={isDesktop ? styles.filterRowDesktop : styles.filterColMobile}>
+          {/* Promo Banners */}
+          <PromoBanners onBrowsePros={() => router.push('/category/all' as Href)} />
 
-            {!isDesktop ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Pressable
-                  onPress={() => setMobileFiltersOpen(true)}
+          {/* Search Results (shown only when user searches on Home) */}
+          {query.trim().length > 0 && (
+            <>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: colors.ink }]}>{t('home.nearbyPros')}</Text>
+                <Text style={[styles.resultsCount, { color: colors.muted }]}>
+                  {t('home.resultsCount', { count: filtered.length })}
+                </Text>
+              </View>
+
+              {loading ? (
+                <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
+                  {[0, 1, 2, 3].map((idx) => (
+                    <View key={idx} style={{ width: cardWidthPercent }}>
+                      <SkeletonCard compact={!isDesktop} />
+                    </View>
+                  ))}
+                </View>
+              ) : filtered.length === 0 ? (
+                <View
                   style={[
-                    styles.selectPill,
-                    {
-                      backgroundColor: activeFilterCount > 0 ? colors.accent : colors.card,
-                      borderColor: activeFilterCount > 0 ? colors.accent : colors.line,
-                    },
+                    styles.emptyCard,
+                    { backgroundColor: colors.card, borderColor: colors.line },
+                    Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
                   ]}
                 >
-                  <Ionicons
-                    name="options-outline"
-                    size={15}
-                    color={activeFilterCount > 0 ? colors.accentInk : colors.ink}
-                  />
-                  <Text
-                    style={[
-                      styles.selectPillText,
-                      { color: activeFilterCount > 0 ? colors.accentInk : colors.ink },
-                    ]}
+                  <Ionicons name="search-outline" size={32} color={colors.muted} />
+                  <Text style={[styles.emptyTitle, { color: colors.ink }]}>{t('home.emptyTitle')}</Text>
+                  <Text style={[styles.emptySub, { color: colors.muted }]}>{t('home.emptySubtitle')}</Text>
+                  <Pressable
+                    onPress={() => setQuery('')}
+                    style={{
+                      marginTop: 8,
+                      backgroundColor: colors.accent,
+                      paddingHorizontal: 18,
+                      paddingVertical: 10,
+                      borderRadius: 9999,
+                    }}
                   >
-                    {t('brand.filtersBtn')}
-                    {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                    <Text style={{ color: colors.accentInk, fontSize: 13.5, fontWeight: '600' }}>
+                      {t('common.resetFilters')}
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
+                  {visibleProviders.map((item) => {
+                    const dist =
+                      userCoords && item.latitude != null && item.longitude != null
+                        ? getDistanceKm(
+                            userCoords.latitude,
+                            userCoords.longitude,
+                            item.latitude,
+                            item.longitude
+                          )
+                        : null;
+                    return (
+                      <View key={item.id} style={{ width: cardWidthPercent }}>
+                        <ProviderCard
+                          provider={item}
+                          distanceKm={dist}
+                          compact={!isDesktop}
+                          onPress={() => {
+                            if (isDesktop) {
+                              router.push(`/provider/${item.id}`);
+                            } else {
+                              setDetailTarget(item);
+                            }
+                          }}
+                          onBook={() => handleBookPress(item)}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
+
+              {hasMoreProviders && (
+                <Pressable
+                  onPress={loadMoreProviders}
+                  style={{
+                    alignSelf: 'center',
+                    paddingHorizontal: 18,
+                    paddingVertical: 10,
+                    borderRadius: 9999,
+                    backgroundColor: colors.card,
+                    borderWidth: 1,
+                    borderColor: colors.line,
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
+                    +10 ({filtered.length - visibleProviders.length})
                   </Text>
                 </Pressable>
-
-                {(activeFilterCount > 0 || selectedCategory !== 'all' || query.length > 0) && (
-                  <Pressable
-                    onPress={() => {
-                      setSelectedRegion('all');
-                      setSelectedDistrict('all');
-                      setSelectedCategory('all');
-                      setAvailableOnly(false);
-                      setNearbySort(false);
-                      setQuery('');
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.resetFilters')}
-                    hitSlop={10}
-                    style={[styles.resetPill, { backgroundColor: colors.well }]}
-                  >
-                    <Ionicons name="close" size={14} color={colors.ink} />
-                  </Pressable>
-                )}
-              </View>
-            ) : (
-              <View style={styles.locationGroup}>
-              <Pressable
-                onPress={() => setPickerKind('region')}
-                style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
-                  styles.selectPill,
-                  {
-                    backgroundColor:
-                      selectedRegion !== 'all'
-                        ? colors.accent
-                        : hovered
-                          ? colors.card2
-                          : colors.card,
-                    borderColor:
-                      selectedRegion !== 'all'
-                        ? colors.accent
-                        : hovered
-                          ? colors.line2
-                          : colors.line,
-                  },
-                  pressed && { transform: [{ scale: 0.97 }] },
-                ]}
-              >
-                <Ionicons
-                  name="location-outline"
-                  size={15}
-                  color={selectedRegion !== 'all' ? colors.accentInk : colors.muted}
-                />
-                <Text
-                  style={[
-                    styles.selectPillText,
-                    { color: selectedRegion !== 'all' ? colors.accentInk : colors.ink },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {regionLabel}
-                </Text>
-                <Ionicons
-                  name="chevron-down"
-                  size={14}
-                  color={selectedRegion !== 'all' ? colors.accentInk : colors.muted}
-                />
-              </Pressable>
-
-              <Pressable
-                onPress={() => setPickerKind('district')}
-                style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
-                  styles.selectPill,
-                  {
-                    backgroundColor:
-                      selectedDistrict !== 'all'
-                        ? colors.accent
-                        : hovered
-                          ? colors.card2
-                          : colors.card,
-                    borderColor:
-                      selectedDistrict !== 'all'
-                        ? colors.accent
-                        : hovered
-                          ? colors.line2
-                          : colors.line,
-                  },
-                  pressed && { transform: [{ scale: 0.97 }] },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.selectPillText,
-                    { color: selectedDistrict !== 'all' ? colors.accentInk : colors.ink },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {districtLabel}
-                </Text>
-                <Ionicons
-                  name="chevron-down"
-                  size={14}
-                  color={selectedDistrict !== 'all' ? colors.accentInk : colors.muted}
-                />
-              </Pressable>
-
-              <Pressable
-                onPress={() => setAvailableOnly((prev) => !prev)}
-                style={[
-                  styles.selectPill,
-                  {
-                    backgroundColor: availableOnly ? colors.accent : colors.card,
-                    borderColor: availableOnly ? colors.accent : colors.line,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.selectPillText,
-                    { color: availableOnly ? colors.accentInk : colors.ink },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {t('common.availableOnly')}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={handleNearbyToggle}
-                style={[
-                  styles.selectPill,
-                  {
-                    backgroundColor: nearbySort ? colors.accent : colors.card,
-                    borderColor: nearbySort ? colors.accent : colors.line,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name="navigate-outline"
-                  size={14}
-                  color={nearbySort ? colors.accentInk : colors.muted}
-                />
-                <Text
-                  style={[
-                    styles.selectPillText,
-                    { color: nearbySort ? colors.accentInk : colors.ink },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {locating ? t('v1.locating') : t('v1.nearbySort')}
-                </Text>
-              </Pressable>
-
-              {(selectedRegion !== 'all' || selectedDistrict !== 'all' || availableOnly || nearbySort || selectedCategory !== 'all' || query.length > 0) && (
-                <Pressable
-                  onPress={() => {
-                    setSelectedRegion('all');
-                    setSelectedDistrict('all');
-                    setSelectedCategory('all');
-                    setAvailableOnly(false);
-                    setQuery('');
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.resetFilters')}
-                  hitSlop={10}
-                  style={[styles.resetPill, { backgroundColor: colors.well }]}
-                >
-                  <Ionicons name="close" size={14} color={colors.ink} />
-                </Pressable>
               )}
-            </View>
-            )}
-          </View>
-
-          {/* Promo Banners */}
-          <PromoBanners onBrowsePros={() => setAvailableOnly(false)} />
-
-          {/* Section Header */}
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.ink }]}>{t('home.nearbyPros')}</Text>
-            <Text style={[styles.resultsCount, { color: colors.muted }]}>
-              {t('home.resultsCount', { count: filtered.length })}
-            </Text>
-          </View>
-
-          {/* Provider List / Responsive Grid */}
-          {loading ? (
-            <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
-              {[0, 1, 2, 3].map((idx) => (
-                <View key={idx} style={{ width: cardWidthPercent }}>
-                  <SkeletonCard compact={!isDesktop} />
-                </View>
-              ))}
-            </View>
-          ) : filtered.length === 0 ? (
-            <View
-              style={[
-                styles.emptyCard,
-                { backgroundColor: colors.card, borderColor: colors.line },
-                Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
-              ]}
-            >
-              <Ionicons name="search-outline" size={32} color={colors.muted} />
-              <Text style={[styles.emptyTitle, { color: colors.ink }]}>{t('home.emptyTitle')}</Text>
-              <Text style={[styles.emptySub, { color: colors.muted }]}>{t('home.emptySubtitle')}</Text>
-              <Pressable
-                onPress={() => {
-                  setQuery('');
-                  setSelectedCategory('all');
-                  setSelectedRegion('all');
-                  setSelectedDistrict('all');
-                  setAvailableOnly(false);
-                }}
-                style={{
-                  marginTop: 8,
-                  backgroundColor: colors.accent,
-                  paddingHorizontal: 18,
-                  paddingVertical: 10,
-                  borderRadius: 9999,
-                }}
-              >
-                <Text style={{ color: colors.accentInk, fontSize: 13.5, fontWeight: '600' }}>
-                  {t('common.resetFilters')}
-                </Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={[styles.grid, !isDesktop && styles.gridMobile]}>
-              {visibleProviders.map((item) => {
-                const dist =
-                  userCoords && item.latitude != null && item.longitude != null
-                    ? getDistanceKm(
-                        userCoords.latitude,
-                        userCoords.longitude,
-                        item.latitude,
-                        item.longitude
-                      )
-                    : null;
-                return (
-                  <View key={item.id} style={{ width: cardWidthPercent }}>
-                    <ProviderCard
-                      provider={item}
-                      distanceKm={dist}
-                      compact={!isDesktop}
-                      onPress={() => {
-                        if (isDesktop) {
-                          router.push(`/provider/${item.id}`);
-                        } else {
-                          setDetailTarget(item);
-                        }
-                      }}
-                      onBook={() => handleBookPress(item)}
-                    />
-                  </View>
-                );
-              })}
-            </View>
-          )}
-
-          {hasMoreProviders && (
-            <Pressable
-              onPress={loadMoreProviders}
-              style={{
-                alignSelf: 'center',
-                paddingHorizontal: 18,
-                paddingVertical: 10,
-                borderRadius: 9999,
-                backgroundColor: colors.card,
-                borderWidth: 1,
-                borderColor: colors.line,
-              }}
-            >
-              <Text style={{ fontSize: 13, fontWeight: '600', color: colors.ink }}>
-                +10 ({filtered.length - visibleProviders.length})
-              </Text>
-            </Pressable>
+            </>
           )}
 
           {reviews.length > 0 && (

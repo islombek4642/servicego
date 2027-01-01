@@ -519,3 +519,4 @@ const styles = StyleSheet.create({
   pickerOption: { paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, marginVertical: 2 },
   pickerOptionText: { fontSize: 14, fontWeight: '600' },
 });
+
