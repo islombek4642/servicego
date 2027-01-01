@@ -45,22 +45,31 @@ export function WebFooter() {
           </View>
         </View>
 
-        <View style={styles.linksCol}>
-          <Pressable onPress={() => router.push('/' as Href)}>
-            <Text style={[styles.link, { color: colors.ink }]}>{t('tabs.explore')}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/become-pro' as Href)}>
-            <Text style={[styles.link, { color: colors.ink }]}>{t('tabs.provider')}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/reviews' as Href)}>
-            <Text style={[styles.link, { color: colors.ink }]}>{t('v1.allReviews')}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/legal/privacy' as Href)}>
-            <Text style={[styles.link, { color: colors.muted }]}>{t('legal.privacy')}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/legal/terms' as Href)}>
-            <Text style={[styles.link, { color: colors.muted }]}>{t('legal.terms')}</Text>
-          </Pressable>
+        <View style={[styles.linksWrap, !isDesktop && styles.linksWrapMobile]}>
+          <View style={[styles.linkGroup, !isDesktop && styles.linkGroupMobile]}>
+            <Text style={[styles.groupTitle, { color: colors.ink }]}>
+              {t('brand.footerPlatform')}
+            </Text>
+            <Pressable onPress={() => router.push('/' as Href)}>
+              <Text style={[styles.link, { color: colors.muted }]}>{t('tabs.explore')}</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/become-pro' as Href)}>
+              <Text style={[styles.link, { color: colors.muted }]}>{t('tabs.provider')}</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/reviews' as Href)}>
+              <Text style={[styles.link, { color: colors.muted }]}>{t('v1.allReviews')}</Text>
+            </Pressable>
+          </View>
+
+          <View style={[styles.linkGroup, !isDesktop && styles.linkGroupMobile]}>
+            <Text style={[styles.groupTitle, { color: colors.ink }]}>{t('legal.title')}</Text>
+            <Pressable onPress={() => router.push('/legal/privacy' as Href)}>
+              <Text style={[styles.link, { color: colors.muted }]}>{t('legal.privacy')}</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/legal/terms' as Href)}>
+              <Text style={[styles.link, { color: colors.muted }]}>{t('legal.terms')}</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </View>
@@ -124,15 +133,34 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '600',
   },
-  linksCol: {
+  linksWrap: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 56,
+    paddingTop: 2,
+  },
+  linksWrapMobile: {
+    width: '100%',
+    gap: 24,
+    paddingTop: 4,
+  },
+  linkGroup: {
+    gap: 10,
+    minWidth: 130,
+  },
+  linkGroupMobile: {
+    flex: 1,
+    minWidth: 0,
+  },
+  groupTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 2,
   },
   link: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
+    lineHeight: 20,
   },
 });
 
