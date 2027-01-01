@@ -79,7 +79,19 @@ export function PromoBanners({ onBrowsePros }: PromoBannersProps) {
         <Image source={b.image} resizeMode="cover" style={StyleSheet.absoluteFill} />
       )}
 
-      <View style={[styles.scrim, b.darkLeftPhoto && styles.scrimClear]}>
+      <View
+        style={[
+          styles.scrim,
+          b.darkLeftPhoto && styles.scrimClear,
+          Platform.OS === 'web'
+            ? ({
+                backgroundImage: b.darkLeftPhoto
+                  ? 'linear-gradient(90deg, rgba(8, 19, 38, 0.92) 0%, rgba(8, 19, 38, 0.72) 52%, rgba(8, 19, 38, 0.22) 100%)'
+                  : 'linear-gradient(90deg, rgba(10, 12, 18, 0.86) 0%, rgba(10, 12, 18, 0.68) 60%, rgba(10, 12, 18, 0.45) 100%)',
+              } as unknown as object)
+            : undefined,
+        ]}
+      >
         <View style={{ gap: 4, maxWidth: b.darkLeftPhoto ? '58%' : '88%' }}>
           <Text style={styles.title} numberOfLines={2}>
             {b.title}
@@ -145,13 +157,13 @@ const styles = StyleSheet.create({
   },
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 12, 0.54)',
+    backgroundColor: 'rgba(10, 12, 18, 0.7)',
     padding: 16,
     justifyContent: 'space-between',
     zIndex: 1,
   },
   scrimClear: {
-    backgroundColor: 'rgba(8, 19, 38, 0.14)',
+    backgroundColor: 'rgba(8, 19, 38, 0.42)',
   },
   title: {
     fontSize: 16,

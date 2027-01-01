@@ -407,37 +407,48 @@ export default function ExploreScreen() {
                   <Pressable
                     key={cat.key}
                     onPress={() => router.push(`/category/${cat.key}` as Href)}
-                    style={({ pressed }) => [
+                    style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => [
                       styles.catCard,
                       {
                         width: isDesktop ? '32.4%' : '48.4%',
                         backgroundColor: colors.card,
-                        borderColor: colors.line,
+                        borderColor: hovered ? colors.accent : colors.line,
                       },
                       Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
                       pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.catIconBox,
-                        { backgroundColor: `${cat.color}1A` },
-                      ]}
-                    >
-                      <Ionicons
-                        name={cat.icon as keyof typeof Ionicons.glyphMap}
-                        size={20}
-                        color={cat.color}
-                      />
-                    </View>
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[styles.catCardTitle, { color: colors.ink }]} numberOfLines={1}>
-                        {t(`categories.${cat.key}`)}
-                      </Text>
-                      <Text style={[styles.catCardSub, { color: colors.muted }]} numberOfLines={1}>
-                        {t('brand.prosCountUnit', { count })}
-                      </Text>
-                    </View>
+                    {({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => {
+                      const active = Boolean(hovered || pressed);
+                      return (
+                        <>
+                          <View
+                            style={[
+                              styles.catIconBox,
+                              {
+                                backgroundColor: active ? `${colors.accent}1A` : colors.raised,
+                                borderColor: active ? colors.accent : colors.line,
+                                borderWidth: 1,
+                              },
+                            ]}
+                          >
+                            <Ionicons
+                              name={cat.icon as keyof typeof Ionicons.glyphMap}
+                              size={20}
+                              color={active ? colors.accent : colors.ink}
+                            />
+                          </View>
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <Text style={[styles.catCardTitle, { color: colors.ink }]} numberOfLines={1}>
+                              {t(`categories.${cat.key}`)}
+                            </Text>
+                            <Text style={[styles.catCardSub, { color: colors.muted }]} numberOfLines={1}>
+                              {t('brand.prosCountUnit', { count })}
+                            </Text>
+                          </View>
+                        </>
+                      );
+                    }}
                   </Pressable>
                 );
               })}

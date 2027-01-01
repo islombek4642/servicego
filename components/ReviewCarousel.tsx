@@ -18,6 +18,12 @@ export function formatReviewDateTime(iso: string): string {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${pad(d.getFullYear())}`;
 }
 
+function formatShortName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) return fullName;
+  return `${parts[0]} ${parts[1][0]}.`;
+}
+
 export function ReviewCarousel({
   reviews,
   providers,
@@ -89,14 +95,14 @@ export function ReviewCarousel({
                   </View>
                 )}
                 <Text style={[styles.authorName, { color: colors.ink }]} numberOfLines={1}>
-                  {rev.authorName}
+                  {formatShortName(rev.authorName)}
                 </Text>
               </View>
 
               {provider && (
                 <View style={[styles.providerChip, { backgroundColor: colors.card2 }]}>
                   <Text style={[styles.providerName, { color: colors.muted }]} numberOfLines={1}>
-                    {provider.fullName}
+                    {formatShortName(provider.fullName)}
                   </Text>
                   <Ionicons name="arrow-forward" size={11} color={colors.accent} />
                 </View>
@@ -130,12 +136,12 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   card: {
-    width: 296,
-    borderRadius: 16,
+    width: 312,
+    borderRadius: 18,
     borderWidth: 1,
     borderLeftWidth: 3,
-    padding: 15,
-    gap: 10,
+    padding: 18,
+    gap: 12,
     justifyContent: 'space-between',
   },
   quoteTop: {
@@ -197,10 +203,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
     borderRadius: 9999,
-    maxWidth: 120,
+    maxWidth: 140,
   },
   providerName: {
     fontSize: 11.5,
