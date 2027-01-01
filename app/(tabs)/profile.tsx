@@ -84,163 +84,6 @@ export default function ProfileScreen() {
         <ResponsiveContainer narrow style={styles.inner}>
           <Text style={[styles.title, { color: colors.ink }]}>{t('profile.title')}</Text>
 
-          {/* Become a Pro / Pro Hub Card */}
-          <Pressable
-            onPress={() => router.push('/become-pro')}
-            style={[
-              styles.card,
-              {
-                backgroundColor: colors.accent,
-                borderColor: colors.accent,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              },
-              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
-            ]}
-          >
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.accentInk }}>
-                {myPro ? myPro.fullName : t('tabs.provider')}
-              </Text>
-              <Text style={{ fontSize: 13, color: colors.accentInk, opacity: 0.85 }}>
-                {myPro
-                  ? `★ ${myPro.ratingAvg.toFixed(1)} · ${myPro.isAvailable ? t('common.available') : t('common.busy')}`
-                  : t('providerHub.subtitle')}
-              </Text>
-            </View>
-            <View
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 9999,
-                backgroundColor: colors.accentInk,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <Ionicons name="arrow-forward" size={18} color={colors.accent} />
-            </View>
-          </Pressable>
-
-          {/* Compact Preferences Card (Theme + Language on single compact rows) */}
-          <View
-            style={[
-              styles.card,
-              styles.prefCard,
-              { backgroundColor: colors.card, borderColor: colors.line },
-              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
-            ]}
-          >
-            <View style={styles.prefRow}>
-              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.themeMode')}</Text>
-              <Pressable
-                onPress={(e) =>
-                  toggleTheme({
-                    x: e.nativeEvent.pageX,
-                    y: e.nativeEvent.pageY,
-                  })
-                }
-                style={[
-                  styles.compactPill,
-                  { backgroundColor: colors.raised, borderColor: colors.line },
-                ]}
-              >
-                <Ionicons
-                  name={themeMode === 'dark' ? 'moon-outline' : 'sunny-outline'}
-                  size={15}
-                  color={colors.ink}
-                />
-                <Text style={[styles.compactPillText, { color: colors.ink }]}>
-                  {themeMode === 'dark' ? t('profile.darkMode') : t('profile.lightMode')}
-                </Text>
-              </Pressable>
-            </View>
-
-            <View style={[styles.divider, { backgroundColor: colors.line }]} />
-
-            <View style={styles.prefRow}>
-              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.language')}</Text>
-              <View
-                style={[
-                  styles.langRow,
-                  { backgroundColor: colors.segBg, borderColor: colors.line },
-                ]}
-              >
-                {LANG_OPTIONS.map((item) => {
-                  const active = lang === item.code;
-                  return (
-                    <Pressable
-                      key={item.code}
-                      onPress={() => setLang(item.code)}
-                      style={[
-                        styles.langChip,
-                        active && { backgroundColor: colors.accent },
-                      ]}
-                    >
-                      <FlagIcon code={item.code} size={16} />
-                      <Text
-                        style={[
-                          styles.langChipText,
-                          { color: active ? colors.accentInk : colors.muted },
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View style={[styles.divider, { backgroundColor: colors.line }]} />
-
-            <View style={styles.prefRow}>
-              <Text style={[styles.prefLabel, { color: colors.ink }]}>
-                {t('brand.accentLabel')}
-              </Text>
-              <View
-                style={[
-                  styles.langRow,
-                  { backgroundColor: colors.segBg, borderColor: colors.line },
-                ]}
-              >
-                {ACCENT_OPTIONS.map((item) => {
-                  const active = accentPreset === item.key;
-                  return (
-                    <Pressable
-                      key={item.key}
-                      onPress={() => setAccentPreset(item.key)}
-                      style={[
-                        styles.langChip,
-                        active && { backgroundColor: colors.accent },
-                      ]}
-                    >
-                      <View
-                        style={{
-                          width: 10,
-                          height: 10,
-                          borderRadius: 9999,
-                          backgroundColor: ACCENT_PRESETS[item.key].swatch,
-                          borderWidth: active ? 1.5 : 0,
-                          borderColor: colors.accentInk,
-                        }}
-                      />
-                      <Text
-                        style={[
-                          styles.langChipText,
-                          { color: active ? colors.accentInk : colors.muted },
-                        ]}
-                      >
-                        {t(item.labelKey)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          </View>
-
           {/* Account Card */}
           <View
             style={[
@@ -489,6 +332,163 @@ export default function ProfileScreen() {
                 </Pressable>
               </View>
             )}
+          </View>
+
+          {/* Become a Pro / Pro Hub Card */}
+          <Pressable
+            onPress={() => router.push('/become-pro')}
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.accent,
+                borderColor: colors.accent,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.accentInk }}>
+                {myPro ? myPro.fullName : t('tabs.provider')}
+              </Text>
+              <Text style={{ fontSize: 13, color: colors.accentInk, opacity: 0.85 }}>
+                {myPro
+                  ? `★ ${myPro.ratingAvg.toFixed(1)} · ${myPro.isAvailable ? t('common.available') : t('common.busy')}`
+                  : t('providerHub.subtitle')}
+              </Text>
+            </View>
+            <View
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 9999,
+                backgroundColor: colors.accentInk,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Ionicons name="arrow-forward" size={18} color={colors.accent} />
+            </View>
+          </Pressable>
+
+          {/* Compact Preferences Card (Theme + Language on single compact rows) */}
+          <View
+            style={[
+              styles.card,
+              styles.prefCard,
+              { backgroundColor: colors.card, borderColor: colors.line },
+              Platform.OS === 'web' ? { boxShadow: colors.cardShadow } : undefined,
+            ]}
+          >
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.themeMode')}</Text>
+              <Pressable
+                onPress={(e) =>
+                  toggleTheme({
+                    x: e.nativeEvent.pageX,
+                    y: e.nativeEvent.pageY,
+                  })
+                }
+                style={[
+                  styles.compactPill,
+                  { backgroundColor: colors.raised, borderColor: colors.line },
+                ]}
+              >
+                <Ionicons
+                  name={themeMode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+                  size={15}
+                  color={colors.ink}
+                />
+                <Text style={[styles.compactPillText, { color: colors.ink }]}>
+                  {themeMode === 'dark' ? t('profile.darkMode') : t('profile.lightMode')}
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.line }]} />
+
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>{t('profile.language')}</Text>
+              <View
+                style={[
+                  styles.langRow,
+                  { backgroundColor: colors.segBg, borderColor: colors.line },
+                ]}
+              >
+                {LANG_OPTIONS.map((item) => {
+                  const active = lang === item.code;
+                  return (
+                    <Pressable
+                      key={item.code}
+                      onPress={() => setLang(item.code)}
+                      style={[
+                        styles.langChip,
+                        active && { backgroundColor: colors.accent },
+                      ]}
+                    >
+                      <FlagIcon code={item.code} size={16} />
+                      <Text
+                        style={[
+                          styles.langChipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.line }]} />
+
+            <View style={styles.prefRow}>
+              <Text style={[styles.prefLabel, { color: colors.ink }]}>
+                {t('brand.accentLabel')}
+              </Text>
+              <View
+                style={[
+                  styles.langRow,
+                  { backgroundColor: colors.segBg, borderColor: colors.line },
+                ]}
+              >
+                {ACCENT_OPTIONS.map((item) => {
+                  const active = accentPreset === item.key;
+                  return (
+                    <Pressable
+                      key={item.key}
+                      onPress={() => setAccentPreset(item.key)}
+                      style={[
+                        styles.langChip,
+                        active && { backgroundColor: colors.accent },
+                      ]}
+                    >
+                      <View
+                        style={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: 9999,
+                          backgroundColor: ACCENT_PRESETS[item.key].swatch,
+                          borderWidth: active ? 1.5 : 0,
+                          borderColor: colors.accentInk,
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.langChipText,
+                          { color: active ? colors.accentInk : colors.muted },
+                        ]}
+                      >
+                        {t(item.labelKey)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
           </View>
 
           {!session.isDemo && session.role === 'admin' && (
